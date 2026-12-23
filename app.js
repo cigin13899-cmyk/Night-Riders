@@ -12,8 +12,11 @@ let liveRefreshTimer = null;
 let mapRefreshTimer = null;
 let lastKnownPosition = null;
 let lastPublishedAt = 0;
+
 let chatChannel = null;
 let chatMessages = [];
+let chatProfiles = {};
+
 let editingEventId = null;
 
 const $ = id => document.getElementById(id);
@@ -21,9 +24,12 @@ const $ = id => document.getElementById(id);
 function message(text) {
   const toast = $("toast");
   if (!toast) return;
+
   toast.textContent = text;
   toast.style.display = "block";
+
   clearTimeout(message.timer);
+
   message.timer = setTimeout(() => {
     toast.style.display = "none";
   }, 3500);
@@ -113,6 +119,7 @@ async function login() {
 
 async function logout() {
   stopLiveWatcher();
+  stopChatRealtime();
 
   if (user) {
     await db.from("live_locations")
@@ -124,6 +131,8 @@ async function logout() {
 
   user = null;
   chatMessages = [];
+  chatProfiles = {};
+
   updateAccount();
 
   if ($("liveStatus")) {
@@ -136,6 +145,7 @@ async function logout() {
 
   message("Uspešno si se odjavio.");
   showTab("home");
+
   await loadEverything();
 }
 
@@ -213,6 +223,7 @@ async function uploadProfilePhoto() {
   $("profilePhoto").value = "";
   await loadProfile();
   await loadMembers();
+
   message("Fotografija profila je sačuvana!");
 }
 
@@ -268,6 +279,7 @@ function initializeMap() {
 
 function clearMarkers() {
   if (!map) return;
+
   markers.forEach(marker => map.removeLayer(marker));
   markers = [];
 }
@@ -299,10 +311,12 @@ function makeDriverPopup(name, car, city, isMe) {
 
 function makeDriverIcon(name, car, isMe) {
   const wrapper = document.createElement("div");
+
   wrapper.style.cssText =
     "display:flex;flex-direction:column;align-items:center;min-width:110px;transform:translateY(-3px);";
 
   const label = document.createElement("div");
+
   label.style.cssText =
     "background:#090a0d;border:1px solid #ef2638;border-radius:7px;padding:4px 8px;color:white;font-size:12px;font-weight:900;white-space:nowrap;text-align:center;box-shadow:0 2px 9px #000;";
 
@@ -310,6 +324,7 @@ function makeDriverIcon(name, car, isMe) {
   wrapper.appendChild(label);
 
   const carLabel = document.createElement("div");
+
   carLabel.style.cssText =
     "background:#1b1d23;color:#ff6976;border:1px solid #ef2638;border-radius:5px;padding:3px 6px;margin-top:3px;font-size:10px;font-weight:bold;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
 
@@ -318,6 +333,7 @@ function makeDriverIcon(name, car, isMe) {
 
   const vehicleIcon = document.createElement("div");
   vehicleIcon.textContent = "🚘";
+
   vehicleIcon.style.cssText =
     "font-size:29px;line-height:34px;text-shadow:0 2px 5px #000;margin-top:1px;";
 
@@ -392,6 +408,7 @@ async function loadLiveLocations() {
     const isMe = location.user_id === user.id;
 
     const name = profile.display_name || "NIGHT RIDERS član";
+
     const vehicle = [
       car.make_model,
       car.year,
@@ -563,6 +580,7 @@ function garageStyles() {
 
   const style = document.createElement("style");
   style.id = "nrGarageStyles";
+
   style.textContent = `
     .garage-item {
       cursor:pointer;
@@ -728,6 +746,7 @@ function garageStyles() {
       .garage-photo {height:155px;}
     }
   `;
+
   document.head.appendChild(style);
 }
 
@@ -739,7 +758,6 @@ async function getGaragePhotos(carId) {
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 
-  // Rezervni način ako kolona sort_order nije dostupna.
   if (result.error) {
     result = await db
       .from("garage_photos")
@@ -781,6 +799,7 @@ function openGarageLightbox(url, photos = [], currentIndex = 0) {
     previous.textContent = "‹";
     previous.style.cssText =
       "left:12px;right:auto;top:50%;font-size:30px;padding:5px 16px;";
+
     previous.addEventListener("click", () => {
       currentIndex = (currentIndex - 1 + photos.length) % photos.length;
       img.src = publicPhotoUrl(photos[currentIndex].storage_path);
@@ -790,6 +809,7 @@ function openGarageLightbox(url, photos = [], currentIndex = 0) {
     next.textContent = "›";
     next.style.cssText =
       "right:12px;top:50%;font-size:30px;padding:5px 16px;";
+
     next.addEventListener("click", () => {
       currentIndex = (currentIndex + 1) % photos.length;
       img.src = publicPhotoUrl(photos[currentIndex].storage_path);
@@ -913,6 +933,7 @@ async function openGarageProfile(carId) {
       const img = document.createElement("img");
       img.src = publicPhotoUrl(photo.storage_path);
       img.alt = "Fotografija automobila " + (index + 1);
+
       img.addEventListener("click", () =>
         openGarageLightbox(img.src, gallery, index)
       );
@@ -968,6 +989,7 @@ async function openGarageProfile(carId) {
         coverButton.className = "secondary";
         coverButton.textContent = index === 0 ? "NASLOVNA ★" : "NASLOVNA";
         coverButton.disabled = index === 0;
+
         coverButton.addEventListener("click", async () => {
           const moved = gallery.splice(index, 1)[0];
           gallery.unshift(moved);
@@ -983,6 +1005,7 @@ async function openGarageProfile(carId) {
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "OBRIŠI";
         deleteButton.style.background = "#8d1724";
+
         deleteButton.addEventListener("click", async () => {
           if (!confirm("Da li sigurno želiš da obrišeš ovu fotografiju?")) {
             return;
@@ -1011,6 +1034,7 @@ async function openGarageProfile(carId) {
           renderGallery();
           galleryHeading.textContent = "GALERIJA (" + gallery.length + ")";
           message("Fotografija je obrisana.");
+
           await loadGarage();
         });
 
@@ -1069,8 +1093,10 @@ async function openGarageProfile(carId) {
 
     const saveButton = document.createElement("button");
     saveButton.textContent = "SAČUVAJ IZMENE";
+
     saveButton.addEventListener("click", async () => {
       const makeModel = nameInput.value.trim();
+
       if (!makeModel) return message("Unesi marku i model.");
 
       saveButton.disabled = true;
@@ -1090,9 +1116,11 @@ async function openGarageProfile(carId) {
       if (error) return message("Izmena nije uspela: " + error.message);
 
       title.textContent = makeModel;
+
       details.textContent =
         [Number(yearInput.value) || "", engineInput.value.trim()]
           .filter(Boolean).join(" • ");
+
       description.textContent =
         descriptionInput.value.trim() || "Vlasnik još nije dodao opis.";
 
@@ -1111,6 +1139,7 @@ async function openGarageProfile(carId) {
 
     const uploadButton = document.createElement("button");
     uploadButton.textContent = "DODAJ U GALERIJU";
+
     uploadButton.addEventListener("click", async () => {
       const files = [...uploadInput.files];
 
@@ -1171,6 +1200,7 @@ async function openGarageProfile(carId) {
     const deleteCarButton = document.createElement("button");
     deleteCarButton.textContent = "OBRIŠI AUTOMOBIL";
     deleteCarButton.style.background = "#8d1724";
+
     deleteCarButton.addEventListener("click", async () => {
       if (!confirm("Da li sigurno želiš da obrišeš automobil i njegove fotografije?")) {
         return;
@@ -1226,6 +1256,7 @@ async function openGarageProfile(carId) {
     dragNote.className = "notice";
     dragNote.textContent =
       "Fotografije možeš prevući mišem/prstom da promeniš njihov redosled. Prva fotografija je naslovna.";
+
     windowBox.appendChild(dragNote);
   }
 
@@ -1244,6 +1275,7 @@ async function openGarageProfile(carId) {
       document.removeEventListener("keydown", escapeHandler);
     }
   };
+
   document.addEventListener("keydown", escapeHandler);
 }
 
@@ -1332,6 +1364,7 @@ async function loadGarage() {
     card.append(photo, info);
 
     card.addEventListener("click", () => openGarageProfile(car.id));
+
     card.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -1385,7 +1418,9 @@ async function addGarageCar() {
 
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
-    const path = `${user.id}/${car.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+    const path =
+      `${user.id}/${car.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
 
     const { error: uploadError } = await db.storage
       .from("member-media")
@@ -1475,28 +1510,186 @@ async function loadMembers() {
   });
 }
 
-/* NIGHT CHAT */
+/* NIGHT CHAT — NOVA VERZIJA */
+
+function chatStyles() {
+  if ($("nrChatStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "nrChatStyles";
+
+  style.textContent = `
+    #nrChatCard {
+      overflow:hidden;
+    }
+
+    #nrChatMessages {
+      height:360px;
+      overflow-y:auto;
+      background:#080a0e;
+      border:1px solid #292d35;
+      border-radius:12px;
+      padding:12px;
+      margin:12px 0;
+      scroll-behavior:smooth;
+    }
+
+    .nr-chat-row {
+      display:flex;
+      align-items:flex-end;
+      gap:8px;
+      margin:12px 0;
+      width:100%;
+    }
+
+    .nr-chat-row.mine {
+      justify-content:flex-end;
+    }
+
+    .nr-chat-row.other {
+      justify-content:flex-start;
+    }
+
+    .nr-chat-avatar {
+      width:34px;
+      height:34px;
+      min-width:34px;
+      border-radius:50%;
+      overflow:hidden;
+      background:#252932;
+      border:1px solid #ef2638;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:900;
+      font-size:13px;
+    }
+
+    .nr-chat-avatar img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .nr-chat-content {
+      max-width:78%;
+      min-width:0;
+    }
+
+    .nr-chat-name {
+      font-size:11px;
+      color:#ff6976;
+      font-weight:800;
+      margin:0 5px 4px;
+    }
+
+    .nr-chat-bubble {
+      padding:10px 12px;
+      border-radius:13px;
+      background:#1b1e26;
+      color:#f4f4f4;
+      border:1px solid #343944;
+      overflow-wrap:anywhere;
+      white-space:pre-wrap;
+      line-height:1.4;
+    }
+
+    .nr-chat-row.mine .nr-chat-bubble {
+      background:#651c27;
+      border-color:#a52b3a;
+      border-bottom-right-radius:3px;
+    }
+
+    .nr-chat-row.other .nr-chat-bubble {
+      border-bottom-left-radius:3px;
+    }
+
+    .nr-chat-time {
+      display:block;
+      color:#858b96;
+      font-size:10px;
+      margin:4px 5px 0;
+    }
+
+    .nr-chat-row.mine .nr-chat-time {
+      text-align:right;
+    }
+
+    .nr-chat-input-row {
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    #nrChatInput {
+      flex:1;
+      min-width:0;
+    }
+
+    #nrChatSend {
+      flex-shrink:0;
+    }
+
+    #nrChatSend:disabled {
+      opacity:.5;
+      cursor:not-allowed;
+    }
+
+    @media(max-width:480px) {
+      #nrChatMessages {
+        height:320px;
+        padding:8px;
+      }
+
+      .nr-chat-content {
+        max-width:82%;
+      }
+
+      .nr-chat-avatar {
+        width:30px;
+        height:30px;
+        min-width:30px;
+      }
+
+      .nr-chat-input-row {
+        flex-direction:column;
+      }
+
+      #nrChatInput,
+      #nrChatSend {
+        width:100%;
+        box-sizing:border-box;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
 
 function createChatInterface() {
   const community = $("community");
   if (!community || $("nrChatCard")) return;
+
+  chatStyles();
 
   const card = document.createElement("div");
   card.className = "card";
   card.id = "nrChatCard";
 
   const heading = document.createElement("h2");
-  heading.textContent = "NIGHT CHAT";
+  heading.textContent = "🌙 NIGHT CHAT";
 
   const description = document.createElement("p");
   description.className = "small";
   description.textContent =
-    "Razgovaraj sa članovima NIGHT RIDERS zajednice.";
+    "Razgovaraj uživo sa članovima NIGHT RIDERS zajednice.";
 
   const messages = document.createElement("div");
   messages.id = "nrChatMessages";
-  messages.style.cssText =
-    "height:280px;overflow-y:auto;background:#090a0d;border:1px solid #292d35;border-radius:10px;padding:10px;margin:12px 0;";
+
+  const inputRow = document.createElement("div");
+  inputRow.className = "nr-chat-input-row";
 
   const input = document.createElement("input");
   input.id = "nrChatInput";
@@ -1506,7 +1699,7 @@ function createChatInterface() {
 
   const send = document.createElement("button");
   send.id = "nrChatSend";
-  send.textContent = "POŠALJI PORUKU";
+  send.textContent = "POŠALJI";
 
   const note = document.createElement("p");
   note.className = "notice";
@@ -1522,8 +1715,52 @@ function createChatInterface() {
     }
   });
 
-  card.append(heading, description, messages, input, send, note);
+  inputRow.append(input, send);
+  card.append(heading, description, messages, inputRow, note);
   community.prepend(card);
+}
+
+function chatAvatar(profile) {
+  const avatar = document.createElement("div");
+  avatar.className = "nr-chat-avatar";
+
+  if (profile?.avatar_path) {
+    const img = document.createElement("img");
+    img.src = publicPhotoUrl(profile.avatar_path);
+    img.alt = "Avatar";
+    avatar.appendChild(img);
+  } else {
+    const name = profile?.display_name || "N";
+    avatar.textContent = name.trim().charAt(0).toUpperCase() || "N";
+  }
+
+  return avatar;
+}
+
+async function loadChatProfiles(messages) {
+  const ids = [...new Set(
+    messages.map(item => item.user_id).filter(Boolean)
+  )];
+
+  if (!ids.length) return;
+
+  const missingIds = ids.filter(id => !chatProfiles[id]);
+
+  if (!missingIds.length) return;
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("id,display_name,avatar_path")
+    .in("id", missingIds);
+
+  if (error) {
+    console.error("NIGHT CHAT profili:", error);
+    return;
+  }
+
+  (data || []).forEach(profile => {
+    chatProfiles[profile.id] = profile;
+  });
 }
 
 function renderChatMessages() {
@@ -1549,43 +1786,105 @@ function renderChatMessages() {
   }
 
   chatMessages.forEach(item => {
+    const isMine = item.user_id === user.id;
+    const profile = chatProfiles[item.user_id] || {};
+
     const row = document.createElement("div");
-    row.style.cssText =
-      "padding:8px 5px;border-bottom:1px solid #242831;";
+    row.className = "nr-chat-row " + (isMine ? "mine" : "other");
 
-    const name = document.createElement("b");
-    name.textContent =
-      item.user_id === user.id
-        ? "Ti"
-        : (item.display_name || "Član NIGHT RIDERS");
+    const avatar = chatAvatar(profile);
 
-    name.style.color = "#ff5362";
+    const content = document.createElement("div");
+    content.className = "nr-chat-content";
+
+    const name = document.createElement("div");
+    name.className = "nr-chat-name";
+    name.textContent = isMine
+      ? "TI"
+      : (profile.display_name || item.display_name || "NIGHT RIDERS član");
+
+    const bubble = document.createElement("div");
+    bubble.className = "nr-chat-bubble";
+    bubble.textContent = item.message || "";
 
     const time = document.createElement("small");
-    time.style.cssText = "color:#858b96;margin-left:8px;";
-    time.textContent = new Date(item.created_at)
-      .toLocaleTimeString("sr-RS", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+    time.className = "nr-chat-time";
 
-    const text = document.createElement("div");
-    text.style.cssText =
-      "white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;";
-    text.textContent = item.message;
+    time.textContent = item.created_at
+      ? new Date(item.created_at).toLocaleTimeString("sr-RS", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      : "Sada";
 
-    row.append(name, time, text);
+    content.append(name, bubble, time);
+
+    if (isMine) {
+      row.append(content, avatar);
+    } else {
+      row.append(avatar, content);
+    }
+
     box.appendChild(row);
   });
 
   box.scrollTop = box.scrollHeight;
 }
 
+function stopChatRealtime() {
+  if (chatChannel) {
+    db.removeChannel(chatChannel);
+    chatChannel = null;
+  }
+}
+
+function startChatRealtime() {
+  if (!user || chatChannel) return;
+
+  chatChannel = db
+    .channel("night-riders-chat")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "chat_messages"
+      },
+      async payload => {
+        const incoming = payload.new;
+
+        if (!incoming?.id) return;
+
+        if (chatMessages.some(item => item.id === incoming.id)) {
+          return;
+        }
+
+        await loadChatProfiles([incoming]);
+
+        chatMessages.push(incoming);
+        chatMessages = chatMessages.slice(-60);
+
+        renderChatMessages();
+      }
+    )
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR") {
+        console.error("NIGHT CHAT Realtime greška.");
+      }
+
+      if (status === "TIMED_OUT") {
+        console.warn("NIGHT CHAT Realtime veza je istekla.");
+      }
+    });
+}
+
 async function loadChat() {
   createChatInterface();
 
   if (!user) {
+    stopChatRealtime();
     chatMessages = [];
+    chatProfiles = {};
     renderChatMessages();
     return;
   }
@@ -1602,30 +1901,12 @@ async function loadChat() {
   }
 
   chatMessages = (data || []).reverse();
+
+  await loadChatProfiles(chatMessages);
+
   renderChatMessages();
 
-  if (!chatChannel) {
-    chatChannel = db
-      .channel("night-riders-chat")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "chat_messages"
-        },
-        payload => {
-          const incoming = payload.new;
-
-          if (!chatMessages.some(item => item.id === incoming.id)) {
-            chatMessages.push(incoming);
-            chatMessages = chatMessages.slice(-60);
-            renderChatMessages();
-          }
-        }
-      )
-      .subscribe();
-  }
+  startChatRealtime();
 }
 
 async function sendChatMessage() {
@@ -1636,30 +1917,69 @@ async function sendChatMessage() {
   }
 
   const input = $("nrChatInput");
-  const text = input?.value.trim();
+  const button = $("nrChatSend");
+
+  if (!input || !button) return;
+
+  const text = input.value.trim();
 
   if (!text) return;
 
-  const button = $("nrChatSend");
+  if (text.length > 2000) {
+    return message("Poruka može imati najviše 2000 karaktera.");
+  }
+
   button.disabled = true;
 
-  const { data: profile } = await db
-    .from("profiles")
-    .select("display_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  try {
+    const { data: profile, error: profileError } = await db
+      .from("profiles")
+      .select("display_name,avatar_path")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  const { error } = await db.from("chat_messages").insert({
-    user_id: user.id,
-    display_name: profile?.display_name || "Član NIGHT RIDERS",
-    message: text
-  });
+    if (profileError) {
+      message("Greška profila: " + profileError.message);
+      return;
+    }
 
-  button.disabled = false;
+    const { data, error } = await db
+      .from("chat_messages")
+      .insert({
+        user_id: user.id,
+        display_name: profile?.display_name || "Član NIGHT RIDERS",
+        message: text
+      })
+      .select("id,user_id,display_name,message,created_at")
+      .single();
 
-  if (error) return message("Poruka nije poslata: " + error.message);
+    if (error) {
+      message("Poruka nije poslata: " + error.message);
+      return;
+    }
 
-  input.value = "";
+    if (profile) {
+      chatProfiles[user.id] = {
+        ...chatProfiles[user.id],
+        ...profile
+      };
+    }
+
+    if (data && !chatMessages.some(item => item.id === data.id)) {
+      chatMessages.push(data);
+      chatMessages = chatMessages.slice(-60);
+      renderChatMessages();
+    }
+
+    input.value = "";
+    input.focus();
+
+  } catch (error) {
+    console.error("Slanje poruke:", error);
+    message("Došlo je do greške prilikom slanja poruke.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 /* OKUPLJANJA */
@@ -1694,6 +2014,7 @@ function addCancelEditButton() {
 function formatDateForInput(value) {
   const date = new Date(value);
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+
   return local.toISOString().slice(0, 16);
 }
 
@@ -1797,10 +2118,16 @@ function editMeetup(event) {
   $("eDesc").value = event.description || "";
 
   $("createEvent").textContent = "SAČUVAJ IZMENE";
+
   addCancelEditButton();
 
   showTab("events");
-  $("eTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+
+  $("eTitle").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
   message("Izmeni podatke i pritisni SAČUVAJ IZMENE.");
 }
 
@@ -1874,6 +2201,7 @@ async function createMeetup() {
       .eq("organizer_id", user.id);
 
     error = result.error;
+
   } else {
     const { data: profile } = await db.from("profiles")
       .select("display_name")
@@ -1899,6 +2227,7 @@ async function createMeetup() {
   }
 
   const wasEditing = !!editingEventId;
+
   resetMeetupForm();
 
   message(wasEditing
@@ -1930,7 +2259,9 @@ async function loadEverything() {
     await loadChat();
   }
 
-  if (map && user) await loadLiveLocations();
+  if (map && user) {
+    await loadLiveLocations();
+  }
 }
 
 async function checkForUpdates() {
@@ -1960,7 +2291,11 @@ async function checkForUpdates() {
 
     if (registration.waiting) {
       registration.waiting.postMessage("SKIP_WAITING");
-      if (status) status.textContent = "Nova verzija pronađena. Ažuriram...";
+
+      if (status) {
+        status.textContent = "Nova verzija pronađena. Ažuriram...";
+      }
+
       return;
     }
 
@@ -1968,6 +2303,7 @@ async function checkForUpdates() {
       status.textContent =
         "Provera je završena. Ako postoji nova verzija, biće preuzeta.";
     }
+
   } catch (error) {
     if (status) {
       status.textContent = "Provera nije uspela: " + error.message;
@@ -2019,6 +2355,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     installPrompt.prompt();
     await installPrompt.userChoice;
+
     installPrompt = null;
     $("installBtn")?.classList.add("hidden");
   });
@@ -2046,11 +2383,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!user) {
       stopLiveWatcher();
+      stopChatRealtime();
+
       chatMessages = [];
+      chatProfiles = {};
+
       resetMeetupForm();
     }
 
     updateAccount();
+
     setTimeout(loadEverything, 0);
   });
 
