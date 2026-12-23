@@ -8,7 +8,6 @@ let user = null;
 let map = null;
 let markers = [];
 let installPrompt = null;
-
 let liveWatcher = null;
 let liveRefreshTimer = null;
 let mapRefreshTimer = null;
@@ -45,6 +44,7 @@ function showTab(tab) {
   }
 
   if (tab === "garage") loadGarage();
+
   if (tab === "community") {
     loadMembers();
     loadChat();
@@ -121,15 +121,16 @@ async function logout() {
   await db.auth.signOut();
 
   user = null;
+  chatMessages = [];
   updateAccount();
 
   if ($("liveStatus")) {
     $("liveStatus").textContent = "LIVE je isključen.";
   }
 
-  $("pName").value = "";
-  $("pCity").value = "";
-  $("pBio").value = "";
+  if ($("pName")) $("pName").value = "";
+  if ($("pCity")) $("pCity").value = "";
+  if ($("pBio")) $("pBio").value = "";
 
   message("Uspešno si se odjavio.");
   showTab("home");
@@ -252,7 +253,7 @@ async function saveCar() {
 }
 
 function initializeMap() {
-  if (!window.L || map) return;
+  if (!window.L || map || !$("map")) return;
 
   map = L.map("map").setView([44.0, 20.9], 7);
 
@@ -297,10 +298,14 @@ async function loadLiveLocations() {
 
   const { data: locations, error } = await db
     .from("live_locations")
-    .select("user_id,lat_approx,lon_approx,expires_at")
-    .gt("expires_at", new Date().toISOString());
+    .select("user_id,lat_approx,lon_approx,latitude,longitude,expires_at,share_until")
+    .gt("share_until", new Date().toISOString());
 
-  if (error) return;
+  if (error) {
+    console.error("LIVE učitavanje:", error);
+    message("LIVE učitavanje: " + error.message);
+    return;
+  }
 
   clearMarkers();
 
@@ -318,6 +323,16 @@ async function loadLiveLocations() {
       .in("user_id", ids)
   ]);
 
+  if (profilesResult.error) {
+    message("Greška profila: " + profilesResult.error.message);
+    return;
+  }
+
+  if (carsResult.error) {
+    message("Greška automobila: " + carsResult.error.message);
+    return;
+  }
+
   const profiles = Object.fromEntries(
     (profilesResult.data || []).map(item => [item.id, item])
   );
@@ -327,6 +342,13 @@ async function loadLiveLocations() {
   );
 
   locations.forEach(location => {
+    const lat = location.lat_approx ?? location.latitude;
+    const lon = location.lon_approx ?? location.longitude;
+
+    if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))) {
+      return;
+    }
+
     const profile = profiles[location.user_id] || {};
     const car = cars[location.user_id] || {};
     const isMe = location.user_id === user.id;
@@ -346,7 +368,7 @@ async function loadLiveLocations() {
     });
 
     const marker = L.marker(
-      [location.lat_approx, location.lon_approx],
+      [Number(lat), Number(lon)],
       { icon }
     ).addTo(map);
 
@@ -385,18 +407,18 @@ async function publishLivePosition(position, force = false) {
 
   if (!force && now - lastPublishedAt < 120000) return;
 
-  lastPublishedAt = now;
-
   const latitude = Number(position.coords.latitude.toFixed(2));
   const longitude = Number(position.coords.longitude.toFixed(2));
-
   const expiresAt = new Date(now + 5 * 60 * 1000).toISOString();
 
   const { error } = await db.from("live_locations").upsert({
     user_id: user.id,
     lat_approx: latitude,
     lon_approx: longitude,
+    latitude: latitude,
+    longitude: longitude,
     expires_at: expiresAt,
+    share_until: expiresAt,
     updated_at: new Date().toISOString()
   }, { onConflict: "user_id" });
 
@@ -405,8 +427,16 @@ async function publishLivePosition(position, force = false) {
     return;
   }
 
-  $("liveStatus").textContent =
-    "LIVE je uključen. Približna lokacija se osvežava.";
+  lastPublishedAt = now;
+
+  if ($("liveStatus")) {
+    $("liveStatus").textContent =
+      "LIVE je uključen. Približna lokacija se osvežava.";
+  }
+
+  if (map) {
+    map.setView([latitude, longitude], 14);
+  }
 
   await loadLiveLocations();
 }
@@ -426,19 +456,13 @@ function startLive() {
     return message("LIVE je već uključen.");
   }
 
-  $("liveStatus").textContent = "Tražim tvoju lokaciju...";
+  if ($("liveStatus")) {
+    $("liveStatus").textContent = "Tražim tvoju lokaciju...";
+  }
 
   liveWatcher = navigator.geolocation.watchPosition(
     async position => {
       lastKnownPosition = position;
-
-      if (lastPublishedAt === 0) {
-        map?.setView([
-          position.coords.latitude,
-          position.coords.longitude
-        ], 14);
-      }
-
       await publishLivePosition(position);
     },
     error => {
@@ -446,11 +470,13 @@ function startLive() {
 
       if (error.code === 1) {
         text = "Dozvoli pristup lokaciji u podešavanjima telefona.";
+      } else if (error.code === 2) {
+        text = "Lokacija nije dostupna. Proveri GPS.";
       } else if (error.code === 3) {
         text = "GPS nije odgovorio. Pokušaj ponovo.";
       }
 
-      $("liveStatus").textContent = text;
+      if ($("liveStatus")) $("liveStatus").textContent = text;
       message(text);
     },
     {
@@ -478,9 +504,11 @@ async function stopLive() {
 
   if (error) return message(error.message);
 
-  $("liveStatus").textContent = "LIVE je isključen.";
-  message("LIVE lokacija je obrisana!");
+  if ($("liveStatus")) {
+    $("liveStatus").textContent = "LIVE je isključen.";
+  }
 
+  message("LIVE lokacija je obrisana!");
   await loadLiveLocations();
 }
 
@@ -564,7 +592,8 @@ async function loadGarage() {
 
     const owner = document.createElement("p");
     owner.className = "notice";
-    owner.textContent = "Član: " + (names[car.user_id] || "NIGHT RIDERS");
+    owner.textContent =
+      "Član: " + (names[car.user_id] || "NIGHT RIDERS");
 
     info.append(name, details, owner);
 
@@ -667,7 +696,7 @@ async function loadMembers() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    list.textContent = "Greška pri učitavanju članova.";
+    list.textContent = "Greška pri učitavanju članova: " + error.message;
     return;
   }
 
@@ -710,7 +739,7 @@ async function loadMembers() {
   });
 }
 
-/* ČET UŽIVO */
+/* NIGHT CHAT */
 
 function createChatInterface() {
   const community = $("community");
@@ -900,6 +929,11 @@ async function sendChatMessage() {
 /* OKUPLJANJA */
 
 async function loadMeetups() {
+  const list = $("eventList");
+  const home = $("homeEvents");
+
+  if (!list || !home) return;
+
   const { data, error } = await db
     .from("events")
     .select("id,title,city,starts_at,description,organizer_name")
@@ -911,13 +945,12 @@ async function loadMeetups() {
     return;
   }
 
-  const list = $("eventList");
-  const home = $("homeEvents");
-
   list.replaceChildren();
   home.replaceChildren();
 
-  $("eventCount").textContent = data.length;
+  if ($("eventCount")) {
+    $("eventCount").textContent = data.length;
+  }
 
   if (!data.length) {
     list.textContent = "Još nema objavljenih okupljanja.";
@@ -1024,18 +1057,22 @@ async function checkForUpdates() {
   const status = $("updateStatus");
 
   if (!("serviceWorker" in navigator)) {
-    status.textContent = "Ovaj pregledač ne podržava ažuriranje aplikacije.";
+    if (status) {
+      status.textContent = "Ovaj pregledač ne podržava ažuriranje aplikacije.";
+    }
     return;
   }
 
-  status.textContent = "Proveravam novu verziju...";
+  if (status) status.textContent = "Proveravam novu verziju...";
 
   try {
     const registration =
       await navigator.serviceWorker.getRegistration("./");
 
     if (!registration) {
-      status.textContent = "Aplikacija još nije instalirala servisni radnik.";
+      if (status) {
+        status.textContent = "Aplikacija još nije instalirala servisni radnik.";
+      }
       return;
     }
 
@@ -1043,14 +1080,18 @@ async function checkForUpdates() {
 
     if (registration.waiting) {
       registration.waiting.postMessage("SKIP_WAITING");
-      status.textContent = "Nova verzija pronađena. Ažuriram...";
+      if (status) status.textContent = "Nova verzija pronađena. Ažuriram...";
       return;
     }
 
-    status.textContent =
-      "Provera je završena. Ako postoji nova verzija, biće preuzeta.";
+    if (status) {
+      status.textContent =
+        "Provera je završena. Ako postoji nova verzija, biće preuzeta.";
+    }
   } catch (error) {
-    status.textContent = "Provera nije uspela: " + error.message;
+    if (status) {
+      status.textContent = "Provera nije uspela: " + error.message;
+    }
   }
 }
 
@@ -1059,17 +1100,17 @@ function connectApp() {
     button.addEventListener("click", () => showTab(button.dataset.tab));
   });
 
-  $("signUp").addEventListener("click", register);
-  $("signIn").addEventListener("click", login);
-  $("signOut").addEventListener("click", logout);
-  $("saveProfile").addEventListener("click", saveProfile);
-  $("saveCar").addEventListener("click", saveCar);
-  $("createEvent").addEventListener("click", createMeetup);
-  $("liveOn").addEventListener("click", startLive);
-  $("liveOff").addEventListener("click", stopLive);
-  $("addGarageCar").addEventListener("click", addGarageCar);
-  $("uploadProfilePhoto").addEventListener("click", uploadProfilePhoto);
-  $("updateBtn").addEventListener("click", checkForUpdates);
+  $("signUp")?.addEventListener("click", register);
+  $("signIn")?.addEventListener("click", login);
+  $("signOut")?.addEventListener("click", logout);
+  $("saveProfile")?.addEventListener("click", saveProfile);
+  $("saveCar")?.addEventListener("click", saveCar);
+  $("createEvent")?.addEventListener("click", createMeetup);
+  $("liveOn")?.addEventListener("click", startLive);
+  $("liveOff")?.addEventListener("click", stopLive);
+  $("addGarageCar")?.addEventListener("click", addGarageCar);
+  $("uploadProfilePhoto")?.addEventListener("click", uploadProfilePhoto);
+  $("updateBtn")?.addEventListener("click", checkForUpdates);
 }
 
 window.addEventListener("beforeinstallprompt", event => {
@@ -1090,7 +1131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   createChatInterface();
   connectApp();
 
-  $("installBtn").addEventListener("click", async () => {
+  $("installBtn")?.addEventListener("click", async () => {
     if (!installPrompt) {
       message("U meniju pregledača izaberi Dodaj na početni ekran.");
       return;
@@ -1099,7 +1140,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     installPrompt.prompt();
     await installPrompt.userChoice;
     installPrompt = null;
-    $("installBtn").classList.add("hidden");
+    $("installBtn")?.classList.add("hidden");
   });
 
   if ("serviceWorker" in navigator) {
@@ -1108,7 +1149,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    message("Greška prijave: " + error.message);
+    return;
+  }
+
   user = data.session?.user || null;
 
   updateAccount();
