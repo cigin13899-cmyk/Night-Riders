@@ -18,7 +18,7 @@ header{position:sticky;top:0;background:#090a0df2;border-bottom:1px solid var(--
 .logo b,h1 em,h2 span{color:var(--red)}
 .tag{font-size:9px;color:var(--red);letter-spacing:1.3px}
 main{max-width:850px;margin:auto;padding:16px 14px 110px}
-.hero{padding:26px 5px 20px;background:radial-gradient(ellipse at 90% 20%,#67101b55,transparent 55%)}
+.hero{padding:26px 5px 20px;background:radial-gradient(ellipse at 90% 20%,#67101b66,transparent 55%)}
 .eyebrow{color:var(--red);font-size:10px;letter-spacing:2px;font-weight:900}
 h1{font-size:clamp(34px,9vw,58px);line-height:.98;margin:12px 0;font-weight:1000;letter-spacing:-2px}
 h1 em{font-style:normal}
@@ -65,6 +65,8 @@ a{color:#ff6571}
 .member-info{padding:12px;display:flex;align-items:center;gap:10px}
 .member-info b{display:block}
 .photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px}
+.app-footer{text-align:center;padding:24px 12px 18px;margin:28px 0 8px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;letter-spacing:.5px}
+.app-footer strong{color:var(--red)}
 @media(max-width:420px){.garage-grid,.member-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -88,12 +90,14 @@ a{color:#ff6571}
 <div><strong>LIVE</strong><small>OPT-IN</small></div>
 </div>
 </div>
+
 <div class="section">
 <div class="eyebrow">ISTRAŽI ZAJEDNICU</div>
 <h2>MAPA <span>SRBIJE</span></h2>
 <div id="map" class="map"></div>
 <p class="notice">LIVE lokacije su približne i vidljive samo prijavljenim članovima dok je deljenje uključeno.</p>
 </div>
+
 <div class="section">
 <div class="eyebrow">DOGAĐAJI ČLANOVA</div>
 <h2>SLEDEĆA <span>OKUPLJANJA</span></h2>
@@ -209,6 +213,7 @@ a{color:#ff6571}
 <b>ČLANSTVO <span class="pill">BESPLATNO</span></b>
 <p class="muted">NIGHT RIDERS je besplatan za sve članove. Nema mesečne članarine ni obavezne pretplate.</p>
 </div>
+
 <div class="card">
 <b>ČLANOVI ZAJEDNICE</b>
 <p class="small">Upoznaj ostale članove NIGHT RIDERS.</p>
@@ -216,10 +221,12 @@ a{color:#ff6571}
 <div class="card">Članovi će biti prikazani ovde.</div>
 </div>
 </div>
+
 <div class="card">
 <b>PRAVILA ZAJEDNICE</b>
 <p class="muted">Poštuj druge članove. Bez opasne vožnje, uličnih trka, uznemiravanja i objavljivanja tuđih privatnih podataka. Ne koristi telefon tokom vožnje.</p>
 </div>
+
 <div class="card">
 <b>LIVE MODE <span class="pill">DOBROVOLJNO</span></b>
 <p class="muted">Lokacija se deli samo dok je uključiš. Objavljuje se približna lokacija (zaokružena), a isključivanjem se briše sa servera.</p>
@@ -228,6 +235,7 @@ a{color:#ff6571}
 <button id="liveOff" class="secondary">ISKLJUČI LIVE I OBRIŠI LOKACIJU</button>
 <p class="notice">LIVE je namenjen bezbednom okupljanju, ne praćenju vozača. Ne uključuj ga ako ne želiš da drugi članovi vide približnu lokaciju.</p>
 </div>
+
 <div class="card">
 <b>PODEŠAVANJE APLIKACIJE</b>
 <p class="small">Instaliraj NIGHT RIDERS na početni ekran i proveri da li postoji nova verzija aplikacije.</p>
@@ -237,6 +245,10 @@ a{color:#ff6571}
 </div>
 </div>
 </section>
+
+<footer class="app-footer">
+NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong>
+</footer>
 
 </main>
 
