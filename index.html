@@ -1,10 +1,259 @@
+
 <!doctype html>
-<html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090a0d"><meta name="description" content="NIGHT RIDERS — zajednica auto-entuzijasta Srbije"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>NIGHT RIDERS</title><style>
-:root{--bg:#090a0d;--panel:#14161b;--red:#ef2638;--muted:#a2a6af;--line:#292d35;--green:#35c887}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f6;font:15px system-ui,Arial,sans-serif}header{position:sticky;top:0;background:#090a0df2;border-bottom:1px solid var(--line);padding:14px 17px;display:flex;align-items:center;justify-content:space-between;z-index:1000;backdrop-filter:blur(12px)}.logo{font-weight:1000;letter-spacing:1.5px;font-size:20px}.logo b,h1 em,h2 span{color:var(--red)}.tag{font-size:9px;color:var(--red);letter-spacing:1.3px}main{max-width:850px;margin:auto;padding:16px 14px 100px}.hero{padding:26px 5px 20px;background:radial-gradient(ellipse at 90% 20%,#67101b55,transparent 55%)}.eyebrow{color:var(--red);font-size:10px;letter-spacing:2px;font-weight:900}h1{font-size:clamp(34px,9vw,58px);line-height:.98;margin:12px 0;font-weight:1000;letter-spacing:-2px}h1 em{font-style:normal}h2{font-size:23px;margin:6px 0 14px}.muted,.small{color:var(--muted);line-height:1.5}.stats{display:flex;gap:24px;margin-top:20px}.stats strong{display:block;font-size:22px}.stats small{color:var(--muted);font-size:9px;letter-spacing:1px}.section{margin-top:24px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:11px 0}.map{height:300px;border:1px solid #343943;border-radius:14px;overflow:hidden;background:#14191d}.view{display:none}.view.active{display:block}nav{position:fixed;bottom:0;left:0;right:0;background:#101116;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:1001}nav button{width:auto;margin:0;background:transparent;color:#aeb2bb;padding:9px 7px;font-size:10px}nav button.active{color:#ff5362}button{border:0;background:var(--red);color:white;padding:13px 15px;border-radius:9px;font-weight:900;width:100%;margin-top:9px;cursor:pointer}button.secondary{background:#242831;border:1px solid #3a404b}button:disabled{opacity:.45}.field{width:100%;background:#0b0d11;border:1px solid #343943;border-radius:9px;padding:13px;color:white;margin:6px 0;font:inherit}.field:focus{outline:1px solid var(--red)}label{font-size:12px;color:#c4c7ce}.pill{display:inline-block;background:#20242b;border:1px solid #343943;border-radius:30px;padding:5px 9px;font-size:10px;color:#c5c8ce}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.meet{display:flex;gap:12px;align-items:center}.date{background:#35141a;color:#ff6571;border-radius:9px;padding:12px;font-weight:1000;text-align:center;min-width:62px}.notice{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#292d35;border:1px solid #515866;padding:11px 16px;border-radius:10px;z-index:2000;display:none;max-width:90%;font-size:13px}.status{padding:10px;border-radius:9px;background:#171d1a;color:#8be0b5;font-size:12px}.danger{color:#ff7a85}.hidden{display:none!important}a{color:#ff6571}.leaflet-container{font:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#191c22;color:#fff}.leaflet-control-attribution{font-size:9px!important}
-</style></head><body><header><div class="logo">NIGHT <b>RIDERS</b></div><div class="tag">SERBIA • AUTOMOTIVE COMMUNITY</div></header><main>
-<section class="view active" id="home"><div class="hero"><div class="eyebrow">ZA AUTO-ENTUZIJASTE ŠIROM SRBIJE</div><h1>PUTEVI NAS SPAJAJU.<br><em>NOĆ JE NAŠA.</em></h1><p class="muted">Pronađi ekipu, predstavi svoj automobil i organizuj sledeće okupljanje.</p><div class="stats"><div><strong id="eventCount">—</strong><small>OKUPLJANJA</small></div><div><strong>24/7</strong><small>ZAJEDNICA</small></div><div><strong>LIVE</strong><small>OPT-IN</small></div></div></div><div class="section"><div class="eyebrow">ISTRAŽI ZAJEDNICU</div><h2>MAPA <span>SRBIJE</span></h2><div id="map" class="map"></div><p class="notice">LIVE lokacije su približne i vidljive samo prijavljenim članovima dok je deljenje uključeno.</p></div><div class="section"><div class="eyebrow">DOGAĐAJI ČLANOVA</div><h2>SLEDEĆA <span>OKUPLJANJA</span></h2><div id="homeEvents"></div></div></section>
-<section class="view" id="events"><div class="section"><div class="eyebrow">DOGOVORI EKIPU</div><h2>OKUPLJANJA <span>ČLANOVA</span></h2><div id="eventList"></div><div class="card"><b>+ KREIRAJ OKUPLJANJE</b><p class="small">Kreiranje je dostupno prijavljenim članovima.</p><label>Naziv događaja</label><input id="eTitle" class="field" maxlength="90" placeholder="Npr. Noćni meet"><label>Grad / lokacija</label><input id="ePlace" class="field" maxlength="120" placeholder="Npr. Aranđelovac"><label>Datum i vreme</label><input id="eDate" class="field" type="datetime-local"><label>Opis</label><textarea id="eDesc" class="field" rows="3" maxlength="800" placeholder="Detalji okupljanja..."></textarea><button id="createEvent">OBJAVI OKUPLJANJE</button></div></div></section>
-<section class="view" id="profile"><div class="section"><div class="eyebrow">TVOJ IDENTITET</div><h2>MOJ <span>PROFIL</span></h2><div class="card" id="authCard"><b>NALOG ČLANA</b><p class="small">Prijava ili besplatna registracija e-mail adresom.</p><label>E-mail</label><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="ime@email.com"><label>Lozinka</label><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Najmanje 8 karaktera"><div class="row"><button id="signIn">PRIJAVA</button><button id="signUp" class="secondary">REGISTRACIJA</button></div><p class="small">Registracijom prihvataš pravila zajednice. Ne deli lozinku ni verifikacioni kod.</p></div><div class="card hidden" id="profileCard"><div class="status" id="signedInAs"></div><label>Nadimak / ime</label><input id="pName" class="field" maxlength="40" placeholder="Kako te zovu?"><label>Grad</label><input id="pCity" class="field" maxlength="60" placeholder="Tvoj grad"><label>O meni</label><textarea id="pBio" class="field" rows="3" maxlength="500" placeholder="Napiši nešto o sebi..."></textarea><button id="saveProfile">SAČUVAJ PROFIL</button><hr style="border-color:#292d35;margin:18px 0"><b>MOJ AUTOMOBIL</b><label>Marka i model</label><input id="carName" class="field" maxlength="80" placeholder="Npr. BMW E46 316i"><label>Godište</label><input id="carYear" class="field" type="number" min="1950" max="2100" placeholder="2003"><label>Motor / snaga</label><input id="carEngine" class="field" maxlength="80" placeholder="1.8 benzin / 85 kW"><button id="saveCar" class="secondary">SAČUVAJ AUTOMOBIL</button><button id="signOut" class="secondary">ODJAVA</button></div></div></section>
-<section class="view" id="community"><div class="section"><div class="eyebrow">LJUDI • AUTOMOBILI • DRUŽENJE</div><h2>NIGHT <span>COMMUNITY</span></h2><div class="card"><b>ČLANSTVO <span class="pill">BESPLATNO</span></b><p class="muted">NIGHT RIDERS je besplatan za sve članove. Nema mesečne članarine ni obavezne pretplate.</p></div><div class="card"><b>PRAVILA ZAJEDNICE</b><p class="muted">Poštuj druge članove. Bez opasne vožnje, uličnih trka, uznemiravanja i objavljivanja tuđih privatnih podataka. Ne koristi telefon tokom vožnje.</p></div><div class="card"><b>LIVE MODE <span class="pill">DOBROVOLJNO</span></b><p class="muted">Lokacija se deli samo dok je uključiš. Objavljuje se približna lokacija (zaokružena), a isključivanjem se briše sa servera.</p><div id="liveStatus" class="small">LIVE je isključen.</div><button id="liveOn">UKLJUČI LIVE LOKACIJU</button><button id="liveOff" class="secondary">ISKLJUČI LIVE I OBRIŠI LOKACIJU</button><p class="notice">LIVE je namenjen bezbednom okupljanju, ne praćenju vozača. Ne uključuj ga ako ne želiš da drugi članovi vide približnu lokaciju.</p></div><div class="card"><b>PODEŠAVANJE APLIKACIJE</b><p class="small">Besplatno članstvo. Za instalaciju na početni ekran koristi opciju „Dodaj na početni ekran“ u meniju pregledača nakon HTTPS objave.</p><button id="installBtn" class="secondary hidden">INSTALIRAJ APLIKACIJU</button></div></div></section>
-</main><nav><button class="active" data-tab="home">⌖ MAPA</button><button data-tab="events">◈ MEET</button><button data-tab="profile">◉ PROFIL</button><button data-tab="community">◎ EKIPA</button></nav><div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="config.js"></script><script src="app.js" type="module"></script></body></html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="description" content="NIGHT RIDERS — zajednica auto-entuzijasta Srbije">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>NIGHT RIDERS</title>
+<style>
+:root{--bg:#090a0d;--panel:#14161b;--red:#ef2638;--muted:#a2a6af;--line:#292d35;--green:#35c887}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f5f6;font:15px system-ui,Arial,sans-serif}
+header{position:sticky;top:0;background:#090a0df2;border-bottom:1px solid var(--line);padding:14px 17px;display:flex;align-items:center;justify-content:space-between;z-index:1000;backdrop-filter:blur(12px)}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:20px}
+.logo b,h1 em,h2 span{color:var(--red)}
+.tag{font-size:9px;color:var(--red);letter-spacing:1.3px}
+main{max-width:850px;margin:auto;padding:16px 14px 110px}
+.hero{padding:26px 5px 20px;background:radial-gradient(ellipse at 90% 20%,#67101b55,transparent 55%)}
+.eyebrow{color:var(--red);font-size:10px;letter-spacing:2px;font-weight:900}
+h1{font-size:clamp(34px,9vw,58px);line-height:.98;margin:12px 0;font-weight:1000;letter-spacing:-2px}
+h1 em{font-style:normal}
+h2{font-size:23px;margin:6px 0 14px}
+.muted,.small{color:var(--muted);line-height:1.5}
+.stats{display:flex;gap:24px;margin-top:20px}
+.stats strong{display:block;font-size:22px}
+.stats small{color:var(--muted);font-size:9px;letter-spacing:1px}
+.section{margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:11px 0}
+.map{height:300px;border:1px solid #343943;border-radius:14px;overflow:hidden;background:#14191d}
+.view{display:none}
+.view.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101116;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:1001}
+nav button{width:auto;flex:1;margin:0;background:transparent;color:#aeb2bb;padding:9px 2px;font-size:9px}
+nav button.active{color:#ff5362}
+button{border:0;background:var(--red);color:white;padding:13px 15px;border-radius:9px;font-weight:900;width:100%;margin-top:9px;cursor:pointer}
+button.secondary{background:#242831;border:1px solid #3a404b}
+button:disabled{opacity:.45}
+.field{width:100%;background:#0b0d11;border:1px solid #343943;border-radius:9px;padding:13px;color:white;margin:6px 0;font:inherit}
+.field:focus{outline:1px solid var(--red)}
+label{font-size:12px;color:#c4c7ce}
+.pill{display:inline-block;background:#20242b;border:1px solid #343943;border-radius:30px;padding:5px 9px;font-size:10px;color:#c5c8ce}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.meet{display:flex;gap:12px;align-items:center}
+.date{background:#35141a;color:#ff6571;border-radius:9px;padding:12px;font-weight:1000;text-align:center;min-width:62px}
+.notice{font-size:12px;color:var(--muted)}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#292d35;border:1px solid #515866;padding:11px 16px;border-radius:10px;z-index:2000;display:none;max-width:90%;font-size:13px}
+.status{padding:10px;border-radius:9px;background:#171d1a;color:#8be0b5;font-size:12px}
+.danger{color:#ff7a85}
+.hidden{display:none!important}
+a{color:#ff6571}
+.leaflet-container{font:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#191c22;color:#fff}
+.leaflet-control-attribution{font-size:9px!important}
+.garage-grid,.member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.garage-item,.member-item{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.garage-photo{height:145px;background:#20242b;display:flex;align-items:center;justify-content:center;color:#737985;font-size:35px}
+.garage-photo img,.avatar img{width:100%;height:100%;object-fit:cover}
+.garage-info{padding:11px}
+.garage-info b{display:block;margin-bottom:5px}
+.avatar{width:68px;height:68px;border-radius:50%;background:#292d35;border:2px solid var(--red);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
+.member-info{padding:12px;display:flex;align-items:center;gap:10px}
+.member-info b{display:block}
+.photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px}
+@media(max-width:420px){.garage-grid,.member-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NIGHT <b>RIDERS</b></div>
+<div class="tag">SERBIA • AUTOMOTIVE COMMUNITY</div>
+</header>
+
+<main>
+
+<section class="view active" id="home">
+<div class="hero">
+<div class="eyebrow">ZA AUTO-ENTUZIJASTE ŠIROM SRBIJE</div>
+<h1>PUTEVI NAS SPAJAJU.<br><em>NOĆ JE NAŠA.</em></h1>
+<p class="muted">Pronađi ekipu, predstavi svoj automobil i organizuj sledeće okupljanje.</p>
+<div class="stats">
+<div><strong id="eventCount">—</strong><small>OKUPLJANJA</small></div>
+<div><strong>24/7</strong><small>ZAJEDNICA</small></div>
+<div><strong>LIVE</strong><small>OPT-IN</small></div>
+</div>
+</div>
+<div class="section">
+<div class="eyebrow">ISTRAŽI ZAJEDNICU</div>
+<h2>MAPA <span>SRBIJE</span></h2>
+<div id="map" class="map"></div>
+<p class="notice">LIVE lokacije su približne i vidljive samo prijavljenim članovima dok je deljenje uključeno.</p>
+</div>
+<div class="section">
+<div class="eyebrow">DOGAĐAJI ČLANOVA</div>
+<h2>SLEDEĆA <span>OKUPLJANJA</span></h2>
+<div id="homeEvents"></div>
+</div>
+</section>
+
+<section class="view" id="events">
+<div class="section">
+<div class="eyebrow">DOGOVORI EKIPU</div>
+<h2>OKUPLJANJA <span>ČLANOVA</span></h2>
+<div id="eventList"></div>
+<div class="card">
+<b>+ KREIRAJ OKUPLJANJE</b>
+<p class="small">Kreiranje je dostupno prijavljenim članovima.</p>
+<label>Naziv događaja</label>
+<input id="eTitle" class="field" maxlength="90" placeholder="Npr. Noćni meet">
+<label>Grad / lokacija</label>
+<input id="ePlace" class="field" maxlength="120" placeholder="Npr. Aranđelovac">
+<label>Datum i vreme</label>
+<input id="eDate" class="field" type="datetime-local">
+<label>Opis</label>
+<textarea id="eDesc" class="field" rows="3" maxlength="800" placeholder="Detalji okupljanja..."></textarea>
+<button id="createEvent">OBJAVI OKUPLJANJE</button>
+</div>
+</div>
+</section>
+
+<section class="view" id="garage">
+<div class="section">
+<div class="eyebrow">AUTOMOBILI NAŠIH ČLANOVA</div>
+<h2>NIGHT <span>GARAGE</span></h2>
+<p class="muted">Pogledaj automobile članova NIGHT RIDERS zajednice iz cele Srbije.</p>
+<div class="card">
+<b>MOJA GARAŽA</b>
+<p class="small">Dodaj svoje automobile i predstavi ih ostalim članovima.</p>
+<label>Marka i model</label>
+<input id="garageMakeModel" class="field" maxlength="100" placeholder="Npr. BMW E46 316i">
+<label>Godište</label>
+<input id="garageYear" class="field" type="number" min="1950" max="2100" placeholder="2003">
+<label>Motor</label>
+<input id="garageEngine" class="field" maxlength="80" placeholder="1.8 benzin / 85 kW">
+<label>Opis automobila</label>
+<textarea id="garageDescription" class="field" rows="3" placeholder="Opiši svoj automobil..."></textarea>
+<label>Fotografije automobila</label>
+<input id="garagePhotos" class="field" type="file" accept="image/*" multiple>
+<p class="notice">Fotografije će biti povezane sa tvojim automobilom.</p>
+<button id="addGarageCar">DODAJ U GARAŽU</button>
+</div>
+<div class="section">
+<div class="eyebrow">ZBIRKA AUTOMOBILA</div>
+<h2>GARAŽA <span>ČLANOVA</span></h2>
+<div id="garageList" class="garage-grid">
+<div class="card">Automobili članova biće prikazani ovde.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="view" id="profile">
+<div class="section">
+<div class="eyebrow">TVOJ IDENTITET</div>
+<h2>MOJ <span>PROFIL</span></h2>
+<div class="card" id="authCard">
+<b>NALOG ČLANA</b>
+<p class="small">Prijava ili besplatna registracija e-mail adresom.</p>
+<label>E-mail</label>
+<input id="authEmail" class="field" type="email" autocomplete="email" placeholder="ime@email.com">
+<label>Lozinka</label>
+<input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Najmanje 8 karaktera">
+<div class="row">
+<button id="signIn">PRIJAVA</button>
+<button id="signUp" class="secondary">REGISTRACIJA</button>
+</div>
+<p class="small">Registracijom prihvataš pravila zajednice. Ne deli lozinku ni verifikacioni kod.</p>
+</div>
+
+<div class="card hidden" id="profileCard">
+<div class="status" id="signedInAs"></div>
+<div class="section">
+<b>FOTOGRAFIJA PROFILA</b>
+<div class="avatar" id="profileAvatar">◉</div>
+<input id="profilePhoto" class="field" type="file" accept="image/*">
+<button id="uploadProfilePhoto" class="secondary">SAČUVAJ FOTOGRAFIJU</button>
+</div>
+<hr style="border-color:#292d35;margin:18px 0">
+<label>Nadimak / ime</label>
+<input id="pName" class="field" maxlength="40" placeholder="Kako te zovu?">
+<label>Grad</label>
+<input id="pCity" class="field" maxlength="60" placeholder="Tvoj grad">
+<label>O meni</label>
+<textarea id="pBio" class="field" rows="3" maxlength="500" placeholder="Napiši nešto o sebi..."></textarea>
+<button id="saveProfile">SAČUVAJ PROFIL</button>
+<hr style="border-color:#292d35;margin:18px 0">
+<b>MOJ AUTOMOBIL</b>
+<label>Marka i model</label>
+<input id="carName" class="field" maxlength="80" placeholder="Npr. BMW E46 316i">
+<label>Godište</label>
+<input id="carYear" class="field" type="number" min="1950" max="2100" placeholder="2003">
+<label>Motor / snaga</label>
+<input id="carEngine" class="field" maxlength="80" placeholder="1.8 benzin / 85 kW">
+<button id="saveCar" class="secondary">SAČUVAJ AUTOMOBIL</button>
+<button id="signOut" class="secondary">ODJAVA</button>
+</div>
+</div>
+</section>
+
+<section class="view" id="community">
+<div class="section">
+<div class="eyebrow">LJUDI • AUTOMOBILI • DRUŽENJE</div>
+<h2>NIGHT <span>COMMUNITY</span></h2>
+<div class="card">
+<b>ČLANSTVO <span class="pill">BESPLATNO</span></b>
+<p class="muted">NIGHT RIDERS je besplatan za sve članove. Nema mesečne članarine ni obavezne pretplate.</p>
+</div>
+<div class="card">
+<b>ČLANOVI ZAJEDNICE</b>
+<p class="small">Upoznaj ostale članove NIGHT RIDERS.</p>
+<div id="memberList" class="member-grid">
+<div class="card">Članovi će biti prikazani ovde.</div>
+</div>
+</div>
+<div class="card">
+<b>PRAVILA ZAJEDNICE</b>
+<p class="muted">Poštuj druge članove. Bez opasne vožnje, uličnih trka, uznemiravanja i objavljivanja tuđih privatnih podataka. Ne koristi telefon tokom vožnje.</p>
+</div>
+<div class="card">
+<b>LIVE MODE <span class="pill">DOBROVOLJNO</span></b>
+<p class="muted">Lokacija se deli samo dok je uključiš. Objavljuje se približna lokacija (zaokružena), a isključivanjem se briše sa servera.</p>
+<div id="liveStatus" class="small">LIVE je isključen.</div>
+<button id="liveOn">UKLJUČI LIVE LOKACIJU</button>
+<button id="liveOff" class="secondary">ISKLJUČI LIVE I OBRIŠI LOKACIJU</button>
+<p class="notice">LIVE je namenjen bezbednom okupljanju, ne praćenju vozača. Ne uključuj ga ako ne želiš da drugi članovi vide približnu lokaciju.</p>
+</div>
+<div class="card">
+<b>PODEŠAVANJE APLIKACIJE</b>
+<p class="small">Instaliraj NIGHT RIDERS na početni ekran i proveri da li postoji nova verzija aplikacije.</p>
+<button id="installBtn" class="secondary hidden">INSTALIRAJ APLIKACIJU</button>
+<button id="updateBtn" class="secondary">PROVERI AŽURIRANJE</button>
+<div id="updateStatus" class="notice">Provera verzije aplikacije.</div>
+</div>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" data-tab="home">⌖ MAPA</button>
+<button data-tab="events">◈ MEET</button>
+<button data-tab="garage">▣ GARAŽA</button>
+<button data-tab="profile">◉ PROFIL</button>
+<button data-tab="community">◎ EKIPA</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="app.js" type="module"></script>
+
+</body>
+</html>
