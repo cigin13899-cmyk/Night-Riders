@@ -1,30 +1,409 @@
-const $ = id => document.getElementById(id);
-const cfg = window.NR_CONFIG || {};
-const configured = cfg.SUPABASE_URL?.startsWith('https://') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_URL.includes('TVOJ-') && !cfg.SUPABASE_ANON_KEY.includes('TVOJ_');
-const db = configured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY) : null;
-let user=null, map=null, liveWatch=null, liveEnabled=false, installPrompt=null;
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}
-function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='home'&&map)setTimeout(()=>map.invalidateSize(),100)}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-function requireDb(){if(!db){toast('Potrebno je prvo povezati Supabase projekat. Pogledaj README.');return false}return true}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function initMap(){if(!window.L)return;map=L.map('map').setView([44.0,20.8],7);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map)}
-function eventCard(e){const d=new Date(e.starts_at);return `<div class="card"><div class="meet"><div class="date">${Number.isNaN(+d)?'MEET':d.toLocaleDateString('sr-RS',{day:'2-digit',month:'short'})}</div><div style="flex:1"><b>${esc(e.title)}</b><div class="small">${esc(e.city)} · ${Number.isNaN(+d)?'':d.toLocaleTimeString('sr-RS',{hour:'2-digit',minute:'2-digit'})}</div><div class="small">Organizator: ${esc(e.organizer_name||'Član NIGHT RIDERS')}</div></div></div>${e.description?`<p class="muted">${esc(e.description)}</p>`:''}<button class="secondary" data-join="${e.id}">PRIDRUŽI SE</button></div>`}
-async function loadEvents(){if(!db)return;const {data,error}=await db.from('events').select('id,title,city,starts_at,description,organizer_name').eq('status','published').gte('starts_at',new Date(Date.now()-86400000).toISOString()).order('starts_at').limit(50);if(error){toast('Ne mogu da učitam okupljanja.');return}const html=(data||[]).map(eventCard).join('')||'<div class="card small">Još nema objavljenih okupljanja. Budi prvi član koji će organizovati meet!</div>';$('homeEvents').innerHTML=html;$('eventList').innerHTML=html;$('eventCount').textContent=(data||[]).length;document.querySelectorAll('[data-join]').forEach(b=>b.addEventListener('click',()=>joinEvent(b.dataset.join)))}
-async function joinEvent(id){if(!user){toast('Prijavi se da bi se pridružio okupljanju.');tab('profile');return}const {error}=await db.from('event_attendees').upsert({event_id:id,user_id:user.id},{onConflict:'event_id,user_id'});toast(error?'Prijava nije uspela.':'Prijavljen si za okupljanje!')}
-async function createEvent(){if(!user){toast('Prijavi se da bi kreirao okupljanje.');tab('profile');return}const title=$('eTitle').value.trim(),city=$('ePlace').value.trim(),date=$('eDate').value;if(!title||!city||!date){toast('Popuni naziv, lokaciju i datum.');return}const starts_at=new Date(date).toISOString();if(new Date(starts_at)<new Date()){toast('Izaberi budući datum i vreme.');return}const {data:p}=await db.from('profiles').select('display_name').eq('id',user.id).maybeSingle();const {error}=await db.from('events').insert({organizer_id:user.id,organizer_name:p?.display_name||'Član NIGHT RIDERS',title,city,starts_at,description:$('eDesc').value.trim(),status:'published'});if(error){toast('Objava nije uspela: '+error.message);return}$('eTitle').value=$('ePlace').value=$('eDate').value=$('eDesc').value='';toast('Okupljanje je objavljeno.');await loadEvents()}
-async function refreshAuth(){if(!db){$('authCard').classList.remove('hidden');$('profileCard').classList.add('hidden');return}const {data}=await db.auth.getSession();user=data.session?.user||null;$('authCard').classList.toggle('hidden',!!user);$('profileCard').classList.toggle('hidden',!user);if(user){$('signedInAs').textContent='Prijavljen: '+user.email;const {data:p}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(p){$('pName').value=p.display_name||'';$('pCity').value=p.city||'';$('pBio').value=p.bio||''}const {data:c}=await db.from('cars').select('*').eq('user_id',user.id).maybeSingle();if(c){$('carName').value=c.make_model||'';$('carYear').value=c.year||'';$('carEngine').value=c.engine||''}await refreshLive();await loadEvents()}}
-$('signUp').onclick=async()=>{if(!requireDb())return;const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){toast('Unesi ispravan e-mail i lozinku od najmanje 8 karaktera.');return}const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});toast(error?error.message:'Proveri e-mail i potvrdi registraciju.')};
-$('signIn').onclick=async()=>{if(!requireDb())return;const {error}=await db.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error){toast(error.message);return}toast('Uspešna prijava.');await refreshAuth()};
-$('signOut').onclick=async()=>{await stopLive(false);await db.auth.signOut();user=null;toast('Odjavljen si.');await refreshAuth()};
-$('saveProfile').onclick=async()=>{if(!user)return;const {error}=await db.from('profiles').upsert({id:user.id,display_name:$('pName').value.trim(),city:$('pCity').value.trim(),bio:$('pBio').value.trim(),updated_at:new Date().toISOString()});toast(error?'Čuvanje profila nije uspelo.':'Profil je sačuvan.')};
-$('saveCar').onclick=async()=>{if(!user)return;const {error}=await db.from('cars').upsert({user_id:user.id,make_model:$('carName').value.trim(),year:$('carYear').value?Number($('carYear').value):null,engine:$('carEngine').value.trim(),updated_at:new Date().toISOString()});toast(error?'Čuvanje automobila nije uspelo.':'Automobil je sačuvan.')};
-$('createEvent').onclick=createEvent;
-async function refreshLive(){if(!db||!user)return;const {data}=await db.from('live_locations').select('user_id,lat_approx,lon_approx,updated_at').gt('expires_at',new Date().toISOString());$('liveStatus').textContent='LIVE lokacija se deli samo kada je ručno uključiš.';if(map){document.querySelectorAll('.nr-live-pin').forEach(()=>{});if(window.nrMarkers)window.nrMarkers.forEach(m=>map.removeLayer(m));window.nrMarkers=[];(data||[]).forEach(p=>{if(p.user_id===user.id)return;const m=L.circleMarker([p.lat_approx,p.lon_approx],{radius:7,color:'#ef2638',fillColor:'#ef2638',fillOpacity:.7}).addTo(map).bindPopup('Član je uključio LIVE (približna lokacija)');window.nrMarkers.push(m)})}}
-function rounded(v){return Math.round(v*100)/100}
-$('liveOn').onclick=async()=>{if(!user){toast('Prijavi se da bi uključio LIVE.');tab('profile');return}if(!navigator.geolocation){toast('Ovaj uređaj ne podržava lokaciju.');return}if(!confirm('Da li želiš da članovi vide tvoju PRIBLIŽNU lokaciju dok je LIVE uključen?'))return;liveEnabled=true;$('liveStatus').textContent='Tražim lokaciju…';liveWatch=navigator.geolocation.watchPosition(async pos=>{if(!liveEnabled)return;const lat_approx=rounded(pos.coords.latitude),lon_approx=rounded(pos.coords.longitude),expires_at=new Date(Date.now()+3*60*1000).toISOString();const {error}=await db.from('live_locations').upsert({user_id:user.id,lat_approx,lon_approx,expires_at,updated_at:new Date().toISOString()});$('liveStatus').textContent=error?'Greška pri deljenju LIVE lokacije.':'LIVE je uključen. Deli se samo približna lokacija.';await refreshLive()},err=>{$('liveStatus').textContent='Lokacija nije dostupna: '+err.message;stopLive(false)},{enableHighAccuracy:false,maximumAge:30000,timeout:15000})};
-async function stopLive(show=true){liveEnabled=false;if(liveWatch!==null){navigator.geolocation.clearWatch(liveWatch);liveWatch=null}if(db&&user)await db.from('live_locations').delete().eq('user_id',user.id);$('liveStatus').textContent='LIVE je isključen; lokacija je obrisana.';if(show)toast('LIVE je isključen.')}
-$('liveOff').onclick=()=>stopLive(true);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else toast('U Chrome meniju izaberi „Dodaj na početni ekran“.')};
-initMap();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-if(db){db.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));refreshAuth();db.channel('nr-live').on('postgres_changes',{event:'*',schema:'public',table:'live_locations'},()=>refreshLive()).subscribe();}else{toast('Prototip je spreman. Poveži Supabase prema README-u da aktiviraš naloge i zajedničke podatke.');}
+
+const supabaseClient = window.supabase.createClient(
+  window.NR_CONFIG.SUPABASE_URL,
+  window.NR_CONFIG.SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+let currentProfile = null;
+
+const $ = (id) => document.getElementById(id);
+
+function showMessage(message) {
+  const el = $("message");
+  if (el) el.textContent = message;
+}
+
+async function loadUser() {
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  currentUser = data.user;
+
+  if (currentUser) {
+    await loadProfile();
+    await loadCars();
+    await loadMeetups();
+    await loadLiveLocations();
+  }
+
+  updateAuthView();
+}
+
+function updateAuthView() {
+  const login = $("login-section");
+  const app = $("app-section");
+
+  if (login) login.hidden = !!currentUser;
+  if (app) app.hidden = !currentUser;
+
+  const userInfo = $("user-info");
+  if (userInfo) {
+    userInfo.textContent = currentUser
+      ? currentUser.email
+      : "Niste prijavljeni";
+  }
+}
+
+async function register(email, password, username) {
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        username,
+        display_name: username
+      }
+    }
+  });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage(
+    "Registracija je uspešna. Ako je potvrda emaila uključena, proveri email."
+  );
+
+  currentUser = data.user;
+  updateAuthView();
+}
+
+async function login(email, password) {
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  currentUser = data.user;
+  await loadUser();
+  showMessage("Uspešno ste prijavljeni.");
+}
+
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+  updateAuthView();
+  showMessage("Odjavljeni ste.");
+}
+
+async function loadProfile() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  currentProfile = data;
+
+  if ($("profile-name")) {
+    $("profile-name").value = data?.display_name || "";
+  }
+
+  if ($("profile-city")) {
+    $("profile-city").value = data?.city || "";
+  }
+
+  if ($("profile-bio")) {
+    $("profile-bio").value = data?.bio || "";
+  }
+}
+
+async function saveProfile() {
+  if (!currentUser) return;
+
+  const profile = {
+    id: currentUser.id,
+    display_name: $("profile-name")?.value || "",
+    city: $("profile-city")?.value || "",
+    bio: $("profile-bio")?.value || ""
+  };
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .upsert(profile, { onConflict: "id" });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Profil je sačuvan.");
+  await loadProfile();
+}
+
+async function loadCars() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabaseClient
+    .from("cars")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  const list = $("cars-list");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  (data || []).forEach((car) => {
+    const item = document.createElement("div");
+    item.textContent =
+      `${car.make || ""} ${car.model || ""} ${car.year || ""} — ${car.description || ""}`;
+    list.appendChild(item);
+  });
+}
+
+async function addCar() {
+  if (!currentUser) return;
+
+  const car = {
+    user_id: currentUser.id,
+    make: $("car-make")?.value || "",
+    model: $("car-model")?.value || "",
+    year: Number($("car-year")?.value) || null,
+    description: $("car-description")?.value || ""
+  };
+
+  if (!car.make || !car.model) {
+    showMessage("Unesi marku i model automobila.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("cars")
+    .insert(car);
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Automobil je dodat.");
+  await loadCars();
+}
+
+async function loadMeetups() {
+  const { data, error } = await supabaseClient
+    .from("meetups")
+    .select("id,title,city,address,starts_at,description,latitude,longitude,created_by")
+    .order("starts_at", { ascending: true });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  const list = $("meetups-list");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  (data || []).forEach((meetup) => {
+    const item = document.createElement("div");
+    const date = meetup.starts_at
+      ? new Date(meetup.starts_at).toLocaleString("sr-RS")
+      : "";
+
+    const title = document.createElement("h3");
+    title.textContent = meetup.title || "Okupljanje";
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${meetup.city || ""} ${date} ${meetup.description || ""}`;
+
+    item.append(title, details);
+    list.appendChild(item);
+  });
+}
+
+async function addMeetup() {
+  if (!currentUser) {
+    showMessage("Prijavi se da bi objavio okupljanje.");
+    return;
+  }
+
+  const meetup = {
+    created_by: currentUser.id,
+    title: $("meetup-title")?.value || "",
+    city: $("meetup-city")?.value || "",
+    description: $("meetup-description")?.value || "",
+    starts_at: $("meetup-date")?.value || null
+  };
+
+  if (!meetup.title || !meetup.city) {
+    showMessage("Unesi naziv okupljanja i grad.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("meetups")
+    .insert(meetup);
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Okupljanje je objavljeno.");
+  await loadMeetups();
+}
+
+async function loadLiveLocations() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabaseClient
+    .from("live_locations")
+    .select("user_id,latitude,longitude,share_until,updated_at")
+    .gt("share_until", new Date().toISOString());
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  const list = $("live-list");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  (data || []).forEach((location) => {
+    const item = document.createElement("p");
+    item.textContent =
+      `Član: ${location.user_id} — LIVE lokacija aktivna`;
+    list.appendChild(item);
+  });
+}
+
+async function startLive() {
+  if (!currentUser) {
+    showMessage("Prvo se prijavi.");
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    showMessage("Telefon ne podržava GPS lokaciju.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const latitude = Number(position.coords.latitude.toFixed(3));
+    const longitude = Number(position.coords.longitude.toFixed(3));
+
+    const shareUntil = new Date(
+      Date.now() + 60 * 60 * 1000
+    ).toISOString();
+
+    const { error } = await supabaseClient
+      .from("live_locations")
+      .upsert({
+        user_id: currentUser.id,
+        latitude,
+        longitude,
+        share_until: shareUntil,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showMessage("LIVE lokacija je uključena na 60 minuta.");
+    await loadLiveLocations();
+  }, () => {
+    showMessage("Dozvoli pristup lokaciji na telefonu.");
+  }, {
+    enableHighAccuracy: false,
+    timeout: 10000
+  });
+}
+
+async function stopLive() {
+  if (!currentUser) return;
+
+  const { error } = await supabaseClient
+    .from("live_locations")
+    .delete()
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("LIVE lokacija je isključena.");
+  await loadLiveLocations();
+}
+
+function connectButtons() {
+  $("register-button")?.addEventListener("click", () => {
+    register(
+      $("register-email")?.value,
+      $("register-password")?.value,
+      $("register-username")?.value
+    );
+  });
+
+  $("login-button")?.addEventListener("click", () => {
+    login(
+      $("login-email")?.value,
+      $("login-password")?.value
+    );
+  });
+
+  $("logout-button")?.addEventListener("click", logout);
+  $("save-profile-button")?.addEventListener("click", saveProfile);
+  $("add-car-button")?.addEventListener("click", addCar);
+  $("add-meetup-button")?.addEventListener("click", addMeetup);
+  $("live-start-button")?.addEventListener("click", startLive);
+  $("live-stop-button")?.addEventListener("click", stopLive);
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!window.NR_CONFIG?.SUPABASE_URL ||
+      !window.NR_CONFIG?.SUPABASE_ANON_KEY ||
+      !window.supabase?.createClient) {
+    showMessage("Nedostaje Supabase konfiguracija.");
+    return;
+  }
+
+  connectButtons();
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    updateAuthView();
+  });
+
+  await loadUser();
+});
