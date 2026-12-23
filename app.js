@@ -381,8 +381,8 @@ async function loadLiveLocations() {
   );
 
   locations.forEach(location => {
-    const lat = location.lat_approx ?? location.latitude;
-    const lon = location.lon_approx ?? location.longitude;
+    const lat = location.latitude ?? location.lat_approx;
+    const lon = location.longitude ?? location.lon_approx;
 
     if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))) {
       return;
@@ -414,7 +414,7 @@ async function loadLiveLocations() {
   });
 }
 
-/* LIVE LOKACIJA */
+/* LIVE LOKACIJA — PRECIZNIJI GPS */
 
 function stopLiveWatcher() {
   if (liveWatcher !== null && navigator.geolocation) {
@@ -439,10 +439,10 @@ async function publishLivePosition(position, force = false) {
 
   const now = Date.now();
 
-  if (!force && now - lastPublishedAt < 120000) return;
+  if (!force && now - lastPublishedAt < 15000) return;
 
-  const latitude = Number(position.coords.latitude.toFixed(2));
-  const longitude = Number(position.coords.longitude.toFixed(2));
+  const latitude = Number(position.coords.latitude.toFixed(6));
+  const longitude = Number(position.coords.longitude.toFixed(6));
   const expiresAt = new Date(now + 5 * 60 * 1000).toISOString();
 
   const { error } = await db.from("live_locations").upsert({
@@ -465,11 +465,14 @@ async function publishLivePosition(position, force = false) {
 
   if ($("liveStatus")) {
     $("liveStatus").textContent =
-      "LIVE je uključen. Približna lokacija se osvežava.";
+      "LIVE je uključen. Precizna GPS lokacija se osvežava." +
+      (Number.isFinite(position.coords.accuracy)
+        ? " Tačnost GPS-a: oko " + Math.round(position.coords.accuracy) + " m."
+        : "");
   }
 
   if (map) {
-    map.setView([latitude, longitude], 14);
+    map.setView([latitude, longitude], 16);
   }
 
   await loadLiveLocations();
@@ -515,8 +518,8 @@ function startLive() {
     },
     {
       enableHighAccuracy: true,
-      maximumAge: 10000,
-      timeout: 20000
+      maximumAge: 0,
+      timeout: 30000
     }
   );
 
@@ -524,7 +527,7 @@ function startLive() {
     if (lastKnownPosition && user) {
       await publishLivePosition(lastKnownPosition, true);
     }
-  }, 120000);
+  }, 15000);
 }
 
 async function stopLive() {
