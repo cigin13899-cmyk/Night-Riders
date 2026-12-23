@@ -15,6 +15,7 @@ let lastKnownPosition = null;
 let lastPublishedAt = 0;
 let chatChannel = null;
 let chatMessages = [];
+let editingEventId = null;
 
 const $ = id => document.getElementById(id);
 
@@ -49,6 +50,8 @@ function showTab(tab) {
     loadMembers();
     loadChat();
   }
+
+  if (tab === "events") loadMeetups();
 }
 
 function updateAccount() {
@@ -252,6 +255,8 @@ async function saveCar() {
   await loadLiveLocations();
 }
 
+/* MAPA I LIVE VOZAČI */
+
 function initializeMap() {
   if (!window.L || map || !$("map")) return;
 
@@ -291,6 +296,40 @@ function makeDriverPopup(name, car, city, isMe) {
   wrapper.appendChild(status);
 
   return wrapper;
+}
+
+function makeDriverIcon(name, car, isMe) {
+  const wrapper = document.createElement("div");
+  wrapper.style.cssText =
+    "display:flex;flex-direction:column;align-items:center;min-width:110px;transform:translateY(-3px);";
+
+  const label = document.createElement("div");
+  label.style.cssText =
+    "background:#090a0d;border:1px solid #ef2638;border-radius:7px;padding:4px 8px;color:white;font-size:12px;font-weight:900;white-space:nowrap;text-align:center;box-shadow:0 2px 9px #000;";
+
+  label.textContent = isMe ? "★ " + name : name;
+  wrapper.appendChild(label);
+
+  const carLabel = document.createElement("div");
+  carLabel.style.cssText =
+    "background:#1b1d23;color:#ff6976;border:1px solid #ef2638;border-radius:5px;padding:3px 6px;margin-top:3px;font-size:10px;font-weight:bold;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+  carLabel.textContent = car || "Automobil nije dodat";
+  wrapper.appendChild(carLabel);
+
+  const vehicleIcon = document.createElement("div");
+  vehicleIcon.textContent = "🚘";
+  vehicleIcon.style.cssText =
+    "font-size:29px;line-height:34px;text-shadow:0 2px 5px #000;margin-top:1px;";
+
+  wrapper.appendChild(vehicleIcon);
+
+  return L.divIcon({
+    className: "nr-driver-marker",
+    html: wrapper.outerHTML,
+    iconSize: [150, 78],
+    iconAnchor: [75, 76]
+  });
 }
 
 async function loadLiveLocations() {
@@ -360,12 +399,7 @@ async function loadLiveLocations() {
       car.engine
     ].filter(Boolean).join(" • ");
 
-    const icon = L.divIcon({
-      className: "nr-driver-marker",
-      html: '<div style="background:#ef2638;border:2px solid white;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 2px 10px #000">🚘</div>',
-      iconSize: [38, 38],
-      iconAnchor: [19, 19]
-    });
+    const icon = makeDriverIcon(name, vehicle, isMe);
 
     const marker = L.marker(
       [Number(lat), Number(lon)],
@@ -928,6 +962,39 @@ async function sendChatMessage() {
 
 /* OKUPLJANJA */
 
+function resetMeetupForm() {
+  editingEventId = null;
+
+  if ($("eTitle")) $("eTitle").value = "";
+  if ($("ePlace")) $("ePlace").value = "";
+  if ($("eDate")) $("eDate").value = "";
+  if ($("eDesc")) $("eDesc").value = "";
+
+  const button = $("createEvent");
+  if (button) button.textContent = "OBJAVI OKUPLJANJE";
+
+  const cancel = $("cancelEventEdit");
+  if (cancel) cancel.remove();
+}
+
+function addCancelEditButton() {
+  if ($("cancelEventEdit")) return;
+
+  const button = document.createElement("button");
+  button.id = "cancelEventEdit";
+  button.className = "secondary";
+  button.textContent = "OTKAŽI IZMENU";
+  button.addEventListener("click", resetMeetupForm);
+
+  $("createEvent")?.insertAdjacentElement("afterend", button);
+}
+
+function formatDateForInput(value) {
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
 async function loadMeetups() {
   const list = $("eventList");
   const home = $("homeEvents");
@@ -936,7 +1003,7 @@ async function loadMeetups() {
 
   const { data, error } = await db
     .from("events")
-    .select("id,title,city,starts_at,description,organizer_name")
+    .select("id,title,city,starts_at,description,organizer_name,organizer_id")
     .eq("status", "published")
     .order("starts_at", { ascending: true });
 
@@ -949,10 +1016,10 @@ async function loadMeetups() {
   home.replaceChildren();
 
   if ($("eventCount")) {
-    $("eventCount").textContent = data.length;
+    $("eventCount").textContent = (data || []).length;
   }
 
-  if (!data.length) {
+  if (!data?.length) {
     list.textContent = "Još nema objavljenih okupljanja.";
     home.textContent = "Prvi organizuj okupljanje!";
     return;
@@ -964,29 +1031,100 @@ async function loadMeetups() {
       : "Datum nije određen";
 
     const card = document.createElement("div");
-    card.className = "card meet";
+    card.className = "card";
 
-    const content = document.createElement("div");
     const title = document.createElement("b");
-    const details = document.createElement("p");
-    const description = document.createElement("p");
-
     title.textContent = event.title;
+
+    const details = document.createElement("p");
     details.className = "small";
     details.textContent = `${event.city} • ${date}`;
+
+    const description = document.createElement("p");
     description.className = "notice";
     description.textContent =
-      `${event.description || ""} ${event.organizer_name ? " • Organizator: " + event.organizer_name : ""}`;
+      `${event.description || ""}${event.organizer_name ? " • Organizator: " + event.organizer_name : ""}`;
 
-    content.append(title, details, description);
-    card.appendChild(content);
+    card.append(title, details, description);
+
+    if (user && event.organizer_id === user.id) {
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      const edit = document.createElement("button");
+      edit.className = "secondary";
+      edit.textContent = "IZMENI";
+      edit.addEventListener("click", () => editMeetup(event));
+
+      const remove = document.createElement("button");
+      remove.textContent = "OBRIŠI";
+      remove.style.background = "#8d1724";
+      remove.addEventListener("click", () => deleteMeetup(event));
+
+      actions.append(edit, remove);
+      card.appendChild(actions);
+    }
+
     list.appendChild(card);
 
     const homeCard = document.createElement("div");
     homeCard.className = "card";
-    homeCard.textContent = `${event.title} — ${event.city} — ${date}`;
+
+    const homeTitle = document.createElement("b");
+    homeTitle.textContent = event.title;
+
+    const homeDetails = document.createElement("p");
+    homeDetails.className = "small";
+    homeDetails.textContent = `${event.city} • ${date}`;
+
+    homeCard.append(homeTitle, homeDetails);
     home.appendChild(homeCard);
   });
+}
+
+function editMeetup(event) {
+  if (!user || event.organizer_id !== user.id) {
+    return message("Možeš menjati samo svoja okupljanja.");
+  }
+
+  editingEventId = event.id;
+
+  $("eTitle").value = event.title || "";
+  $("ePlace").value = event.city || "";
+  $("eDate").value = formatDateForInput(event.starts_at);
+  $("eDesc").value = event.description || "";
+
+  $("createEvent").textContent = "SAČUVAJ IZMENE";
+  addCancelEditButton();
+
+  showTab("events");
+  $("eTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  message("Izmeni podatke i pritisni SAČUVAJ IZMENE.");
+}
+
+async function deleteMeetup(event) {
+  if (!user || event.organizer_id !== user.id) {
+    return message("Možeš obrisati samo svoja okupljanja.");
+  }
+
+  if (!confirm(`Da li sigurno želiš da obrišeš okupljanje "${event.title}"?`)) {
+    return;
+  }
+
+  const { error } = await db
+    .from("events")
+    .delete()
+    .eq("id", event.id)
+    .eq("organizer_id", user.id);
+
+  if (error) {
+    return message("Brisanje nije uspelo: " + error.message);
+  }
+
+  if (editingEventId === event.id) resetMeetupForm();
+
+  message("Okupljanje je obrisano.");
+  await loadMeetups();
 }
 
 async function createMeetup() {
@@ -1001,32 +1139,70 @@ async function createMeetup() {
   const date = $("eDate").value;
   const description = $("eDesc").value.trim();
 
-  if (!title || !city || !date) {
-    return message("Popuni naziv, lokaciju i datum okupljanja.");
+  if (title.length < 2 || title.length > 90) {
+    return message("Naziv mora imati od 2 do 90 karaktera.");
   }
 
-  const { data: profile } = await db.from("profiles")
-    .select("display_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  if (city.length < 2 || city.length > 120) {
+    return message("Grad ili lokacija mora imati od 2 do 120 karaktera.");
+  }
 
-  const { error } = await db.from("events").insert({
-    organizer_id: user.id,
-    organizer_name: profile?.display_name || "Član NIGHT RIDERS",
-    title,
-    city,
-    description,
-    starts_at: new Date(date).toISOString()
-  });
+  if (!date || Number.isNaN(new Date(date).getTime())) {
+    return message("Izaberi ispravan datum i vreme okupljanja.");
+  }
 
-  if (error) return message(error.message);
+  if (new Date(date).getTime() < Date.now()) {
+    return message("Datum okupljanja ne može biti u prošlosti.");
+  }
 
-  $("eTitle").value = "";
-  $("ePlace").value = "";
-  $("eDate").value = "";
-  $("eDesc").value = "";
+  const button = $("createEvent");
+  button.disabled = true;
 
-  message("Okupljanje je objavljeno!");
+  let error = null;
+
+  if (editingEventId) {
+    const result = await db.from("events")
+      .update({
+        title,
+        city,
+        description,
+        starts_at: new Date(date).toISOString()
+      })
+      .eq("id", editingEventId)
+      .eq("organizer_id", user.id);
+
+    error = result.error;
+  } else {
+    const { data: profile } = await db.from("profiles")
+      .select("display_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const result = await db.from("events").insert({
+      organizer_id: user.id,
+      organizer_name: profile?.display_name || "Član NIGHT RIDERS",
+      title,
+      city,
+      description,
+      starts_at: new Date(date).toISOString()
+    });
+
+    error = result.error;
+  }
+
+  button.disabled = false;
+
+  if (error) {
+    return message("Greška okupljanja: " + error.message);
+  }
+
+  const wasEditing = !!editingEventId;
+  resetMeetupForm();
+
+  message(wasEditing
+    ? "Izmene okupljanja su sačuvane!"
+    : "Okupljanje je objavljeno!");
+
   await loadMeetups();
 }
 
@@ -1051,6 +1227,8 @@ async function loadEverything() {
   if ($("community")?.classList.contains("active")) {
     await loadChat();
   }
+
+  if (map && user) await loadLiveLocations();
 }
 
 async function checkForUpdates() {
@@ -1167,6 +1345,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!user) {
       stopLiveWatcher();
       chatMessages = [];
+      resetMeetupForm();
     }
 
     updateAccount();
