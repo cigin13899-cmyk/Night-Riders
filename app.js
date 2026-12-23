@@ -1,4 +1,3 @@
-
 const db = window.supabase.createClient(
   window.NR_CONFIG.SUPABASE_URL,
   window.NR_CONFIG.SUPABASE_ANON_KEY
@@ -557,9 +556,700 @@ function publicPhotoUrl(path) {
     .getPublicUrl(path).data.publicUrl;
 }
 
-/* GARAŽA */
+/* NIGHT GARAGE — PROFILI AUTOMOBILA */
+
+function garageStyles() {
+  if ($("nrGarageStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "nrGarageStyles";
+  style.textContent = `
+    .garage-item {
+      cursor:pointer;
+      overflow:hidden;
+      transition:transform .2s,border-color .2s;
+    }
+    .garage-item:hover {
+      transform:translateY(-3px);
+      border-color:#ef2638;
+    }
+    .garage-photo {
+      height:190px;
+      overflow:hidden;
+      background:#101218;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .garage-photo img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+    .nr-garage-overlay {
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:rgba(0,0,0,.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:12px;
+      overflow:auto;
+    }
+    .nr-garage-window {
+      background:#111319;
+      border:1px solid #393d46;
+      border-radius:14px;
+      width:min(850px,100%);
+      max-height:95vh;
+      overflow:auto;
+      padding:18px;
+      color:white;
+      position:relative;
+    }
+    .nr-garage-close {
+      position:sticky;
+      top:0;
+      float:right;
+      z-index:3;
+      background:#a71929;
+      color:white;
+      border:0;
+      border-radius:8px;
+      padding:9px 14px;
+      cursor:pointer;
+    }
+    .nr-garage-cover {
+      width:100%;
+      max-height:390px;
+      object-fit:cover;
+      border-radius:10px;
+      background:#08090c;
+    }
+    .nr-garage-gallery {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(125px,1fr));
+      gap:10px;
+      margin:15px 0;
+    }
+    .nr-garage-photo {
+      position:relative;
+      min-width:0;
+      border:1px solid #383c45;
+      border-radius:9px;
+      overflow:hidden;
+      background:#08090c;
+    }
+    .nr-garage-photo img {
+      width:100%;
+      height:115px;
+      object-fit:cover;
+      display:block;
+      cursor:zoom-in;
+    }
+    .nr-garage-photo.dragging {
+      opacity:.35;
+      border:2px dashed #ef2638;
+    }
+    .nr-garage-photo.drag-over {
+      border:2px solid #ef2638;
+    }
+    .nr-garage-photo-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      padding:5px;
+    }
+    .nr-garage-photo-actions button {
+      flex:1;
+      min-width:40px;
+      padding:6px 4px;
+      font-size:11px;
+    }
+    .nr-garage-fields {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:9px;
+    }
+    .nr-garage-fields input,
+    .nr-garage-fields textarea {
+      width:100%;
+      box-sizing:border-box;
+      background:#080a0e;
+      color:white;
+      border:1px solid #3b404b;
+      border-radius:7px;
+      padding:11px;
+    }
+    .nr-garage-fields textarea {
+      grid-column:1/-1;
+      min-height:90px;
+    }
+    .nr-garage-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:12px 0;
+    }
+    .nr-garage-actions button {
+      flex:1;
+      min-width:130px;
+    }
+    .nr-garage-lightbox {
+      position:fixed;
+      inset:0;
+      z-index:100001;
+      background:rgba(0,0,0,.97);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:12px;
+    }
+    .nr-garage-lightbox img {
+      max-width:95vw;
+      max-height:88vh;
+      object-fit:contain;
+    }
+    .nr-garage-lightbox button {
+      position:absolute;
+      top:15px;
+      right:15px;
+      background:#a71929;
+      color:white;
+      border:0;
+      border-radius:8px;
+      padding:10px 14px;
+    }
+    @media(max-width:550px) {
+      .nr-garage-fields {grid-template-columns:1fr;}
+      .nr-garage-fields textarea {grid-column:auto;}
+      .nr-garage-window {padding:12px;}
+      .garage-photo {height:155px;}
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+async function getGaragePhotos(carId) {
+  let result = await db
+    .from("garage_photos")
+    .select("id,car_id,user_id,storage_path,created_at,sort_order")
+    .eq("car_id", carId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  // Rezervni način ako kolona sort_order nije dostupna.
+  if (result.error) {
+    result = await db
+      .from("garage_photos")
+      .select("id,car_id,user_id,storage_path,created_at")
+      .eq("car_id", carId)
+      .order("created_at", { ascending: true });
+  }
+
+  return result;
+}
+
+function closeGarageProfile() {
+  $("nrGarageOverlay")?.remove();
+}
+
+function openGarageLightbox(url, photos = [], currentIndex = 0) {
+  $("nrGarageLightbox")?.remove();
+
+  const box = document.createElement("div");
+  box.id = "nrGarageLightbox";
+  box.className = "nr-garage-lightbox";
+
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = "Fotografija automobila";
+
+  const close = document.createElement("button");
+  close.textContent = "ZATVORI";
+  close.addEventListener("click", () => box.remove());
+
+  box.addEventListener("click", event => {
+    if (event.target === box) box.remove();
+  });
+
+  box.append(img, close);
+
+  if (photos.length > 1) {
+    const previous = document.createElement("button");
+    previous.textContent = "‹";
+    previous.style.cssText =
+      "left:12px;right:auto;top:50%;font-size:30px;padding:5px 16px;";
+    previous.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+      img.src = publicPhotoUrl(photos[currentIndex].storage_path);
+    });
+
+    const next = document.createElement("button");
+    next.textContent = "›";
+    next.style.cssText =
+      "right:12px;top:50%;font-size:30px;padding:5px 16px;";
+    next.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % photos.length;
+      img.src = publicPhotoUrl(photos[currentIndex].storage_path);
+    });
+
+    box.append(previous, next);
+  }
+
+  document.body.appendChild(box);
+}
+
+async function saveGaragePhotoOrder(photos) {
+  if (!user) return;
+
+  for (let index = 0; index < photos.length; index++) {
+    const { error } = await db
+      .from("garage_photos")
+      .update({ sort_order: index })
+      .eq("id", photos[index].id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      message("Redosled fotografija nije sačuvan: " + error.message);
+      return false;
+    }
+  }
+
+  return true;
+}
+
+async function openGarageProfile(carId) {
+  garageStyles();
+  closeGarageProfile();
+
+  const { data: car, error } = await db
+    .from("garage_cars")
+    .select("*")
+    .eq("id", carId)
+    .single();
+
+  if (error || !car) {
+    return message("Automobil nije pronađen.");
+  }
+
+  const [{ data: photos, error: photosError }, { data: profile }] =
+    await Promise.all([
+      getGaragePhotos(carId),
+      db.from("profiles")
+        .select("display_name,city")
+        .eq("id", car.user_id)
+        .maybeSingle()
+    ]);
+
+  if (photosError) return message(photosError.message);
+
+  const gallery = photos || [];
+  const isOwner = !!user && user.id === car.user_id;
+
+  const overlay = document.createElement("div");
+  overlay.id = "nrGarageOverlay";
+  overlay.className = "nr-garage-overlay";
+
+  const windowBox = document.createElement("div");
+  windowBox.className = "nr-garage-window";
+
+  const close = document.createElement("button");
+  close.className = "nr-garage-close";
+  close.textContent = "✕ ZATVORI";
+  close.addEventListener("click", closeGarageProfile);
+
+  const title = document.createElement("h2");
+  title.textContent = car.make_model || "Automobil";
+
+  const owner = document.createElement("p");
+  owner.className = "notice";
+  owner.textContent =
+    "Vlasnik: " + (profile?.display_name || "NIGHT RIDERS član") +
+    (profile?.city ? " • " + profile.city : "");
+
+  const details = document.createElement("p");
+  details.className = "small";
+  details.textContent =
+    [car.year, car.engine].filter(Boolean).join(" • ") ||
+    "Detalji nisu navedeni.";
+
+  const cover = document.createElement("img");
+  cover.className = "nr-garage-cover";
+  cover.alt = car.make_model || "Automobil";
+
+  if (gallery.length) {
+    cover.src = publicPhotoUrl(gallery[0].storage_path);
+    cover.addEventListener("click", () =>
+      openGarageLightbox(cover.src, gallery, 0)
+    );
+  } else {
+    cover.style.display = "none";
+  }
+
+  const descriptionHeading = document.createElement("h3");
+  descriptionHeading.textContent = "O AUTOMOBILU";
+
+  const description = document.createElement("p");
+  description.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;";
+  description.textContent = car.description || "Vlasnik još nije dodao opis.";
+
+  const galleryHeading = document.createElement("h3");
+  galleryHeading.textContent = "GALERIJA (" + gallery.length + ")";
+
+  const galleryBox = document.createElement("div");
+  galleryBox.className = "nr-garage-gallery";
+
+  function renderGallery() {
+    galleryBox.replaceChildren();
+
+    gallery.forEach((photo, index) => {
+      const item = document.createElement("div");
+      item.className = "nr-garage-photo";
+      item.draggable = isOwner;
+      item.dataset.index = index;
+
+      const img = document.createElement("img");
+      img.src = publicPhotoUrl(photo.storage_path);
+      img.alt = "Fotografija automobila " + (index + 1);
+      img.addEventListener("click", () =>
+        openGarageLightbox(img.src, gallery, index)
+      );
+
+      item.appendChild(img);
+
+      if (isOwner) {
+        item.addEventListener("dragstart", event => {
+          event.dataTransfer.setData("text/plain", String(index));
+          item.classList.add("dragging");
+        });
+
+        item.addEventListener("dragend", () => {
+          item.classList.remove("dragging");
+          galleryBox.querySelectorAll(".drag-over").forEach(el =>
+            el.classList.remove("drag-over")
+          );
+        });
+
+        item.addEventListener("dragover", event => {
+          event.preventDefault();
+          item.classList.add("drag-over");
+        });
+
+        item.addEventListener("dragleave", () => {
+          item.classList.remove("drag-over");
+        });
+
+        item.addEventListener("drop", async event => {
+          event.preventDefault();
+          item.classList.remove("drag-over");
+
+          const from = Number(event.dataTransfer.getData("text/plain"));
+          const to = index;
+
+          if (!Number.isInteger(from) || from === to) return;
+
+          const moved = gallery.splice(from, 1)[0];
+          gallery.splice(to, 0, moved);
+
+          const saved = await saveGaragePhotoOrder(gallery);
+          if (!saved) return;
+
+          renderGallery();
+          cover.src = publicPhotoUrl(gallery[0]?.storage_path || "");
+          message("Redosled fotografija je sačuvan.");
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "nr-garage-photo-actions";
+
+        const coverButton = document.createElement("button");
+        coverButton.className = "secondary";
+        coverButton.textContent = index === 0 ? "NASLOVNA ★" : "NASLOVNA";
+        coverButton.disabled = index === 0;
+        coverButton.addEventListener("click", async () => {
+          const moved = gallery.splice(index, 1)[0];
+          gallery.unshift(moved);
+
+          const saved = await saveGaragePhotoOrder(gallery);
+          if (!saved) return;
+
+          cover.src = publicPhotoUrl(gallery[0].storage_path);
+          renderGallery();
+          message("Naslovna fotografija je promenjena.");
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "OBRIŠI";
+        deleteButton.style.background = "#8d1724";
+        deleteButton.addEventListener("click", async () => {
+          if (!confirm("Da li sigurno želiš da obrišeš ovu fotografiju?")) {
+            return;
+          }
+
+          const { error } = await db.from("garage_photos")
+            .delete()
+            .eq("id", photo.id)
+            .eq("user_id", user.id);
+
+          if (error) return message(error.message);
+
+          await db.storage.from("member-media")
+            .remove([photo.storage_path]);
+
+          gallery.splice(index, 1);
+          await saveGaragePhotoOrder(gallery);
+
+          if (gallery.length) {
+            cover.style.display = "block";
+            cover.src = publicPhotoUrl(gallery[0].storage_path);
+          } else {
+            cover.style.display = "none";
+          }
+
+          renderGallery();
+          galleryHeading.textContent = "GALERIJA (" + gallery.length + ")";
+          message("Fotografija je obrisana.");
+          await loadGarage();
+        });
+
+        actions.append(coverButton, deleteButton);
+        item.appendChild(actions);
+      }
+
+      galleryBox.appendChild(item);
+    });
+
+    galleryHeading.textContent = "GALERIJA (" + gallery.length + ")";
+  }
+
+  renderGallery();
+
+  windowBox.append(
+    close,
+    title,
+    owner,
+    details,
+    cover,
+    descriptionHeading,
+    description,
+    galleryHeading,
+    galleryBox
+  );
+
+  if (isOwner) {
+    const editHeading = document.createElement("h3");
+    editHeading.textContent = "UREDI AUTOMOBIL";
+
+    const fields = document.createElement("div");
+    fields.className = "nr-garage-fields";
+
+    const nameInput = document.createElement("input");
+    nameInput.placeholder = "Marka i model";
+    nameInput.value = car.make_model || "";
+
+    const yearInput = document.createElement("input");
+    yearInput.placeholder = "Godište";
+    yearInput.type = "number";
+    yearInput.value = car.year || "";
+
+    const engineInput = document.createElement("input");
+    engineInput.placeholder = "Motor";
+    engineInput.value = car.engine || "";
+
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.placeholder = "Opis automobila...";
+    descriptionInput.value = car.description || "";
+
+    fields.append(nameInput, yearInput, engineInput, descriptionInput);
+
+    const editActions = document.createElement("div");
+    editActions.className = "nr-garage-actions";
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "SAČUVAJ IZMENE";
+    saveButton.addEventListener("click", async () => {
+      const makeModel = nameInput.value.trim();
+      if (!makeModel) return message("Unesi marku i model.");
+
+      saveButton.disabled = true;
+
+      const { error } = await db.from("garage_cars")
+        .update({
+          make_model: makeModel,
+          year: Number(yearInput.value) || null,
+          engine: engineInput.value.trim(),
+          description: descriptionInput.value.trim()
+        })
+        .eq("id", car.id)
+        .eq("user_id", user.id);
+
+      saveButton.disabled = false;
+
+      if (error) return message("Izmena nije uspela: " + error.message);
+
+      title.textContent = makeModel;
+      details.textContent =
+        [Number(yearInput.value) || "", engineInput.value.trim()]
+          .filter(Boolean).join(" • ");
+      description.textContent =
+        descriptionInput.value.trim() || "Vlasnik još nije dodao opis.";
+
+      message("Podaci automobila su sačuvani!");
+      await loadGarage();
+    });
+
+    const uploadHeading = document.createElement("h3");
+    uploadHeading.textContent = "DODAJ FOTOGRAFIJE";
+
+    const uploadInput = document.createElement("input");
+    uploadInput.type = "file";
+    uploadInput.accept = "image/*";
+    uploadInput.multiple = true;
+    uploadInput.style.cssText = "width:100%;margin:8px 0;";
+
+    const uploadButton = document.createElement("button");
+    uploadButton.textContent = "DODAJ U GALERIJU";
+    uploadButton.addEventListener("click", async () => {
+      const files = [...uploadInput.files];
+
+      if (!files.length) return message("Izaberi fotografije.");
+
+      if (files.some(file =>
+        !file.type.startsWith("image/") ||
+        file.size > 5 * 1024 * 1024
+      )) {
+        return message("Svaka fotografija mora biti slika manja od 5 MB.");
+      }
+
+      uploadButton.disabled = true;
+
+      let added = 0;
+
+      for (const file of files) {
+        const path =
+          `${user.id}/${car.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+        const { error: uploadError } = await db.storage
+          .from("member-media")
+          .upload(path, file);
+
+        if (uploadError) {
+          message("Greška pri slanju fotografije: " + uploadError.message);
+          continue;
+        }
+
+        const { error: insertError } = await db
+          .from("garage_photos")
+          .insert({
+            car_id: car.id,
+            user_id: user.id,
+            storage_path: path,
+            sort_order: gallery.length + added
+          });
+
+        if (insertError) {
+          await db.storage.from("member-media").remove([path]);
+          message("Greška pri čuvanju fotografije: " + insertError.message);
+          continue;
+        }
+
+        added++;
+      }
+
+      uploadButton.disabled = false;
+      uploadInput.value = "";
+
+      if (added) {
+        message("Dodato fotografija: " + added);
+        await openGarageProfile(car.id);
+        await loadGarage();
+      }
+    });
+
+    const deleteCarButton = document.createElement("button");
+    deleteCarButton.textContent = "OBRIŠI AUTOMOBIL";
+    deleteCarButton.style.background = "#8d1724";
+    deleteCarButton.addEventListener("click", async () => {
+      if (!confirm("Da li sigurno želiš da obrišeš automobil i njegove fotografije?")) {
+        return;
+      }
+
+      const { data: carPhotos, error: fetchError } = await db
+        .from("garage_photos")
+        .select("id,storage_path")
+        .eq("car_id", car.id);
+
+      if (fetchError) return message(fetchError.message);
+
+      const { error: photoDeleteError } = await db
+        .from("garage_photos")
+        .delete()
+        .eq("car_id", car.id)
+        .eq("user_id", user.id);
+
+      if (photoDeleteError) return message(photoDeleteError.message);
+
+      if (carPhotos?.length) {
+        await db.storage.from("member-media")
+          .remove(carPhotos.map(photo => photo.storage_path));
+      }
+
+      const { error: carDeleteError } = await db
+        .from("garage_cars")
+        .delete()
+        .eq("id", car.id)
+        .eq("user_id", user.id);
+
+      if (carDeleteError) {
+        return message("Automobil nije obrisan: " + carDeleteError.message);
+      }
+
+      closeGarageProfile();
+      message("Automobil je obrisan iz Garaže.");
+      await loadGarage();
+    });
+
+    editActions.append(saveButton, deleteCarButton);
+
+    windowBox.append(
+      editHeading,
+      fields,
+      editActions,
+      uploadHeading,
+      uploadInput,
+      uploadButton
+    );
+
+    const dragNote = document.createElement("p");
+    dragNote.className = "notice";
+    dragNote.textContent =
+      "Fotografije možeš prevući mišem/prstom da promeniš njihov redosled. Prva fotografija je naslovna.";
+    windowBox.appendChild(dragNote);
+  }
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeGarageProfile();
+  });
+
+  windowBox.addEventListener("click", event => event.stopPropagation());
+
+  overlay.appendChild(windowBox);
+  document.body.appendChild(overlay);
+
+  const escapeHandler = event => {
+    if (event.key === "Escape") {
+      closeGarageProfile();
+      document.removeEventListener("keydown", escapeHandler);
+    }
+  };
+  document.addEventListener("keydown", escapeHandler);
+}
 
 async function loadGarage() {
+  garageStyles();
+
   const list = $("garageList");
   if (!list) return;
 
@@ -595,53 +1285,60 @@ async function loadGarage() {
   );
 
   for (const car of cars) {
-    const { data: photos } = await db
-      .from("garage_photos")
-      .select("storage_path")
-      .eq("car_id", car.id)
-      .order("created_at", { ascending: true });
+    const { data: photos } = await getGaragePhotos(car.id);
+    const gallery = photos || [];
 
     const card = document.createElement("div");
     card.className = "garage-item";
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
 
     const photo = document.createElement("div");
     photo.className = "garage-photo";
 
-    if (photos?.length) {
+    if (gallery.length) {
       const img = document.createElement("img");
-      img.src = publicPhotoUrl(photos[0].storage_path);
-      img.alt = car.make_model;
+      img.src = publicPhotoUrl(gallery[0].storage_path);
+      img.alt = car.make_model || "Automobil";
       photo.appendChild(img);
     } else {
       photo.textContent = "🚘";
+      photo.style.fontSize = "55px";
     }
 
     const info = document.createElement("div");
     info.className = "garage-info";
 
     const name = document.createElement("b");
-    name.textContent = car.make_model;
+    name.textContent = car.make_model || "Automobil";
 
     const details = document.createElement("p");
     details.className = "small";
     details.textContent =
-      `${car.year || ""} ${car.engine || ""}`.trim();
+      [car.year, car.engine].filter(Boolean).join(" • ");
 
     const owner = document.createElement("p");
     owner.className = "notice";
     owner.textContent =
       "Član: " + (names[car.user_id] || "NIGHT RIDERS");
 
-    info.append(name, details, owner);
+    const extra = document.createElement("p");
+    extra.className = "notice";
+    extra.textContent = gallery.length
+      ? "📷 " + gallery.length + " fotografija • Otvori profil automobila"
+      : "Otvori profil automobila";
 
-    if (photos?.length > 1) {
-      const extra = document.createElement("p");
-      extra.className = "notice";
-      extra.textContent = `+ još ${photos.length - 1} fotografija`;
-      info.appendChild(extra);
-    }
-
+    info.append(name, details, owner, extra);
     card.append(photo, info);
+
+    card.addEventListener("click", () => openGarageProfile(car.id));
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openGarageProfile(car.id);
+      }
+    });
+
     list.appendChild(card);
   }
 }
@@ -686,7 +1383,8 @@ async function addGarageCar() {
 
   if (error) return message(error.message);
 
-  for (const file of files) {
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index];
     const path = `${user.id}/${car.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
 
     const { error: uploadError } = await db.storage
@@ -703,7 +1401,8 @@ async function addGarageCar() {
       .insert({
         car_id: car.id,
         user_id: user.id,
-        storage_path: path
+        storage_path: path,
+        sort_order: index
       });
 
     if (photoError) message(photoError.message);
