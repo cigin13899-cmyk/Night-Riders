@@ -1869,6 +1869,16 @@ async function loadSocialFeed() {
       const strong = document.createElement("b");
       strong.textContent = commentAuthor + ": ";
       row.append(strong, document.createTextNode(comment.body));
+      if (user && comment.user_id !== user.id) {
+        const reportComment = document.createElement("button");
+        reportComment.type = "button";
+        reportComment.className = "nr-comment-report";
+        reportComment.textContent = "PRIJAVI";
+        reportComment.addEventListener("click", () =>
+          reportMemberContent(comment.user_id, "comment", comment.id)
+        );
+        row.appendChild(reportComment);
+      }
       commentList.appendChild(row);
     });
     article.appendChild(commentList);
