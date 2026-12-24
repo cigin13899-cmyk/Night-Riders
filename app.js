@@ -1497,6 +1497,97 @@ async function loadMembers() {
     (cars || []).map(car => [car.user_id, car])
   );
 
+  // NIGHT RIDERS RANK — brojimo dolaske na objavljena okupljanja.
+  let attendanceByUser = {};
+  if (user) {
+    const { data: events, error: eventsError } = await db
+      .from("events")
+      .select("id")
+      .eq("status", "published");
+
+    if (!eventsError && events?.length) {
+      const eventIds = events.map(event => event.id);
+      const { data: attendees, error: attendeesError } = await db
+        .from("event_attendees")
+        .select("user_id,event_id")
+        .in("event_id", eventIds);
+
+      if (!attendeesError) {
+        attendanceByUser = (attendees || []).reduce((counts, attendee) => {
+          counts[attendee.user_id] = (counts[attendee.user_id] || 0) + 1;
+          return counts;
+        }, {});
+      } else {
+        console.warn("NIGHT RANK prijave:", attendeesError);
+      }
+    } else if (eventsError) {
+      console.warn("NIGHT RANK okupljanja:", eventsError);
+    }
+  }
+
+  const rankHost = document.createElement("div");
+  rankHost.className = "card nr-rank-card";
+  rankHost.id = "nrRankCard";
+
+  const rankHeading = document.createElement("div");
+  rankHeading.className = "nr-rank-heading";
+  rankHeading.innerHTML = '<div><small>THE MOST ACTIVE RIDERS</small><b>NIGHT RIDERS <span>RANK</span></b></div><i>TOP 3</i>';
+  rankHost.appendChild(rankHeading);
+
+  if (!user) {
+    const rankNote = document.createElement("p");
+    rankNote.className = "muted small";
+    rankNote.textContent = "Prijavi se da vidiš rang-listu najaktivnijih članova.";
+    rankHost.appendChild(rankNote);
+  } else {
+    const ranked = [...data].sort((a, b) =>
+      (attendanceByUser[b.id] || 0) - (attendanceByUser[a.id] || 0)
+    ).slice(0, 3);
+
+    if (!ranked.some(member => (attendanceByUser[member.id] || 0) > 0)) {
+      const rankNote = document.createElement("p");
+      rankNote.className = "muted small";
+      rankNote.textContent = "Rang-lista će se popuniti kada članovi počnu da dolaze na okupljanja.";
+      rankHost.appendChild(rankNote);
+    } else {
+      const podium = document.createElement("div");
+      podium.className = "nr-rank-list";
+      ranked.forEach((member, index) => {
+        const row = document.createElement("div");
+        row.className = "nr-rank-row";
+
+        const place = document.createElement("strong");
+        place.className = "nr-rank-place";
+        place.textContent = String(index + 1).padStart(2, "0");
+
+        const name = document.createElement("span");
+        name.className = "nr-rank-name";
+        name.textContent = member.display_name || "Novi član";
+
+        const city = document.createElement("small");
+        city.textContent = member.city || "Srbija";
+
+        const score = document.createElement("b");
+        const visits = attendanceByUser[member.id] || 0;
+        score.textContent = visits + (visits === 1 ? " MEET" : " MEET-OVA");
+
+        const identity = document.createElement("div");
+        identity.className = "nr-rank-identity";
+        identity.append(name, city);
+        row.append(place, identity, score);
+        podium.appendChild(row);
+      });
+      rankHost.appendChild(podium);
+    }
+  }
+
+  const memberCard = list.closest(".card");
+  if (memberCard?.parentElement) {
+    const oldRank = $("nrRankCard");
+    if (oldRank) oldRank.remove();
+    memberCard.parentElement.insertBefore(rankHost, memberCard);
+  }
+
   data.forEach((member, index) => {
     const card = document.createElement("article");
     card.className = "member-item nr-member-card";
