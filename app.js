@@ -1731,7 +1731,7 @@ async function blockMember(targetUserId) {
   if (error && error.code !== "23505") return message("Blokiranje nije uspelo. Proveri da li je aktiviran moderation.sql.");
   await refreshBlockedUsers();
   message("Član je blokiran.");
-  await Promise.all([loadSocialFeed(), loadChat(), loadMeetups()]);
+  await Promise.all([loadSocialFeed(), loadChat(), loadMeetups(), loadMembers()]);
 }
 
 async function loadSocialFeed() {
@@ -1981,6 +1981,27 @@ function openCrewProfile(member, car, visits = 0) {
     : "Nije dostupno";
   panel.appendChild(makeInfo("ČLAN OD", joined));
 
+  if (user && member.id !== user.id) {
+    const moderation = document.createElement("div");
+    moderation.className = "nr-chat-moderation";
+    moderation.style.cssText = "margin-top:14px;";
+    const report = document.createElement("button");
+    report.type = "button";
+    report.textContent = "PRIJAVI ČLANA";
+    report.addEventListener("click", () =>
+      reportMemberContent(member.id, "profile", member.id)
+    );
+    const block = document.createElement("button");
+    block.type = "button";
+    block.textContent = "BLOKIRAJ ČLANA";
+    block.addEventListener("click", () => {
+      overlay.remove();
+      blockMember(member.id);
+    });
+    moderation.append(report, block);
+    panel.appendChild(moderation);
+  }
+
   const footer = document.createElement("p");
   footer.textContent = "NIGHT RIDERS • BUILT BY THE COMMUNITY";
   footer.style.cssText = "text-align:center;color:#737985;font-size:9px;letter-spacing:1.5px;margin:17px 0 0;";
@@ -2009,12 +2030,15 @@ async function loadMembers() {
     return;
   }
 
-  if (!data?.length) {
+  await refreshBlockedUsers();
+  const visibleMembers = (data || []).filter(member => !blockedUserIds.has(member.id));
+
+  if (!visibleMembers.length) {
     list.textContent = "Još nema članova.";
     return;
   }
 
-  const ids = data.map(member => member.id);
+  const ids = visibleMembers.map(member => member.id);
   const { data: cars, error: carsError } = await db
     .from("cars")
     .select("user_id,make_model,year,engine")
@@ -2069,7 +2093,7 @@ async function loadMembers() {
     rankNote.textContent = "Prijavi se da vidiš rang-listu najaktivnijih članova.";
     rankHost.appendChild(rankNote);
   } else {
-    const ranked = [...data].sort((a, b) =>
+    const ranked = [...visibleMembers].sort((a, b) =>
       (attendanceByUser[b.id] || 0) - (attendanceByUser[a.id] || 0)
     ).slice(0, 3);
 
@@ -2139,7 +2163,7 @@ async function loadMembers() {
 
   const renderMemberCards = query => {
     const normalized = query.trim().toLocaleLowerCase("sr");
-    const filtered = data.filter(member => {
+    const filtered = visibleMembers.filter(member => {
       const car = carByUser[member.id];
       const searchable = [
         member.display_name, member.city, member.bio,
@@ -2149,7 +2173,7 @@ async function loadMembers() {
     });
 
     list.replaceChildren();
-    count.textContent = filtered.length + " / " + data.length + " ČLANOVA PRIKAZANO";
+    count.textContent = filtered.length + " / " + visibleMembers.length + " ČLANOVA PRIKAZANO";
 
     if (!filtered.length) {
       const empty = document.createElement("p");
