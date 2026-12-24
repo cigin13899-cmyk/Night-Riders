@@ -5042,6 +5042,11 @@ async function loadNightWorldModule(key) {
     const updates=await db.from("nr_build_updates").select("id,build_id,user_id,title,details,cost,created_at").in("build_id",data.map(x=>x.id)).order("created_at",{ascending:false});
     if(!updates.error)(updates.data||[]).forEach(update=>{(buildUpdatesById[update.build_id] ||= []).push(update);});
   }
+  let clubCounts={};
+  if(key==="clubs" && data.length){
+    const memberships=await db.from("nr_club_members").select("club_id").in("club_id",data.map(x=>x.id));
+    if(!memberships.error)(memberships.data||[]).forEach(member=>{clubCounts[member.club_id]=(clubCounts[member.club_id]||0)+1;});
+  }
   for(const item of data){
     const card=document.createElement("article");card.className="nr-world-item";
     const title=document.createElement("h3");title.textContent=item.title||item.name||"NIGHT RIDERS STORY";
@@ -5070,7 +5075,7 @@ async function loadNightWorldModule(key) {
     if(key==="clubs"){
       const join=document.createElement("button");join.type="button";join.className="secondary";join.textContent="PRIDRUŽI SE";
       join.addEventListener("click",async()=>{const {error}=await db.from("nr_club_members").insert({club_id:item.id,user_id:user.id});if(error){if(error.code==="23505")return message("Već si član ove ekipe.");return message("Pridruživanje nije uspelo: "+error.message);}message("Pridružio si se ekipi!");join.disabled=true;join.textContent="ČLAN SI";});
-      const count=document.createElement("small");count.className="nr-world-meta";const {count:n}=await db.from("nr_club_members").select("*",{count:"exact",head:true}).eq("club_id",item.id);count.textContent=(n??0)+" ČLANOVA";actions.append(count,join);
+      const count=document.createElement("small");count.className="nr-world-meta";count.textContent=(clubCounts[item.id]||0)+" ČLANOVA";actions.append(count,join);
     }
     if(key==="help" && item.status==="open"){
       const resolve=document.createElement("button");resolve.type="button";resolve.className="secondary";resolve.textContent=ownerId===user.id?"OZNAČI REŠENO":"";
