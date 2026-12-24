@@ -279,6 +279,54 @@ input,textarea,button{font-family:inherit}
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
 }
 
+
+/* NIGHT RIDERS — ELITE VISUAL FINISH */
+:root{--nr-glow:rgba(240,24,45,.32);--nr-glass:rgba(18,21,28,.82)}
+::selection{background:#f0182d;color:#fff}
+body{overflow-x:hidden}
+header{isolation:isolate}
+header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#f0182d 22%,#ff6572 50%,#f0182d 78%,transparent);opacity:.85}
+.logo{position:relative}
+.logo:after{content:"";display:block;width:38%;height:2px;margin-top:2px;background:linear-gradient(90deg,var(--red),transparent);transform:skewX(-28deg)}
+.hero{isolation:isolate;background-position:center 56%;animation:nrHeroIn .8s ease both}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 65px,rgba(255,255,255,.018) 66px 67px);mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.hero-content>*{animation:nrRise .65s ease both}
+.hero-content>*:nth-child(2){animation-delay:.08s}.hero-content>*:nth-child(3){animation-delay:.15s}.hero-content>*:nth-child(4){animation-delay:.22s}
+.hero-button{border-radius:5px;text-transform:uppercase;letter-spacing:.7px;clip-path:polygon(0 0,94% 0,100% 28%,100% 100%,6% 100%,0 72%)}
+.stats>div{position:relative;padding-left:12px;border-left:2px solid var(--red)}
+.stats strong{font-style:italic;text-shadow:0 0 18px var(--nr-glow)}
+.eyebrow{display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:22px;height:2px;background:var(--red);box-shadow:0 0 10px var(--nr-glow)}
+.section h2{position:relative;padding-bottom:10px}
+.section h2:after{content:"";position:absolute;bottom:0;left:0;width:min(110px,28%);height:2px;background:linear-gradient(90deg,var(--red),transparent)}
+.feature{min-height:174px;border-radius:8px;isolation:isolate}
+.feature:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,rgba(240,24,45,.18),transparent 52%);opacity:.8;transition:opacity .2s}
+.feature:hover:before{opacity:1}
+.feature strong{letter-spacing:.35px;text-shadow:0 2px 10px #000}
+.card,.garage-item,.member-item{border-radius:9px}
+.card{position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--red),transparent);opacity:.65}
+button{border-radius:5px;letter-spacing:.35px}
+button.secondary{background:linear-gradient(145deg,#292d38,#171a21);border-color:#414653}
+.field{border-radius:5px}
+.pill{border-color:#71303a;background:#27171c;color:#ff9aa3}
+.map{border-radius:9px}
+.garage-item,.member-item{transition:transform .2s,border-color .2s,box-shadow .2s}
+.garage-item:hover,.member-item:hover{transform:translateY(-3px);border-color:#8d2635;box-shadow:0 12px 28px #0008}
+nav{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+nav button{position:relative;font-size:10px}
+nav button.active:after{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--red);box-shadow:0 0 12px var(--red)}
+#nrNotificationBell{border:1px solid #ff5262!important}
+#nrNotificationBadge{box-shadow:0 0 12px #f0182d88}
+#nrNotificationPanel{backdrop-filter:blur(18px);background:rgba(13,15,21,.97)!important}
+.app-footer{letter-spacing:.4px}
+@keyframes nrRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nrHeroIn{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:900px){main{padding-left:22px;padding-right:22px}.hero{min-height:470px}.feature-grid{gap:15px}.feature{min-height:190px}}
+@media(max-width:750px){.hero{background-position:62% center}.feature{min-height:145px}.stats{gap:15px}.stats small{letter-spacing:1px}}
+@media(max-width:420px){nav button{font-size:9px;padding-left:0;padding-right:0}.hero{min-height:345px}.hero p{font-size:14px}.stats strong{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.hero,.hero-content>*{animation:none!important}}
+
 </style>
 </head>
 
