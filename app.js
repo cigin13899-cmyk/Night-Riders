@@ -4967,7 +4967,11 @@ function nrWorldField(field) {
       [["breakdown","Kvar / pomoć na putu"],["mechanic","Mehaničar"],["parts","Delovi"],["advice","Savet"],["other","Ostalo"]];
     opts.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;input.appendChild(o);});
   } else {input=document.createElement("input");input.type=type; if(type==="number"){input.min="0";input.step="0.1";}}
-  input.name=key; if(max) input.maxLength=max; input.className="field"; wrap.appendChild(input); return wrap;
+  input.name=key; if(max) input.maxLength=max; input.className="field";
+  if((key==="name"||key==="title"||key==="body"||key==="start_point"||key==="end_point"||key==="category"||key==="listing_type") && key!=="body" ? true : false) input.required=true;
+  if(key==="distance_km"||key==="price"){input.min="0";input.max=key==="distance_km"?"10000":"100000000";}
+  if(type==="text"||type==="textarea") input.autocomplete="off";
+  wrap.appendChild(input); return wrap;
 }
 
 async function loadNightWorldModule(key) {
@@ -4998,8 +5002,11 @@ async function loadNightWorldModule(key) {
   worldSearch.addEventListener("input",filterWorldItems);
   form.addEventListener("submit",async event=>{
     event.preventDefault(); if(!user)return;
+    if(!form.reportValidity()) return;
     const payload={};
     mod.fields.forEach(([field])=>{const el=form.elements.namedItem(field);const value=String(el?.value||"").trim();if(value)payload[field]=field==="price"||field==="distance_km"?Number(value):value;});
+    if(key==="stories" && payload.body && payload.body.length>300) return message("Story može imati najviše 300 karaktera.");
+    if((key==="market"||key==="routes") && Object.values(payload).some(v=>typeof v==="number"&&!Number.isFinite(v))) return message("Proveri unete brojčane vrednosti.");
     if(key==="stories") payload.expires_at=new Date(Date.now()+24*60*60*1000).toISOString();
     if(key==="clubs") payload.owner_id=user.id;
     else payload.user_id=user.id;
