@@ -4991,7 +4991,11 @@ async function loadNightWorldModule(key) {
   form.appendChild(submit);formCard.appendChild(form);host.appendChild(formCard);
   const listCard=document.createElement("div");listCard.className="card";
   const listTitle=document.createElement("b");listTitle.textContent="NAJNOVIJE • "+mod.title;listCard.appendChild(listTitle);
-  const list=document.createElement("div");list.className="nr-world-list";listCard.appendChild(list);host.appendChild(listCard);
+  const worldSearch=document.createElement("input");worldSearch.type="search";worldSearch.className="field";worldSearch.placeholder="Pretraži "+mod.title.toLowerCase()+"...";worldSearch.setAttribute("aria-label","Pretraži "+mod.title);
+  const worldCount=document.createElement("small");worldCount.className="nr-world-meta";worldCount.setAttribute("aria-live","polite");
+  const list=document.createElement("div");list.className="nr-world-list";listCard.append(worldSearch,worldCount,list);host.appendChild(listCard);
+  const filterWorldItems=()=>{const term=worldSearch.value.trim().toLocaleLowerCase("sr");let shown=0;list.querySelectorAll(":scope > .nr-world-item").forEach(item=>{const match=!term||(item.dataset.search||"").includes(term);item.hidden=!match;if(match)shown++;});worldCount.textContent=term?shown+" / "+list.querySelectorAll(":scope > .nr-world-item").length+" REZULTATA":shown+" OBJAVA";};
+  worldSearch.addEventListener("input",filterWorldItems);
   form.addEventListener("submit",async event=>{
     event.preventDefault(); if(!user)return;
     const payload={};
@@ -5075,8 +5079,10 @@ async function loadNightWorldModule(key) {
       actions.appendChild(del);
     }
     if(actions.childElementCount)card.appendChild(actions);
+    card.dataset.search=[title.textContent,meta.textContent,detail.textContent,item.make_model||"",item.start_point||"",item.end_point||"",item.contact||"",item.city||""].join(" ").toLocaleLowerCase("sr");
     list.appendChild(card);
   }
+  filterWorldItems();
 }
 
 function setupConnectionStatus() {
