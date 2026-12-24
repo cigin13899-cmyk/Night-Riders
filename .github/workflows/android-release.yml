@@ -38,6 +38,9 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Generate NIGHT RIDERS Android icons and splash screen
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#08090d' --splashBackgroundColor '#08090d'
+
       - name: Prepare upload keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
