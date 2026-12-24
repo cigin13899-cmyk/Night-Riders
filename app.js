@@ -510,8 +510,8 @@ async function publishLivePosition(position, force = false) {
 
   if (!force && now - lastPublishedAt < 15000) return;
 
-  const latitude = Number(position.coords.latitude.toFixed(6));
-  const longitude = Number(position.coords.longitude.toFixed(6));
+  const latitude = Number(position.coords.latitude.toFixed(3));
+  const longitude = Number(position.coords.longitude.toFixed(3));
   const expiresAt = new Date(now + 5 * 60 * 1000).toISOString();
 
   const { error } = await db.from("live_locations").upsert({
@@ -534,14 +534,14 @@ async function publishLivePosition(position, force = false) {
 
   if ($("liveStatus")) {
     $("liveStatus").textContent =
-      "LIVE je uključen. Precizna GPS lokacija se osvežava." +
+      "LIVE je uključen. Deli se samo približna lokacija." +
       (Number.isFinite(position.coords.accuracy)
         ? " Tačnost GPS-a: oko " + Math.round(position.coords.accuracy) + " m."
         : "");
   }
 
   if (map) {
-    map.setView([latitude, longitude], 16);
+    map.setView([latitude, longitude], 13);
   }
 
   await loadLiveLocations();
@@ -586,8 +586,8 @@ function startLive() {
       message(text);
     },
     {
-      enableHighAccuracy: true,
-      maximumAge: 0,
+      enableHighAccuracy: false,
+      maximumAge: 10000,
       timeout: 30000
     }
   );
