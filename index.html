@@ -971,6 +971,21 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
 .nr-garage-photo-preview img{width:74px;height:62px;object-fit:cover;border-radius:7px;border:1px solid #71313c}
 .nr-garage-photo-preview small{width:100%;color:#ff929c;font-size:9px;font-weight:900;letter-spacing:.7px}
 
+
+/* NIGHT RIDERS PROFILE PROGRESS */
+.nr-profile-progress{margin:14px 0 20px;padding:16px;border:1px solid rgba(239,38,56,.38);border-radius:14px;background:linear-gradient(135deg,rgba(239,38,56,.12),rgba(12,14,18,.96) 58%);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.nr-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nr-progress-head div{display:grid;gap:4px}
+.nr-progress-head small{font-size:10px;letter-spacing:2px;color:#ef2638;font-weight:900}
+.nr-progress-head b{font-size:13px;letter-spacing:1px}
+.nr-progress-head strong{font-size:25px;color:#ef2638;font-variant-numeric:tabular-nums}
+.nr-progress-track{height:7px;margin:13px 0 9px;border-radius:20px;background:#282b31;overflow:hidden}
+.nr-progress-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#a90e20,#ff394d);transition:width .3s ease}
+.nr-profile-progress p{margin:0 0 12px;color:#aeb3bd;font-size:12px}
+.nr-progress-tags{display:flex;flex-wrap:wrap;gap:6px}
+.nr-progress-tags span{padding:5px 8px;border:1px solid #343841;border-radius:20px;color:#858b96;font-size:10px}
+.nr-progress-tags span.is-complete{border-color:rgba(45,190,120,.35);color:#65d49b;background:rgba(45,190,120,.07)}
+@media(prefers-reduced-motion:reduce){.nr-progress-track span{transition:none}}
 </style>
 </head>
 
