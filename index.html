@@ -1215,6 +1215,11 @@ nav.nr-bottom-nav button:focus-visible{outline:2px solid #ff7888!important;outli
 @media(min-width:701px){nav.nr-bottom-nav{bottom:16px!important}nav.nr-bottom-nav button{min-height:60px!important}.nr-bottom-nav .nr-nav-icon{font-size:21px}.nr-bottom-nav .nr-nav-label{font-size:9px;letter-spacing:.5px}}
 @media(prefers-reduced-motion:no-preference){nav.nr-bottom-nav button{transition:background .18s,border-color .18s,color .18s,transform .18s!important}nav.nr-bottom-nav button:active{transform:scale(.96)}}
 
+
+/* NIGHT RIDERS — bedž aktivnosti u donjoj navigaciji */
+.nr-bottom-nav button{position:relative;}
+.nr-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#f0182d;color:#fff;font-size:10px;font-weight:900;line-height:17px;text-align:center;box-shadow:0 0 12px rgba(240,24,45,.7);border:1px solid #111;pointer-events:none;}
+.nr-bottom-nav button:focus-visible{outline:2px solid #ff3448;outline-offset:2px;}
 </style>
 </head>
 
@@ -1475,7 +1480,7 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 <button data-tab="events" aria-label="Meet okupljanja" title="Meet"><span class="nr-nav-icon" aria-hidden="true">◈</span><span class="nr-nav-label">MEET</span></button>
 <button data-tab="garage" aria-label="Night Garage" title="Garaža"><span class="nr-nav-icon" aria-hidden="true">▣</span><span class="nr-nav-label">GARAŽA</span></button>
 <button data-tab="profile" aria-label="Moj profil" title="Profil"><span class="nr-nav-icon" aria-hidden="true">◉</span><span class="nr-nav-label">PROFIL</span></button>
-<button data-tab="community" aria-label="Ekipa i zajednica" title="Ekipa"><span class="nr-nav-icon" aria-hidden="true">◎</span><span class="nr-nav-label">EKIPA</span></button>
+<button data-tab="community" aria-label="Ekipa i zajednica" title="Ekipa"><span class="nr-nav-icon" aria-hidden="true">◎</span><span class="nr-nav-label">EKIPA</span><span id="nrNavNotificationBadge" class="nr-nav-badge" aria-label="Nepročitana obaveštenja" style="display:none">0</span></button>
 <button data-tab="world" aria-label="Night World" title="World"><span class="nr-nav-icon" aria-hidden="true">✦</span><span class="nr-nav-label">WORLD</span></button>
 </nav>
 
@@ -1484,6 +1489,6 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=nr-live-map-80" type="module"></script>
+<script src="app.js?v=nr-notification-nav-81" type="module"></script>
 </body>
 </html>
