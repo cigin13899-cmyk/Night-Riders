@@ -70,6 +70,7 @@ function showTab(tab) {
   }
 
   if (tab === "events") loadMeetups();
+  if (tab === "world") createNightWorld();
 }
 
 function updateAccount() {
@@ -4838,6 +4839,135 @@ function renderProfileProgress() {
     tag.textContent = (complete ? "✓ " : "＋ ") + label;
     tags.appendChild(tag);
   });
+}
+
+
+/* NIGHT WORLD — community expansion modules */
+const nrWorldModules = [
+  {key:"clubs",title:"NIGHT CLUBS",table:"nr_clubs",fields:[["name","Naziv ekipe","text",60],["city","Grad","text",80],["category","Tip","select",0],["description","Opis","textarea",1000]],defaults:{category:"general"},columns:"id,owner_id,name,city,category,description,created_at"},
+  {key:"builds",title:"NIGHT BUILD",table:"nr_builds",fields:[["title","Naziv projekta","text",80],["make_model","Automobil","text",100],["description","Opis projekta","textarea",1500]],columns:"id,user_id,title,make_model,description,created_at"},
+  {key:"routes",title:"NIGHT ROUTES",table:"nr_routes",fields:[["title","Naziv rute","text",100],["city","Oblast / grad","text",80],["start_point","Početna tačka","text",120],["end_point","Krajnja tačka","text",120],["distance_km","Dužina u km","number",0],["description","Opis","textarea",1200]],columns:"id,user_id,title,city,start_point,end_point,distance_km,description,created_at"},
+  {key:"help",title:"NIGHT HELP",table:"nr_help_requests",fields:[["title","Naslov zahteva","text",100],["city","Grad","text",80],["category","Vrsta pomoći","select",0],["details","Detalji","textarea",1500]],columns:"id,user_id,title,city,category,details,status,created_at"},
+  {key:"market",title:"NIGHT MARKET",table:"nr_market_listings",fields:[["title","Naziv oglasa","text",100],["listing_type","Kategorija","select",0],["price","Cena (RSD)","number",0],["city","Grad","text",80],["description","Opis","textarea",1500],["contact","Kontakt (opciono)","text",120]],columns:"id,user_id,title,listing_type,price,city,description,contact,status,created_at"},
+  {key:"stories",title:"NIGHT STORIES",table:"nr_stories",fields:[["body","Tvoja priča (do 300 karaktera)","textarea",300]],columns:"id,user_id,body,expires_at,created_at"}
+];
+
+function nrWorldStyles() {
+  if ($("nrWorldStyles")) return;
+  const style=document.createElement("style"); style.id="nrWorldStyles";
+  style.textContent=`
+    #nrWorldTabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}
+    #nrWorldTabs button{white-space:nowrap;min-width:max-content}
+    #nrWorldTabs button.active{background:#b51f30;border-color:#ed3346;color:#fff}
+    .nr-world-list{display:grid;gap:10px;margin-top:12px}
+    .nr-world-item{background:#101218;border:1px solid #343943;border-radius:12px;padding:13px}
+    .nr-world-item h3{font-size:15px;margin:0 0 6px;color:#fff}
+    .nr-world-meta{font-size:12px;color:#ff7b86;margin-bottom:7px}
+    .nr-world-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+    .nr-world-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    .nr-world-form{display:grid;gap:9px}
+    .nr-world-form label{font-size:12px;color:#bbb;display:grid;gap:5px}
+    .nr-world-empty{padding:16px;border:1px dashed #444;border-radius:10px;color:#aaa;text-align:center}
+  `;
+  document.head.appendChild(style);
+}
+
+function createNightWorld() {
+  const host=$("nrWorldContent"); if(!host || $("nrWorldTabs")) return;
+  nrWorldStyles();
+  const tabs=document.createElement("div"); tabs.id="nrWorldTabs";
+  nrWorldModules.forEach((mod,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className=i===0?"active":"secondary"; b.textContent=mod.title;
+    b.addEventListener("click",()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b)); loadNightWorldModule(mod.key);});
+    tabs.appendChild(b);
+  });
+  host.parentElement.insertBefore(tabs,host);
+  loadNightWorldModule("clubs");
+}
+
+function nrWorldField(field) {
+  const [key,label,type,max]=field;
+  const wrap=document.createElement("label"); wrap.textContent=label;
+  let input;
+  if(type==="textarea"){input=document.createElement("textarea");input.rows=3;}
+  else if(type==="select"){
+    input=document.createElement("select");
+    const opts= key==="category" ? [["general","Opšta ekipa"],["brand","Marka"],["model","Model"],["city","Grad"],["tuning","Tuning"]] :
+      key==="listing_type" ? [["car","Automobil"],["part","Auto-delovi"],["wheels","Felne"],["tyres","Gume"],["accessory","Oprema"],["service","Usluge"]] :
+      [["breakdown","Kvar / pomoć na putu"],["mechanic","Mehaničar"],["parts","Delovi"],["advice","Savet"],["other","Ostalo"]];
+    opts.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;input.appendChild(o);});
+  } else {input=document.createElement("input");input.type=type; if(type==="number"){input.min="0";input.step="0.1";}}
+  input.name=key; if(max) input.maxLength=max; input.className="field"; wrap.appendChild(input); return wrap;
+}
+
+async function loadNightWorldModule(key) {
+  const host=$("nrWorldContent"); if(!host) return;
+  const mod=nrWorldModules.find(x=>x.key===key); if(!mod) return;
+  host.replaceChildren();
+  if(!user){host.textContent="Prijavi se da koristiš NIGHT WORLD module.";return;}
+  const formCard=document.createElement("div");formCard.className="card";
+  const heading=document.createElement("b");heading.textContent=mod.title+" • DODAJ NOVO";formCard.appendChild(heading);
+  const form=document.createElement("form");form.className="nr-world-form";
+  mod.fields.forEach(field=>form.appendChild(nrWorldField(field)));
+  const submit=document.createElement("button");submit.type="submit";submit.textContent=key==="stories"?"OBJAVI STORY":"OBJAVI";
+  form.appendChild(submit);formCard.appendChild(form);host.appendChild(formCard);
+  const listCard=document.createElement("div");listCard.className="card";
+  const listTitle=document.createElement("b");listTitle.textContent="NAJNOVIJE • "+mod.title;listCard.appendChild(listTitle);
+  const list=document.createElement("div");list.className="nr-world-list";listCard.appendChild(list);host.appendChild(listCard);
+  form.addEventListener("submit",async event=>{
+    event.preventDefault(); if(!user)return;
+    const payload={};
+    mod.fields.forEach(([field])=>{const el=form.elements.namedItem(field);const value=String(el?.value||"").trim();if(value)payload[field]=field==="price"||field==="distance_km"?Number(value):value;});
+    if(key==="stories") payload.expires_at=new Date(Date.now()+24*60*60*1000).toISOString();
+    if(key==="clubs") payload.owner_id=user.id;
+    else payload.user_id=user.id;
+    if(key==="routes" && (!payload.start_point||!payload.end_point)) return message("Unesi početnu i krajnju tačku rute.");
+    if(key==="market" && !payload.listing_type) return message("Izaberi kategoriju oglasa.");
+    submit.disabled=true;submit.textContent="OBJAVLJUJEM...";
+    const {error}=await db.from(mod.table).insert(payload);
+    submit.disabled=false;submit.textContent=key==="stories"?"OBJAVI STORY":"OBJAVI";
+    if(error){console.error("NIGHT WORLD:",error);return message("Objava nije uspela: "+error.message);}
+    form.reset();message("Uspešno objavljeno!");loadNightWorldModule(key);
+  });
+  const query= key==="clubs" ? db.from(mod.table).select(mod.columns).order("created_at",{ascending:false}).limit(60) :
+    key==="stories" ? db.from(mod.table).select(mod.columns).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(60) :
+    db.from(mod.table).select(mod.columns).order("created_at",{ascending:false}).limit(60);
+  const {data,error}=await query;
+  if(error){list.textContent="Ne mogu da učitam sadržaj: "+error.message;return;}
+  if(!data?.length){const empty=document.createElement("div");empty.className="nr-world-empty";empty.textContent="Još nema objava. Budi prvi!";list.appendChild(empty);return;}
+  const ids=[...new Set(data.map(x=>x.user_id||x.owner_id).filter(Boolean))];
+  let profiles=[];
+  if(ids.length){const result=await db.from("profiles").select("id,display_name,city").in("id",ids);profiles=result.data||[];}
+  const names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||"NIGHT RIDER"]));
+  for(const item of data){
+    const card=document.createElement("article");card.className="nr-world-item";
+    const title=document.createElement("h3");title.textContent=item.title||item.name||"NIGHT RIDERS STORY";
+    const ownerId=item.user_id||item.owner_id;
+    const meta=document.createElement("div");meta.className="nr-world-meta";meta.textContent=(names[ownerId]||"Član NIGHT RIDERS")+(item.city?" • "+item.city:"")+(item.created_at?" • "+new Date(item.created_at).toLocaleDateString("sr-RS"):"");
+    card.append(title,meta);
+    const detail=document.createElement("p");detail.className="small";
+    detail.textContent=item.description||item.details||item.body||[item.make_model,item.start_point&&("START: "+item.start_point),item.end_point&&("CILJ: "+item.end_point),item.distance_km&&item.distance_km+" km"].filter(Boolean).join(" • ")||"";
+    if(detail.textContent)card.appendChild(detail);
+    if(item.price!=null){const price=document.createElement("b");price.textContent=new Intl.NumberFormat("sr-RS").format(item.price)+" RSD";card.appendChild(price);}
+    if(item.status){const status=document.createElement("small");status.className="nr-world-meta";status.textContent="STATUS: "+item.status.toUpperCase();card.appendChild(status);}
+    const actions=document.createElement("div");actions.className="nr-world-actions";
+    if(key==="clubs"){
+      const join=document.createElement("button");join.type="button";join.className="secondary";join.textContent="PRIDRUŽI SE";
+      join.addEventListener("click",async()=>{const {error}=await db.from("nr_club_members").insert({club_id:item.id,user_id:user.id});if(error){if(error.code==="23505")return message("Već si član ove ekipe.");return message("Pridruživanje nije uspelo: "+error.message);}message("Pridružio si se ekipi!");join.disabled=true;join.textContent="ČLAN SI";});
+      const count=document.createElement("small");count.className="nr-world-meta";const {count:n}=await db.from("nr_club_members").select("*",{count:"exact",head:true}).eq("club_id",item.id);count.textContent=(n??0)+" ČLANOVA";actions.append(count,join);
+    }
+    if(key==="help" && item.status==="open"){
+      const resolve=document.createElement("button");resolve.type="button";resolve.className="secondary";resolve.textContent=ownerId===user.id?"OZNAČI REŠENO":"";
+      if(ownerId===user.id){resolve.addEventListener("click",async()=>{const {error}=await db.from(mod.table).update({status:"resolved"}).eq("id",item.id).eq("user_id",user.id);if(error)return message(error.message);loadNightWorldModule(key);});actions.appendChild(resolve);}
+    }
+    if(ownerId===user.id){
+      const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="OBRIŠI";
+      del.addEventListener("click",async()=>{if(!confirm("Obrisati ovu objavu?"))return;const ownerField=key==="clubs"?"owner_id":"user_id";const {error}=await db.from(mod.table).delete().eq("id",item.id).eq(ownerField,user.id);if(error)return message("Brisanje nije uspelo: "+error.message);loadNightWorldModule(key);});
+      actions.appendChild(del);
+    }
+    if(actions.childElementCount)card.appendChild(actions);
+    list.appendChild(card);
+  }
 }
 
 function setupConnectionStatus() {
