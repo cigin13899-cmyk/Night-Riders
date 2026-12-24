@@ -34,7 +34,7 @@ Za funkciju brisanja naloga:
 PRE JAVNOG OBJAVLJIVANJA
 1. Pokrenuti moderation.sql u Supabase SQL Editor-u.
 2. Postaviti Edge Function delete-account u Supabase i proveriti brisanje probnog naloga.
-3. Uneti zvaničnu kontakt e-mail adresu u privacy.html i terms.html.
+3. Zvanična kontakt e-mail adresa je mikija1994@gmail.com i uneta je u privacy.html, terms.html i delete-account.html.
 4. Proveriti sve funkcije na stvarnim Android uređajima i sporijoj mreži.
 5. Završiti Google Play listing, Data safety, content rating, screenshots, store icon i potpisani Android App Bundle.
 6. Proveriti Google Play pravila za UGC, privatnost, brisanje naloga i testiranje.
