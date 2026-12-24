@@ -327,6 +327,55 @@ nav button.active:after{content:"";position:absolute;top:0;left:25%;right:25%;he
 @media(max-width:420px){nav button{font-size:9px;padding-left:0;padding-right:0}.hero{min-height:345px}.hero p{font-size:14px}.stats strong{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.hero,.hero-content>*{animation:none!important}}
 
+
+/* NIGHT RIDERS — VISIBLE REDESIGN / DECEMBER 2026 */
+:root{--red:#ff1735;--nr-black:#050609;--nr-panel:#10131a}
+body{background:#050609!important;background-image:radial-gradient(ellipse at 50% 0%,#4a0b18 0,transparent 34%),linear-gradient(180deg,#08090d,#050609 65%)!important}
+header{height:72px!important;padding:12px 76px 12px 20px!important;background:rgba(5,6,9,.94)!important;border-bottom:1px solid #ff1735!important}
+.logo{font-size:29px!important;letter-spacing:-1.7px!important}
+.tag{font-size:10px!important;color:#ff9aa5!important}
+main{max-width:1320px!important;padding:20px 22px 120px!important}
+.hero{min-height:510px!important;border-radius:4px 22px 4px 22px!important;border:1px solid #74303d!important;background-image:linear-gradient(90deg,#050609 0%,rgba(5,6,9,.91) 26%,rgba(5,6,9,.25) 75%),linear-gradient(0deg,#050609 0%,transparent 48%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=90")!important;background-position:center 54%!important;box-shadow:0 24px 70px #000,0 0 45px #ff17351c!important}
+.hero-content{max-width:700px!important}
+.eyebrow{font-size:11px!important;letter-spacing:3.5px!important;color:#ff536b!important}
+.hero h1{font-size:clamp(58px,10vw,112px)!important;line-height:.82!important;letter-spacing:-5px!important;margin:22px 0!important}
+.hero-slogan{font-size:clamp(17px,2vw,23px)!important;letter-spacing:1px!important}
+.hero p:not(.hero-slogan){max-width:490px!important;font-size:16px!important;color:#d7d7dc!important}
+.hero-button{padding:16px 30px!important;margin-top:20px!important;background:linear-gradient(110deg,#ff1735,#a80920)!important;box-shadow:0 10px 32px #ff173555!important}
+.stats{gap:34px!important;margin-top:34px!important}
+.stats>div{padding:4px 0 4px 14px!important;border-left:2px solid #ff1735!important}
+.stats strong{font-size:31px!important}
+.section{margin-top:44px!important}
+.section h2{font-size:clamp(25px,4vw,34px)!important;letter-spacing:-1px!important}
+.feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+.feature{min-height:205px!important;border-radius:4px 13px 4px 13px!important;border:1px solid #79303d!important;box-shadow:inset 0 -125px 85px #000f,0 12px 28px #0008!important}
+.feature strong{font-size:18px!important}
+.card{background:linear-gradient(135deg,#191c25,#0b0d12 78%)!important;border:1px solid #343945!important;border-radius:5px 14px 5px 14px!important;box-shadow:0 14px 35px #0007!important}
+.garage-item,.member-item{border-radius:5px 14px 5px 14px!important;border-color:#373c49!important}
+.map{border-radius:5px 14px 5px 14px!important;border:1px solid #555b68!important}
+nav{background:rgba(7,8,12,.97)!important;border-top:1px solid #9e1c30!important;box-shadow:0 -12px 38px #000c!important}
+nav button{font-size:11px!important;font-weight:950!important;letter-spacing:.4px!important}
+nav button.active{color:#ff536b!important;background:linear-gradient(180deg,#ff17352b,transparent)!important}
+button{background:linear-gradient(110deg,#ff1735,#b70d27)!important}
+button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
+.field{background:#080a0f!important;border-color:#424856!important}
+.pill{background:#2b1119!important;border-color:#9c263a!important;color:#ff9eaa!important}
+#nrNotificationBell{top:12px!important;right:14px!important}
+@media(max-width:750px){
+ main{padding:12px 12px 110px!important}
+ header{height:64px!important;padding-left:14px!important}
+ .logo{font-size:23px!important}
+ .hero{min-height:420px!important;padding:25px 18px!important;background-position:61% center!important}
+ .hero h1{font-size:clamp(54px,15vw,78px)!important;letter-spacing:-3px!important}
+ .hero-content{max-width:100%!important}
+ .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .feature{min-height:155px!important}
+ .section{margin-top:34px!important}
+ .stats{gap:17px!important}
+ .stats strong{font-size:24px!important}
+}
+@media(max-width:380px){.tag{display:none!important}.hero{min-height:390px!important}.feature{min-height:140px!important}}
+
 </style>
 </head>
 
