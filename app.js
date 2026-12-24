@@ -1731,7 +1731,7 @@ async function blockMember(targetUserId) {
   if (error && error.code !== "23505") return message("Blokiranje nije uspelo. Proveri da li je aktiviran moderation.sql.");
   await refreshBlockedUsers();
   message("Član je blokiran.");
-  await Promise.all([loadSocialFeed(), loadChat()]);
+  await Promise.all([loadSocialFeed(), loadChat(), loadMeetups()]);
 }
 
 async function loadSocialFeed() {
@@ -2009,7 +2009,7 @@ async function loadMembers() {
     return;
   }
 
-  if (!data?.length) {
+  if (!visibleEvents.length) {
     list.textContent = "Još nema članova.";
     return;
   }
@@ -2849,11 +2849,14 @@ async function loadMeetups() {
     return;
   }
 
+  await refreshBlockedUsers();
+  const visibleEvents = (data || []).filter(event => !blockedUserIds.has(event.organizer_id));
+
   list.replaceChildren();
   home.replaceChildren();
 
   if ($("eventCount")) {
-    $("eventCount").textContent = (data || []).length;
+    $("eventCount").textContent = visibleEvents.length;
   }
 
   if (!data?.length) {
@@ -2864,7 +2867,7 @@ async function loadMeetups() {
 
   /* Učitavanje prijavljenih članova za sva okupljanja */
 
-  const eventIds = data.map(event => event.id);
+  const eventIds = visibleEvents.map(event => event.id);
   let attendees = [];
 
   const { data: attendeeData, error: attendeeError } = await db
@@ -2892,7 +2895,7 @@ async function loadMeetups() {
     attendeesByEvent[attendee.event_id].push(attendee);
   });
 
-  data.forEach(event => {
+  visibleEvents.forEach(event => {
     const date = event.starts_at
       ? new Date(event.starts_at).toLocaleString("sr-RS")
       : "Datum nije određen";
@@ -2954,6 +2957,23 @@ async function loadMeetups() {
       attendeeCount,
       attendeeNames
     );
+
+    if (user && user.id !== event.organizer_id) {
+      const moderation = document.createElement("div");
+      moderation.className = "nr-chat-moderation";
+      const report = document.createElement("button");
+      report.type = "button";
+      report.textContent = "PRIJAVI OKUPLJANJE";
+      report.addEventListener("click", () =>
+        reportMemberContent(event.organizer_id, "meetup", event.id)
+      );
+      const block = document.createElement("button");
+      block.type = "button";
+      block.textContent = "BLOKIRAJ ORGANIZATORA";
+      block.addEventListener("click", () => blockMember(event.organizer_id));
+      moderation.append(report, block);
+      card.appendChild(moderation);
+    }
 
     const attendanceButton = document.createElement("button");
 
