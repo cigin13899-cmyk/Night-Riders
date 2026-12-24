@@ -1472,7 +1472,7 @@ async function loadMembers() {
 
   const { data, error } = await db
     .from("profiles")
-    .select("id,display_name,city,avatar_path")
+    .select("id,display_name,city,bio,avatar_path,created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -1485,15 +1485,31 @@ async function loadMembers() {
     return;
   }
 
-  data.forEach(member => {
-    const card = document.createElement("div");
-    card.className = "member-item";
+  const ids = data.map(member => member.id);
+  const { data: cars, error: carsError } = await db
+    .from("cars")
+    .select("user_id,make_model,year,engine")
+    .in("user_id", ids);
+
+  if (carsError) console.warn("NIGHT CREW automobili:", carsError);
+
+  const carByUser = Object.fromEntries(
+    (cars || []).map(car => [car.user_id, car])
+  );
+
+  data.forEach((member, index) => {
+    const card = document.createElement("article");
+    card.className = "member-item nr-member-card";
+
+    const cover = document.createElement("div");
+    cover.className = "nr-member-cover";
+    cover.textContent = "NIGHT RIDERS • CREW";
 
     const info = document.createElement("div");
-    info.className = "member-info";
+    info.className = "member-info nr-member-info";
 
     const avatar = document.createElement("div");
-    avatar.className = "avatar";
+    avatar.className = "avatar nr-member-avatar";
 
     if (member.avatar_path) {
       const img = document.createElement("img");
@@ -1501,20 +1517,47 @@ async function loadMembers() {
       img.alt = "Fotografija člana";
       avatar.appendChild(img);
     } else {
-      avatar.textContent = "◉";
+      avatar.textContent = (member.display_name || "N").trim().charAt(0).toUpperCase();
     }
 
     const details = document.createElement("div");
-    const name = document.createElement("b");
-    const city = document.createElement("span");
+    details.className = "nr-member-details";
 
+    const name = document.createElement("b");
     name.textContent = member.display_name || "Novi član";
+
+    const city = document.createElement("span");
     city.className = "notice";
     city.textContent = member.city || "Srbija";
 
     details.append(name, city);
     info.append(avatar, details);
-    card.appendChild(info);
+
+    const body = document.createElement("div");
+    body.className = "nr-member-body";
+
+    const car = carByUser[member.id];
+    const vehicle = document.createElement("div");
+    vehicle.className = "nr-member-car";
+    vehicle.textContent = car
+      ? "🚘 " + [car.make_model, car.year, car.engine].filter(Boolean).join(" • ")
+      : "🚘 Automobil nije dodat";
+
+    body.appendChild(vehicle);
+
+    if (member.bio) {
+      const bio = document.createElement("p");
+      bio.className = "nr-member-bio";
+      bio.textContent = member.bio;
+      body.appendChild(bio);
+    }
+
+    const rank = document.createElement("span");
+    rank.className = "nr-member-number";
+    rank.textContent = "ČLAN #" + String(index + 1).padStart(3, "0");
+
+    cover.appendChild(rank);
+    card.append(cover, info, body);
     list.appendChild(card);
   });
 }
