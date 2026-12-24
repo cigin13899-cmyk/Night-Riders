@@ -51,9 +51,12 @@ function showTab(tab) {
     button.classList.toggle("active", button.dataset.tab === tab);
   });
 
-  if (tab === "home" && map) {
-    setTimeout(() => map.invalidateSize(), 150);
-    loadLiveLocations();
+  if (tab === "home") {
+    loadHomeDashboard();
+    if (map) {
+      setTimeout(() => map.invalidateSize(), 150);
+      loadLiveLocations();
+    }
   }
 
   if (tab === "garage") loadGarage();
@@ -4373,10 +4376,76 @@ function stopNotificationsRealtime() {
   }
 }
 
+
+/* NIGHT DASHBOARD — pregled zajednice iz postojećih podataka */
+async function loadHomeDashboard() {
+  const root = $("nrHomeDashboard");
+  if (!root) return;
+
+  const values = {
+    members: $("nrDashMembers"),
+    cars: $("nrDashCars"),
+    live: $("nrDashLive"),
+    events: $("nrDashEvents")
+  };
+  Object.values(values).forEach(node => { if (node) node.textContent = "…"; });
+
+  const now = new Date().toISOString();
+  const [members, cars, live, events] = await Promise.all([
+    db.from("profiles").select("id", { count: "exact", head: true }),
+    db.from("garage_cars").select("id", { count: "exact", head: true }),
+    db.from("live_locations").select("user_id", { count: "exact", head: true }).gt("share_until", now),
+    db.from("events").select("id,title,city,starts_at,organizer_name").eq("status", "published").gte("starts_at", now).order("starts_at", { ascending: true }).limit(3)
+  ]);
+
+  const counts = [
+    [values.members, members],
+    [values.cars, cars],
+    [values.live, live],
+    [values.events, events]
+  ];
+  counts.forEach(([node, result]) => {
+    if (node) node.textContent = result.error ? "—" : String(result.count ?? 0);
+  });
+
+  const spotlight = $("nrDashEventsList");
+  if (!spotlight) return;
+  spotlight.replaceChildren();
+
+  if (events.error) {
+    spotlight.textContent = "Pregled okupljanja trenutno nije dostupan.";
+    return;
+  }
+
+  if (!events.data?.length) {
+    spotlight.textContent = "Nema najavljenih okupljanja. Organizuj sledeći NIGHT MEET!";
+    return;
+  }
+
+  events.data.forEach(event => {
+    const item = document.createElement("div");
+    item.className = "nr-dash-event";
+    const details = document.createElement("div");
+    const name = document.createElement("b");
+    name.textContent = event.title || "NIGHT MEET";
+    const meta = document.createElement("small");
+    meta.textContent = [event.city, event.starts_at ? new Date(event.starts_at).toLocaleString("sr-RS") : ""].filter(Boolean).join(" • ");
+    details.append(name, meta);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "nr-dash-open";
+    open.textContent = "OTVORI";
+    open.addEventListener("click", () => showTab("events"));
+    item.append(details, open);
+    spotlight.appendChild(item);
+  });
+}
+
 /* UČITAVANJE APLIKACIJE */
 
 async function loadEverything() {
   updateAccount();
+  await loadHomeDashboard();
 
   createNotificationInterface();
 
