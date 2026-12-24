@@ -47,3 +47,12 @@ BEZBEDNOST
 
 NAPOMENA
 Besplatno članstvo ne znači da su hosting, baza ili Google Play infrastruktura nužno besplatni. Objavljivanje na Google Play zahteva poseban Play Console nalog, Android paket, potpisivanje, proveru pravila i odobrenje Google-a.
+
+ANDROID / GOOGLE PLAY
+- Android wrapper koristi Capacitor 9.2.1.
+- Paket aplikacije: rs.nightriders.app. Ovaj ID ne treba menjati nakon prvog Play objavljivanja.
+- Android preview build: .github/workflows/android-preview.yml. Ručno pokretanje je dostupno u GitHub Actions; APK se preuzima iz Artifacts.
+- Potpisani Google Play AAB: .github/workflows/android-release.yml.
+- Za release workflow vlasnik repozitorijuma mora bezbedno da doda GitHub Actions secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS i ANDROID_KEY_PASSWORD. Keystore se nikada ne čuva u repozitorijumu.
+- Google Play nalog, identifikacija vlasnika, store listing, testiranje i finalno slanje na pregled obavljaju se kroz Play Console.
+- Store listing tekst je pripremljen u PLAY_STORE_LISTING_SR.txt.
