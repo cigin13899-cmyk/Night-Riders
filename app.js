@@ -366,13 +366,13 @@ async function loadCars() {
 
   const { data, error } = await db
     .from("cars")
-    .select("make,make_model,year,engine")
+    .select("make,model,make_model,year,engine")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) return message(error.message);
 
-  $("carName").value = data?.make_model || data?.make || "";
+  $("carName").value = data?.make_model || [data?.make, data?.model].filter(Boolean).join(" ") || "";
   $("carYear").value = data?.year || "";
   $("carEngine").value = data?.engine || "";
   renderProfileProgress();
@@ -410,6 +410,7 @@ async function saveCar() {
       // U aktivnoj Supabase tabeli postoji i obavezna kolona "make".
       // Čuvamo pun naziv u oba polja radi kompatibilnosti sa starom i novom šemom.
       make: name,
+      model: name,
       make_model: name,
       year,
       engine
@@ -418,11 +419,11 @@ async function saveCar() {
     // Sačuvaj po jedinstvenom user_id i odmah zatraži potvrdu upisanog reda.
     const { data, error } = await db.from("cars")
       .upsert(payload, { onConflict: "user_id" })
-      .select("user_id,make,make_model,year,engine")
+      .select("user_id,make,model,make_model,year,engine")
       .single();
 
     if (error) throw error;
-    if (!data || data.user_id !== user.id || (data.make_model || data.make) !== name || data.make !== name) {
+    if (!data || data.user_id !== user.id || (data.make_model || [data.make, data.model].filter(Boolean).join(" ")) !== name || data.make !== name || data.model !== name) {
       throw new Error("Baza nije potvrdila čuvanje automobila. Pokušaj ponovo.");
     }
 
@@ -1827,6 +1828,7 @@ async function addGarageCar() {
       user_id: user.id,
       // Aktivna baza zahteva kolonu make; make_model ostaje radi prikaza u aplikaciji.
       make: makeModel,
+      model: makeModel,
       make_model: makeModel,
       year,
       engine,
