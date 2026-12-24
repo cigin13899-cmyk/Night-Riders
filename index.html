@@ -1201,6 +1201,20 @@ body{
   .view:not(#home) > .section::before{height:145px;margin-bottom:17px;border-radius:11px}
 }
 
+
+/* NIGHT RIDERS — ALL-ITEM BOTTOM NAVIGATION */
+nav.nr-bottom-nav{position:fixed!important;z-index:3000!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;gap:4px!important;padding:7px!important;border:1px solid #79303d!important;border-radius:13px!important;background:rgba(7,9,14,.97)!important;box-shadow:0 12px 38px #000e,0 0 24px #ff17351c!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+nav.nr-bottom-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:56px!important;width:100%!important;margin:0!important;padding:5px 1px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:#9da3af!important;box-shadow:none!important;line-height:1!important;white-space:nowrap!important}
+.nr-bottom-nav .nr-nav-icon{display:block;font-size:20px;line-height:1.1;font-weight:900}
+.nr-bottom-nav .nr-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:clip;font-size:clamp(7px,2.05vw,9px);line-height:1.2;font-weight:950;letter-spacing:-.15px}
+nav.nr-bottom-nav button.active{color:#fff!important;border-color:#8d2939!important;background:linear-gradient(180deg,#ff17352d,#ff173508)!important;box-shadow:inset 0 0 16px #ff173512,0 0 13px #ff17351c!important}
+nav.nr-bottom-nav button.active .nr-nav-icon{color:#ff5268;text-shadow:0 0 13px #ff17358a;transform:translateY(-1px)}
+nav.nr-bottom-nav button.active:after{display:none!important}
+nav.nr-bottom-nav button:focus-visible{outline:2px solid #ff7888!important;outline-offset:2px!important}
+@media(max-width:390px){nav.nr-bottom-nav{width:calc(100% - 14px)!important;gap:2px!important;padding:5px!important;bottom:max(7px,env(safe-area-inset-bottom))!important}nav.nr-bottom-nav button{min-height:53px!important}.nr-bottom-nav .nr-nav-icon{font-size:18px}.nr-bottom-nav .nr-nav-label{font-size:7px;letter-spacing:-.25px}}
+@media(min-width:701px){nav.nr-bottom-nav{bottom:16px!important}nav.nr-bottom-nav button{min-height:60px!important}.nr-bottom-nav .nr-nav-icon{font-size:21px}.nr-bottom-nav .nr-nav-label{font-size:9px;letter-spacing:.5px}}
+@media(prefers-reduced-motion:no-preference){nav.nr-bottom-nav button{transition:background .18s,border-color .18s,color .18s,transform .18s!important}nav.nr-bottom-nav button:active{transform:scale(.96)}}
+
 </style>
 </head>
 
@@ -1447,13 +1461,13 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 </footer>
 </main>
 
-<nav>
-<button class="active" data-tab="home">⌖ POČETNA</button>
-<button data-tab="events">◈ MEET</button>
-<button data-tab="garage">▣ GARAŽA</button>
-<button data-tab="profile">◉ PROFIL</button>
-<button data-tab="community">◎ EKIPA</button>
-<button data-tab="world">✦ WORLD</button>
+<nav class="nr-bottom-nav" aria-label="Glavna navigacija">
+<button class="active" data-tab="home" aria-label="Početna" title="Početna"><span class="nr-nav-icon" aria-hidden="true">⌂</span><span class="nr-nav-label">POČETNA</span></button>
+<button data-tab="events" aria-label="Meet okupljanja" title="Meet"><span class="nr-nav-icon" aria-hidden="true">◈</span><span class="nr-nav-label">MEET</span></button>
+<button data-tab="garage" aria-label="Night Garage" title="Garaža"><span class="nr-nav-icon" aria-hidden="true">▣</span><span class="nr-nav-label">GARAŽA</span></button>
+<button data-tab="profile" aria-label="Moj profil" title="Profil"><span class="nr-nav-icon" aria-hidden="true">◉</span><span class="nr-nav-label">PROFIL</span></button>
+<button data-tab="community" aria-label="Ekipa i zajednica" title="Ekipa"><span class="nr-nav-icon" aria-hidden="true">◎</span><span class="nr-nav-label">EKIPA</span></button>
+<button data-tab="world" aria-label="Night World" title="World"><span class="nr-nav-icon" aria-hidden="true">✦</span><span class="nr-nav-label">WORLD</span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -1461,6 +1475,6 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=car-model-fix-4" type="module"></script>
+<script src="app.js?v=bottom-nav-refresh-1" type="module"></script>
 </body>
 </html>
