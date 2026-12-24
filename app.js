@@ -4894,7 +4894,7 @@ async function loadNightWorldSpecial(key) {
   const host=$("nrWorldContent");if(!host)return;if(!user){host.textContent="Prijavi se da koristiš NIGHT WORLD module.";return;}
   host.replaceChildren();
   const card=document.createElement("div");card.className="card";
-  const title=document.createElement("b");title.textContent=key==="battle"?"NIGHT BATTLE":key==="ranking"?"NIGHT RIDERS RANKING":"NIGHT ACHIEVEMENTS";card.appendChild(title);host.appendChild(card);
+  const title=document.createElement("b");title.textContent=key==="battle"?"NIGHT BATTLE":key==="ranking"?"NIGHT RIDERS RANKING":"NIGHT ACHIEVEMENTS";card.appendChild(title);const refresh=document.createElement("button");refresh.type="button";refresh.className="secondary";refresh.textContent="↻ OSVEŽI";refresh.addEventListener("click",()=>{refresh.disabled=true;refresh.textContent="UČITAVAM...";loadNightWorldSpecial(key);});card.appendChild(refresh);host.appendChild(card);
   const list=document.createElement("div");list.className="nr-world-list";card.appendChild(list);
   if(key==="battle"){
     const form=document.createElement("form");form.className="nr-world-form";
@@ -4995,6 +4995,7 @@ async function loadNightWorldModule(key) {
   form.appendChild(submit);formCard.appendChild(form);host.appendChild(formCard);
   const listCard=document.createElement("div");listCard.className="card";
   const listTitle=document.createElement("b");listTitle.textContent="NAJNOVIJE • "+mod.title;listCard.appendChild(listTitle);
+  const refreshWorld=document.createElement("button");refreshWorld.type="button";refreshWorld.className="secondary";refreshWorld.textContent="↻ OSVEŽI OBJAVE";refreshWorld.setAttribute("aria-label","Osveži "+mod.title);refreshWorld.addEventListener("click",()=>{refreshWorld.disabled=true;refreshWorld.textContent="UČITAVAM...";loadNightWorldModule(key);});listCard.appendChild(refreshWorld);
   const worldSearch=document.createElement("input");worldSearch.type="search";worldSearch.className="field";worldSearch.placeholder="Pretraži "+mod.title.toLowerCase()+"...";worldSearch.setAttribute("aria-label","Pretraži "+mod.title);
   const worldCount=document.createElement("small");worldCount.className="nr-world-meta";worldCount.setAttribute("aria-live","polite");
   const list=document.createElement("div");list.className="nr-world-list";listCard.append(worldSearch,worldCount,list);host.appendChild(listCard);
