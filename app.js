@@ -4937,6 +4937,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateAccount();
   await loadEverything();
 
+  const sharedLink = window.location.hash;
+  if (sharedLink.startsWith("#nr-car-")) showTab("garage");
+  else if (sharedLink.startsWith("#nr-member-") || sharedLink.startsWith("#nr-social-post-")) showTab("community");
+  else if (sharedLink.startsWith("#nr-meetup-")) showTab("events");
+
   db.auth.onAuthStateChange((_event, session) => {
     user = session?.user || null;
 
