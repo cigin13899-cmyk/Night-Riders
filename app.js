@@ -1352,6 +1352,26 @@ async function openGarageProfile(carId) {
   document.addEventListener("keydown", escapeHandler);
 }
 
+function getGarageFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("nrGarageFavorites") || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === "string") : []);
+  } catch { return new Set(); }
+}
+
+function toggleGarageFavorite(carId) {
+  const favorites = getGarageFavorites();
+  if (favorites.has(String(carId))) favorites.delete(String(carId));
+  else favorites.add(String(carId));
+  try {
+    localStorage.setItem("nrGarageFavorites", JSON.stringify([...favorites]));
+  } catch {
+    message("Favoriti nisu mogli biti sačuvani na ovom uređaju.");
+    return;
+  }
+  loadGarage();
+}
+
 async function loadGarage() {
   garageStyles();
 
@@ -1404,7 +1424,17 @@ async function loadGarage() {
   garageCount.id = "nrGarageCount";
   garageCount.className = "notice";
   garageCount.style.margin = "8px 0 12px";
+  const favoritesToggle = document.createElement("button");
+  favoritesToggle.type = "button";
+  favoritesToggle.className = "nr-garage-favorites-toggle secondary";
+  favoritesToggle.textContent = garageFavoritesOnly ? "★ PRIKAŽI SVE" : "☆ SAMO MOJI FAVORITI";
+  favoritesToggle.setAttribute("aria-pressed", String(garageFavoritesOnly));
+  favoritesToggle.addEventListener("click", () => {
+    garageFavoritesOnly = !garageFavoritesOnly;
+    loadGarage();
+  });
   list.parentElement.insertBefore(garageSearch, list);
+  list.parentElement.insertBefore(favoritesToggle, list);
   list.parentElement.insertBefore(garageCount, list);
 
   for (const car of visibleCars) {
@@ -1453,6 +1483,18 @@ async function loadGarage() {
 
     info.append(name, details, owner, extra);
 
+    const favorite = document.createElement("button");
+    favorite.type = "button";
+    favorite.className = "nr-garage-favorite";
+    const isFavorite = getGarageFavorites().has(String(car.id));
+    favorite.textContent = isFavorite ? "★ SAČUVANO U FAVORITIMA" : "☆ DODAJ U FAVORITE";
+    favorite.setAttribute("aria-pressed", String(isFavorite));
+    favorite.addEventListener("click", event => {
+      event.stopPropagation();
+      toggleGarageFavorite(String(car.id));
+    });
+    info.appendChild(favorite);
+
     if (user && user.id !== car.user_id) {
       const moderation = document.createElement("div");
       moderation.className = "nr-chat-moderation";
@@ -1474,6 +1516,7 @@ async function loadGarage() {
       info.appendChild(moderation);
     }
 
+    card.dataset.carId = String(car.id);
     card.dataset.search = [
       car.make_model, car.year, car.engine, car.description, names[car.user_id]
     ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
@@ -1495,11 +1538,13 @@ async function loadGarage() {
     const query = garageSearch.value.trim().toLocaleLowerCase("sr");
     let shown = 0;
     list.querySelectorAll(".garage-item").forEach(card => {
-      const match = card.dataset.search.includes(query);
+      const matchesSearch = card.dataset.search.includes(query);
+      const isFavorite = getGarageFavorites().has(String(card.dataset.carId || ""));
+      const match = matchesSearch && (!garageFavoritesOnly || isFavorite);
       card.hidden = !match;
       if (match) shown++;
     });
-    garageCount.textContent = shown + " / " + visibleCars.length + " AUTOMOBILA PRIKAZANO";
+    garageCount.textContent = shown + " / " + visibleCars.length + " AUTOMOBILA PRIKAZANO" + (garageFavoritesOnly ? " • FAVORITI" : "");
   };
   garageSearch.addEventListener("input", filterGarage);
   filterGarage();
