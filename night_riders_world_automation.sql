@@ -48,7 +48,11 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+
+-- Trigger-only functions: prevent direct RPC calls that could award arbitrary badges.
+revoke all on function public.nr_award_achievement(uuid,text) from public, anon, authenticated;
+revoke all on function public.nr_award_world_achievement() from public, anon, authenticated;
 
 drop trigger if exists nr_award_build on public.nr_builds;
 create trigger nr_award_build after insert on public.nr_builds
