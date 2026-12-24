@@ -4176,6 +4176,7 @@ function connectApp() {
   $("addGarageCar")?.addEventListener("click", addGarageCar);
   $("uploadProfilePhoto")?.addEventListener("click", uploadProfilePhoto);
   $("updateBtn")?.addEventListener("click", checkForUpdates);
+  $("nrRefreshInbox")?.addEventListener("click", loadPrivateInbox);
 }
 
 window.addEventListener("beforeinstallprompt", event => {
