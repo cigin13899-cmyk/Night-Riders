@@ -1,4 +1,4 @@
-const CACHE_NAME = "night-riders-v17";
+const CACHE_NAME = "night-riders-v18";
 
 const APP_FILES = [
   "./",
@@ -8,7 +8,8 @@ const APP_FILES = [
   "./manifest.webmanifest",
   "./icon.svg",
   "./privacy.html",
-  "./terms.html"
+  "./terms.html",
+  "./delete-account.html"
 ];
 
 self.addEventListener("install", event => {
