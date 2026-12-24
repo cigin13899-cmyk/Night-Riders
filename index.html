@@ -449,7 +449,7 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
 
 
 /* NIGHT RIDERS — FULL HOMEPAGE REDESIGN */
-.nr-home-hero{min-height:610px;position:relative;isolation:isolate;overflow:hidden;margin:0 0 54px;border:1px solid #4b2730;border-radius:3px 24px 3px 24px;background:#07080b url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=92") center 54%/cover no-repeat;box-shadow:0 28px 80px #000c,0 0 50px #ff17351c}
+.nr-home-hero{min-height:610px;position:relative;isolation:isolate;overflow:hidden;margin:0 0 54px;border:1px solid #4b2730;border-radius:3px 24px 3px 24px;background:#07080b url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=2200&q=90") center 54%/cover no-repeat;box-shadow:0 28px 80px #000c,0 0 50px #ff17351c}
 .nr-home-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#050609 0%,rgba(5,6,9,.96) 20%,rgba(5,6,9,.76) 43%,rgba(5,6,9,.12) 100%),linear-gradient(0deg,#050609 0%,transparent 40%),linear-gradient(135deg,rgba(255,23,53,.16),transparent 50%)}
 .nr-home-hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background:repeating-linear-gradient(125deg,transparent 0 75px,#fff 76px,#fff 77px)}
 .nr-hero-top,.nr-hero-bottom{position:absolute;left:30px;right:30px;display:flex;align-items:center;gap:14px;color:#c5c6cb;font-size:9px;font-weight:900;letter-spacing:2.2px}
@@ -483,11 +483,11 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
 .nr-tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:17px 19px;text-decoration:none;color:#fff;border:1px solid #45404a;background:#11151d center/cover no-repeat;box-shadow:inset 0 -120px 75px #000e;transition:transform .22s,border-color .22s}
 .nr-tile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,#ff17352b,transparent 60%);opacity:.7}
 .nr-tile:hover{transform:translateY(-4px);border-color:#ff3652}
-.nr-tile-map{grid-row:span 2;background-image:linear-gradient(0deg,#050609 0%,transparent 80%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85")}
-.nr-tile-garage{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85")}
-.nr-tile-meet{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=85")}
-.nr-tile-crew{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=85")}
-.nr-tile-chat{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85")}
+.nr-tile-map{grid-row:span 2;background-image:linear-gradient(0deg,#050609 0%,transparent 80%),url("https://images.unsplash.com/photo-1765467765435-357778c1b0a0?auto=format&fit=crop&w=1200&q=88")}
+.nr-tile-garage{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1100&q=88")}
+.nr-tile-meet{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=1100&q=88")}
+.nr-tile-crew{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1765467765435-357778c1b0a0?auto=format&fit=crop&w=1100&q=88")}
+.nr-tile-chat{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1100&q=88")}
 .nr-tile-index{font-size:8px;letter-spacing:2px;color:#d0d0d5;font-weight:900}
 .nr-tile-icon{position:absolute;right:17px;top:15px;font-size:28px;color:#ff536b;text-shadow:0 0 20px #ff1735}
 .nr-tile small{display:block;font-size:8px;letter-spacing:2px;color:#ff9ba7;font-weight:950}
@@ -1089,31 +1089,40 @@ body{
 @media(prefers-reduced-motion:reduce){.nr-tile{filter:none}}
 
 
-/* NIGHT RIDERS — CINEMATIC SECTION BACKDROPS */
+/* NIGHT RIDERS — STREET TUNING PHOTO SET
+   Images: Unsplash License — automotive photographers, free-use photo pages.
+   Each main area gets its own motorsport / modified-car atmosphere. */
 .view:not(#home){position:relative;isolation:isolate;min-height:62vh}
 .view:not(#home):before{
   content:"";position:absolute;z-index:-1;pointer-events:none;top:-18px;right:-2vw;
-  width:min(78vw,920px);height:440px;opacity:.2;
+  width:min(86vw,1080px);height:500px;opacity:.3;
   background-position:center;background-size:cover;background-repeat:no-repeat;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 48%,#000 75%,transparent 100%),linear-gradient(180deg,#000 0%,transparent 94%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 36%,#000 78%,transparent 100%),linear-gradient(180deg,#000 0%,transparent 96%);
   mask-composite:intersect;
-  filter:grayscale(.72) contrast(1.12) saturate(.75);
+  filter:grayscale(.42) contrast(1.16) saturate(1.08);
 }
-#events:before{background-image:url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1400&q=85")}
-#garage:before{background-image:url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=85")}
-#profile:before{background-image:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85")}
-#community:before{background-image:url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=85")}
-#world:before{background-image:url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1400&q=85")}
+#events:before{background-image:url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=1600&q=88")}
+#garage:before{background-image:url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1600&q=88")}
+#profile:before{background-image:url("https://images.unsplash.com/photo-1765467765435-357778c1b0a0?auto=format&fit=crop&w=1600&q=88")}
+#community:before{background-image:url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1600&q=88")}
+#world:before{background-image:url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=1600&q=88")}
 .view:not(#home)>.section{position:relative}
-.view:not(#home)>.section>h2{ text-shadow:0 5px 24px #000,0 0 22px #ff17351c }
+.view:not(#home)>.section>h2{text-shadow:0 5px 24px #000,0 0 22px #ff17351c}
 .view:not(#home)>.section>h2 span{color:#ff536b;text-shadow:0 0 22px #ff173533}
-.view:not(#home) .card{backdrop-filter:blur(12px);box-shadow:0 18px 44px #0009, inset 0 1px #ffffff08!important}
+.view:not(#home) .card{backdrop-filter:blur(12px);box-shadow:0 18px 44px #0009,inset 0 1px #ffffff08!important}
 .view:not(#home) .card:after{content:"";position:absolute;top:0;right:0;width:90px;height:1px;background:linear-gradient(90deg,transparent,#ff536b);opacity:.75;pointer-events:none}
+.nr-home-hero{background-image:url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=2200&q=90")!important;background-position:center 56%!important}
+.nr-tile-map{background-image:linear-gradient(0deg,#050609 0%,transparent 80%),url("https://images.unsplash.com/photo-1765467765435-357778c1b0a0?auto=format&fit=crop&w=1200&q=88")!important}
+.nr-tile-garage{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1100&q=88")!important}
+.nr-tile-meet{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1758403997877-dd1f5e8db90f?auto=format&fit=crop&w=1100&q=88")!important}
+.nr-tile-crew{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1765467765435-357778c1b0a0?auto=format&fit=crop&w=1100&q=88")!important}
+.nr-tile-chat{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1759339645507-9ae7454f4e18?auto=format&fit=crop&w=1100&q=88")!important}
 @media(max-width:750px){
- .view:not(#home):before{top:0;right:-20vw;width:120vw;height:330px;opacity:.14;background-position:center top}
+ .view:not(#home):before{top:0;right:-20vw;width:120vw;height:360px;opacity:.22;background-position:center top}
  .view:not(#home)>.section{margin-top:20px}
+ .nr-home-hero{background-position:58% center!important}
 }
-@media(prefers-reduced-motion:reduce){.view:not(#home):before{filter:grayscale(1)}}
+@media(prefers-reduced-motion:reduce){.view:not(#home):before{filter:grayscale(.7)}}
 </style>
 </head>
 
