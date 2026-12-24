@@ -2378,7 +2378,17 @@ function openCrewProfile(member, car, visits = 0) {
 
   const overlay = document.createElement("div");
   overlay.id = "nrCrewProfileOverlay";
+  overlay.setAttribute("role", "presentation");
   overlay.style.cssText = "position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;";
+
+  const closeProfile = () => {
+    document.removeEventListener("keydown", onProfileKeydown);
+    overlay.remove();
+  };
+  const onProfileKeydown = event => {
+    if (event.key === "Escape") closeProfile();
+  };
+  document.addEventListener("keydown", onProfileKeydown);
 
   const panel = document.createElement("section");
   panel.style.cssText = "width:min(520px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#191b23,#0b0d12);border:1px solid #7f2632;border-radius:16px;padding:18px;color:#fff;box-shadow:0 18px 60px #000;";
@@ -2392,7 +2402,8 @@ function openCrewProfile(member, car, visits = 0) {
   close.type = "button";
   close.textContent = "✕";
   close.style.cssText = "width:auto;margin:0;padding:7px 12px;background:#a71929;";
-  close.addEventListener("click", () => overlay.remove());
+  close.setAttribute("aria-label", "Zatvori profil člana");
+  close.addEventListener("click", closeProfile);
   top.append(brand, close);
 
   const identity = document.createElement("div");
@@ -2482,10 +2493,11 @@ function openCrewProfile(member, car, visits = 0) {
   panel.appendChild(footer);
 
   overlay.addEventListener("click", event => {
-    if (event.target === overlay) overlay.remove();
+    if (event.target === overlay) closeProfile();
   });
   overlay.appendChild(panel);
   document.body.appendChild(overlay);
+  close.focus();
 }
 
 let privateMessageChannel = null;
