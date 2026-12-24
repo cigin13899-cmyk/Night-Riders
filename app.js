@@ -1680,13 +1680,19 @@ async function loadSocialFeed() {
     return;
   }
 
-  const ids = [...new Set(posts.map(post => post.user_id))];
   const postIds = posts.map(post => post.id);
-  const [{ data: profiles }, { data: likes }, { data: comments }] = await Promise.all([
-    db.from("profiles").select("id,display_name,city,avatar_path").in("id", ids),
+  const [{ data: likes }, { data: comments }] = await Promise.all([
     db.from("social_post_likes").select("post_id,user_id").in("post_id", postIds),
     db.from("social_post_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds).order("created_at", { ascending: true })
   ]);
+  const ids = [...new Set([
+    ...posts.map(post => post.user_id),
+    ...(comments || []).map(comment => comment.user_id)
+  ])];
+  const { data: profiles } = await db
+    .from("profiles")
+    .select("id,display_name,city,avatar_path")
+    .in("id", ids);
 
   const profileById = Object.fromEntries((profiles || []).map(profile => [profile.id, profile]));
   const likesByPost = {};
