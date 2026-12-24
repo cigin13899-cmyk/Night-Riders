@@ -6,6 +6,7 @@ const db = window.supabase.createClient(
 let user = null;
 let map = null;
 let markers = [];
+let localPositionMarker = null;
 let installPrompt = null;
 let liveWatcher = null;
 let liveRefreshTimer = null;
@@ -334,6 +335,47 @@ function initializeMap() {
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap"
   }).addTo(map);
+}
+
+
+function centerMapOnMe() {
+  if (!map) return message("Mapa trenutno nije dostupna.");
+  if (!navigator.geolocation) return message("Ovaj uređaj ne podržava GPS lokaciju.");
+  const button = $("nrMapLocate");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "PRONALAZIM LOKACIJU…";
+  }
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = Number(position.coords.latitude);
+    const lon = Number(position.coords.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      message("Lokacija nije mogla biti očitana.");
+    } else {
+      map.setView([lat, lon], 14, { animate: true });
+      if (localPositionMarker) map.removeLayer(localPositionMarker);
+      localPositionMarker = L.circleMarker([lat, lon], {
+        radius: 9, color: "#fff", weight: 3, fillColor: "#f0182d", fillOpacity: 1
+      }).addTo(map).bindPopup("Tvoja trenutna pozicija — prikazana samo na ovom uređaju.");
+      localPositionMarker.openPopup();
+      message("Mapa je centrirana na tvoju poziciju. Lokacija nije objavljena.");
+    }
+    if (button) {
+      button.disabled = false;
+      button.textContent = "⌖ CENTRIRAJ MOJU POZICIJU";
+    }
+  }, error => {
+    const reasons = {
+      1: "Dozvoli pristup lokaciji u podešavanjima pregledača.",
+      2: "GPS lokacija trenutno nije dostupna.",
+      3: "Isteklo je vreme za očitavanje lokacije."
+    };
+    message(reasons[error.code] || "Lokacija nije dostupna.");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "⌖ CENTRIRAJ MOJU POZICIJU";
+    }
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
 }
 
 function clearMarkers() {
@@ -4659,6 +4701,7 @@ function connectApp() {
   $("uploadProfilePhoto")?.addEventListener("click", uploadProfilePhoto);
   $("updateBtn")?.addEventListener("click", checkForUpdates);
   $("nrRefreshInbox")?.addEventListener("click", loadPrivateInbox);
+  $("nrMapLocate")?.addEventListener("click", centerMapOnMe);
 }
 
 window.addEventListener("beforeinstallprompt", event => {
