@@ -416,6 +416,7 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
 .nr-tile-garage{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85")}
 .nr-tile-meet{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=85")}
 .nr-tile-crew{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=85")}
+.nr-tile-chat{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85")}
 .nr-tile-index{font-size:8px;letter-spacing:2px;color:#d0d0d5;font-weight:900}
 .nr-tile-icon{position:absolute;right:17px;top:15px;font-size:28px;color:#ff536b;text-shadow:0 0 20px #ff1735}
 .nr-tile small{display:block;font-size:8px;letter-spacing:2px;color:#ff9ba7;font-weight:950}
@@ -560,7 +561,7 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
   </div>
 
   <div class="nr-feature-dashboard">
-    <a class="nr-tile nr-tile-map" href="#" onclick="document.querySelector('[data-tab=home]').click();return false">
+    <a class="nr-tile nr-tile-map" href="#map" aria-label="Otvori LIVE mapu Srbije" onclick="document.getElementById('map')?.scrollIntoView({behavior:'smooth',block:'center'});return false">
       <span class="nr-tile-index">01 / EXPLORE</span><span class="nr-tile-icon">⌖</span>
       <div><small>PRONAĐI EKIPU</small><strong>LIVE MAPA</strong><span class="nr-tile-link">OTVORI MAPU ↗</span></div>
     </a>
@@ -575,6 +576,10 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
     <a class="nr-tile nr-tile-crew" href="#" onclick="document.querySelector('[data-tab=community]').click();return false">
       <span class="nr-tile-index">04 / THE CREW</span><span class="nr-tile-icon">◎</span>
       <div><small>UPOZNAJ LJUDE</small><strong>NIGHT CREW</strong><span class="nr-tile-link">UPOZNAJ ČLANOVE ↗</span></div>
+    </a>
+    <a class="nr-tile nr-tile-chat" href="#" aria-label="Otvori NIGHT CHAT" onclick="document.querySelector('[data-tab=community]').click();return false">
+      <span class="nr-tile-index">05 / CONNECT</span><span class="nr-tile-icon">✉</span>
+      <div><small>PRIČAJ SA EKIPOM</small><strong>NIGHT CHAT</strong><span class="nr-tile-link">UĐI U RAZGOVOR ↗</span></div>
     </a>
   </div>
 
