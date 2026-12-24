@@ -380,23 +380,61 @@ async function loadCars() {
 async function saveCar() {
   if (!user) return message("Prvo se prijavi.");
 
-  const name = $("carName").value.trim();
-  const year = Number($("carYear").value) || null;
-  const engine = $("carEngine").value.trim();
+  const button = $("saveCar");
+  const nameField = $("carName");
+  const yearField = $("carYear");
+  const engineField = $("carEngine");
+  const name = nameField?.value.trim() || "";
+  const yearText = yearField?.value.trim() || "";
+  const year = yearText ? Number(yearText) : null;
+  const engine = engineField?.value.trim() || "";
 
-  if (!name) return message("Unesi marku i model automobila.");
+  if (!name) {
+    nameField?.focus();
+    return message("Unesi marku i model automobila.");
+  }
+  if (yearText && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) {
+    yearField?.focus();
+    return message("Unesi ispravno godište automobila.");
+  }
 
-  const { error } = await db.from("cars").upsert({
-    user_id: user.id,
-    make_model: name,
-    year,
-    engine
-  }, { onConflict: "user_id" });
+  if (button) {
+    button.disabled = true;
+    button.textContent = "ČUVAM AUTOMOBIL...";
+  }
 
-  if (error) return message(error.message);
+  try {
+    const payload = {
+      user_id: user.id,
+      make_model: name,
+      year,
+      engine
+    };
 
-  message("Automobil na profilu je sačuvan!");
-  await loadLiveLocations();
+    // Sačuvaj po jedinstvenom user_id i odmah zatraži potvrdu upisanog reda.
+    const { data, error } = await db.from("cars")
+      .upsert(payload, { onConflict: "user_id" })
+      .select("user_id,make_model,year,engine")
+      .single();
+
+    if (error) throw error;
+    if (!data || data.user_id !== user.id || data.make_model !== name) {
+      throw new Error("Baza nije potvrdila čuvanje automobila. Pokušaj ponovo.");
+    }
+
+    // Ponovo učitaj podatke iz baze da polja prikazuju stvarno sačuvane vrednosti.
+    await loadCars();
+    await Promise.all([loadLiveLocations(), loadGarage()]);
+    message("Automobil je uspešno sačuvan: " + data.make_model + (data.year ? " • " + data.year : ""));
+  } catch (error) {
+    console.error("Čuvanje automobila:", error);
+    message("Automobil nije sačuvan: " + (error?.message || "Nepoznata greška"));
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "SAČUVAJ AUTOMOBIL";
+    }
+  }
 }
 
 /* MAPA I LIVE VOZAČI */
