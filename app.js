@@ -2009,7 +2009,7 @@ async function loadMembers() {
     return;
   }
 
-  if (!visibleEvents.length) {
+  if (!data?.length) {
     list.textContent = "Još nema članova.";
     return;
   }
@@ -2859,7 +2859,7 @@ async function loadMeetups() {
     $("eventCount").textContent = visibleEvents.length;
   }
 
-  if (!data?.length) {
+  if (!visibleEvents.length) {
     list.textContent = "Još nema objavljenih okupljanja.";
     home.textContent = "Prvi organizuj okupljanje!";
     return;
