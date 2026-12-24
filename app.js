@@ -1829,6 +1829,16 @@ async function deleteSocialPost(postId) {
   await loadSocialFeed();
 }
 
+async function deleteSocialComment(commentId) {
+  if (!user || !commentId) return;
+  if (!window.confirm("Obrisati svoj komentar?")) return;
+  const { error } = await db.from("social_post_comments")
+    .delete().eq("id", commentId).eq("user_id", user.id);
+  if (error) return message("Komentar nije obrisan: " + error.message);
+  message("Komentar je obrisan.");
+  await loadSocialFeed();
+}
+
 async function refreshBlockedUsers() {
   if (!user) { blockedUserIds = new Set(); return; }
   const { data, error } = await db.from("blocked_users")
@@ -2041,6 +2051,14 @@ async function loadSocialFeed() {
       const strong = document.createElement("b");
       strong.textContent = commentAuthor + ": ";
       row.append(strong, document.createTextNode(comment.body));
+      if (user?.id === comment.user_id) {
+        const removeComment = document.createElement("button");
+        removeComment.type = "button";
+        removeComment.className = "nr-comment-report";
+        removeComment.textContent = "OBRIŠI";
+        removeComment.addEventListener("click", () => deleteSocialComment(comment.id));
+        row.appendChild(removeComment);
+      }
       if (user && comment.user_id !== user.id) {
         const reportComment = document.createElement("button");
         reportComment.type = "button";
@@ -4380,6 +4398,28 @@ async function checkForUpdates() {
   }
 }
 
+function setupConnectionStatus() {
+  const main = document.querySelector("main");
+  if (!main || $("nrConnectionStatus")) return;
+  const status = document.createElement("div");
+  status.id = "nrConnectionStatus";
+  status.className = "nr-connection-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  const render = () => {
+    const online = navigator.onLine;
+    status.textContent = online
+      ? "● POVEZAN SI NA MREŽU"
+      : "● NEMA INTERNETA — prikazani su samo ranije učitani podaci";
+    status.classList.toggle("is-offline", !online);
+    status.classList.toggle("is-online", online);
+  };
+  main.prepend(status);
+  render();
+  window.addEventListener("online", render);
+  window.addEventListener("offline", render);
+}
+
 function connectApp() {
   document.querySelectorAll("nav button").forEach(button => {
     button.addEventListener("click", () => showTab(button.dataset.tab));
@@ -4414,6 +4454,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  setupConnectionStatus();
   initializeMap();
   createChatInterface();
   createSocialInterface();
