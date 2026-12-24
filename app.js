@@ -5043,9 +5043,13 @@ async function loadNightWorldModule(key) {
     if(!updates.error)(updates.data||[]).forEach(update=>{(buildUpdatesById[update.build_id] ||= []).push(update);});
   }
   let clubCounts={};
+  const myClubIds=new Set();
   if(key==="clubs" && data.length){
-    const memberships=await db.from("nr_club_members").select("club_id").in("club_id",data.map(x=>x.id));
-    if(!memberships.error)(memberships.data||[]).forEach(member=>{clubCounts[member.club_id]=(clubCounts[member.club_id]||0)+1;});
+    const memberships=await db.from("nr_club_members").select("club_id,user_id").in("club_id",data.map(x=>x.id));
+    if(!memberships.error)(memberships.data||[]).forEach(member=>{
+      clubCounts[member.club_id]=(clubCounts[member.club_id]||0)+1;
+      if(member.user_id===user.id)myClubIds.add(member.club_id);
+    });
   }
   for(const item of data){
     const card=document.createElement("article");card.className="nr-world-item";
@@ -5073,9 +5077,24 @@ async function loadNightWorldModule(key) {
       actions.appendChild(updateButton);
     }
     if(key==="clubs"){
-      const join=document.createElement("button");join.type="button";join.className="secondary";join.textContent="PRIDRUŽI SE";
-      join.addEventListener("click",async()=>{const {error}=await db.from("nr_club_members").insert({club_id:item.id,user_id:user.id});if(error){if(error.code==="23505")return message("Već si član ove ekipe.");return message("Pridruživanje nije uspelo: "+error.message);}message("Pridružio si se ekipi!");join.disabled=true;join.textContent="ČLAN SI";});
-      const count=document.createElement("small");count.className="nr-world-meta";count.textContent=(clubCounts[item.id]||0)+" ČLANOVA";actions.append(count,join);
+      const count=document.createElement("small");count.className="nr-world-meta";
+      const join=document.createElement("button");join.type="button";join.className="secondary";
+      const renderClubMembership=()=>{const joined=myClubIds.has(item.id);join.textContent=joined?"NAPUSTI EKIPU":"PRIDRUŽI SE";join.setAttribute("aria-label",joined?"Napusti ekipu "+(item.name||item.title||""):"Pridruži se ekipi "+(item.name||item.title||""));count.textContent=(clubCounts[item.id]||0)+" ČLANOVA";};
+      join.addEventListener("click",async()=>{
+        join.disabled=true;
+        if(myClubIds.has(item.id)){
+          if(!confirm("Da li želiš da napustiš ovu ekipu?")){join.disabled=false;return;}
+          const {error}=await db.from("nr_club_members").delete().eq("club_id",item.id).eq("user_id",user.id);
+          if(error){join.disabled=false;return message("Napuštanje ekipe nije uspelo: "+error.message);}
+          myClubIds.delete(item.id);clubCounts[item.id]=Math.max(0,(clubCounts[item.id]||0)-1);message("Napustio si ekipu.");
+        }else{
+          const {error}=await db.from("nr_club_members").insert({club_id:item.id,user_id:user.id});
+          if(error){join.disabled=false;if(error.code==="23505")return message("Već si član ove ekipe.");return message("Pridruživanje nije uspelo: "+error.message);}
+          myClubIds.add(item.id);clubCounts[item.id]=(clubCounts[item.id]||0)+1;message("Pridružio si se ekipi!");
+        }
+        renderClubMembership();join.disabled=false;
+      });
+      renderClubMembership();actions.append(count,join);
     }
     if(key==="help" && item.status==="open"){
       const resolve=document.createElement("button");resolve.type="button";resolve.className="secondary";resolve.textContent=ownerId===user.id?"OZNAČI REŠENO":"";
