@@ -1,0 +1,38 @@
+name: NIGHT RIDERS Google Play Store Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-store-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install image tooling
+        run: npm install --no-save sharp
+
+      - name: Render Google Play graphics
+        run: |
+          mkdir -p store-assets
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          await sharp('assets/logo.svg').resize(512, 512).png().toFile('store-assets/icon-512.png');
+          await sharp('assets/feature-graphic.svg').resize(1024, 500).png().toFile('store-assets/feature-graphic-1024x500.png');
+          NODE
+
+      - name: Upload Google Play graphics
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-riders-google-play-graphics
+          path: store-assets/*
+          if-no-files-found: error
