@@ -24,6 +24,7 @@ let editingEventId = null;
 let notifications = [];
 let notificationsChannel = null;
 let notificationsPanelOpen = false;
+let blockedUserIds = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -1696,6 +1697,43 @@ async function deleteSocialPost(postId) {
   await loadSocialFeed();
 }
 
+async function refreshBlockedUsers() {
+  if (!user) { blockedUserIds = new Set(); return; }
+  const { data, error } = await db.from("blocked_users")
+    .select("blocked_user_id").eq("blocker_id", user.id);
+  if (error) {
+    blockedUserIds = new Set();
+    if (error.code !== "42P01" && error.code !== "PGRST205") console.warn("Blokirani članovi:", error.message);
+    return;
+  }
+  blockedUserIds = new Set((data || []).map(item => item.blocked_user_id));
+}
+
+async function reportMemberContent(reportedUserId, contentType, contentId) {
+  if (!user) return message("Prijavi se da prijaviš sadržaj.");
+  if (!reportedUserId || reportedUserId === user.id) return;
+  const reason = window.prompt("Opiši razlog prijave (uznemiravanje, uvrede, neprimeren sadržaj ili drugo):");
+  if (!reason || reason.trim().length < 3) return message("Prijava je otkazana ili je razlog prekratak.");
+  const { error } = await db.from("user_reports").insert({
+    reporter_id: user.id, reported_user_id: reportedUserId,
+    content_type: contentType, content_id: contentId ? String(contentId) : null,
+    reason: reason.trim().slice(0, 500)
+  });
+  if (error) return message("Prijava nije poslata. Proveri da li je aktiviran moderation.sql.");
+  message("Prijava je poslata administratoru na pregled.");
+}
+
+async function blockMember(targetUserId) {
+  if (!user) return message("Prijavi se da blokiraš člana.");
+  if (!targetUserId || targetUserId === user.id) return;
+  if (!window.confirm("Blokirati ovog člana? Njegove objave i poruke biće sakrivene kod tebe.")) return;
+  const { error } = await db.from("blocked_users").insert({ blocker_id: user.id, blocked_user_id: targetUserId });
+  if (error && error.code !== "23505") return message("Blokiranje nije uspelo. Proveri da li je aktiviran moderation.sql.");
+  await refreshBlockedUsers();
+  message("Član je blokiran.");
+  await Promise.all([loadSocialFeed(), loadChat()]);
+}
+
 async function loadSocialFeed() {
   const feed = $("nrSocialFeed");
   if (!feed) return;
@@ -1713,8 +1751,11 @@ async function loadSocialFeed() {
     return;
   }
 
+  await refreshBlockedUsers();
+  const visiblePosts = (posts || []).filter(post => !blockedUserIds.has(post.user_id));
+
   feed.replaceChildren();
-  if (!posts?.length) {
+  if (!visiblePosts.length) {
     const empty = document.createElement("p");
     empty.className = "nr-social-empty";
     empty.textContent = "Još nema objava. Budi prvi koji će podeliti svoju vožnju!";
@@ -1722,13 +1763,13 @@ async function loadSocialFeed() {
     return;
   }
 
-  const postIds = posts.map(post => post.id);
+  const postIds = visiblePosts.map(post => post.id);
   const [{ data: likes }, { data: comments }] = await Promise.all([
     db.from("social_post_likes").select("post_id,user_id").in("post_id", postIds),
     db.from("social_post_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds).order("created_at", { ascending: true })
   ]);
   const ids = [...new Set([
-    ...posts.map(post => post.user_id),
+    ...visiblePosts.map(post => post.user_id),
     ...(comments || []).map(comment => comment.user_id)
   ])];
   const { data: profiles } = await db
@@ -1742,11 +1783,11 @@ async function loadSocialFeed() {
     (likesByPost[like.post_id] ||= []).push(like.user_id);
   });
   const commentsByPost = {};
-  (comments || []).forEach(comment => {
+  (comments || []).filter(comment => !blockedUserIds.has(comment.user_id)).forEach(comment => {
     (commentsByPost[comment.post_id] ||= []).push(comment);
   });
 
-  posts.forEach(post => {
+  visiblePosts.forEach(post => {
     const author = profileById[post.user_id] || {};
     const article = document.createElement("article");
     article.className = "nr-social-post";
@@ -1767,6 +1808,18 @@ async function loadSocialFeed() {
     authorText.append(name, city);
     identity.appendChild(authorText);
     top.appendChild(identity);
+
+    if (user && user.id !== post.user_id) {
+      const report = document.createElement("button");
+      report.className = "nr-social-delete";
+      report.textContent = "PRIJAVI";
+      report.addEventListener("click", () => reportMemberContent(post.user_id, "social_post", post.id));
+      const block = document.createElement("button");
+      block.className = "nr-social-delete";
+      block.textContent = "BLOKIRAJ";
+      block.addEventListener("click", () => blockMember(post.user_id));
+      top.append(report, block);
+    }
 
     if (user?.id === post.user_id) {
       const remove = document.createElement("button");
@@ -2491,6 +2544,18 @@ async function loadChatProfiles(messages) {
       row.append(content, avatar);
     } else {
       row.append(avatar, content);
+      const moderation = document.createElement("div");
+      moderation.className = "nr-chat-moderation";
+      const report = document.createElement("button");
+      report.type = "button";
+      report.textContent = "PRIJAVI";
+      report.addEventListener("click", () => reportMemberContent(item.user_id, "chat_message", item.id));
+      const block = document.createElement("button");
+      block.type = "button";
+      block.textContent = "BLOKIRAJ";
+      block.addEventListener("click", () => blockMember(item.user_id));
+      moderation.append(report, block);
+      content.appendChild(moderation);
     }
 
     box.appendChild(row);
@@ -2521,7 +2586,7 @@ function startChatRealtime() {
       async payload => {
         const incoming = payload.new;
 
-        if (!incoming?.id) return;
+        if (!incoming?.id || blockedUserIds.has(incoming.user_id)) return;
 
         if (chatMessages.some(item => item.id === incoming.id)) {
           return;
@@ -2568,7 +2633,8 @@ async function loadChat() {
     return;
   }
 
-  chatMessages = (data || []).reverse();
+  await refreshBlockedUsers();
+  chatMessages = (data || []).reverse().filter(item => !blockedUserIds.has(item.user_id));
 
   await loadChatProfiles(chatMessages);
 
