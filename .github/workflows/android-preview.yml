@@ -7,10 +7,24 @@ on:
     paths:
       - 'package.json'
       - 'capacitor.config.json'
+      - 'index.html'
+      - 'app.js'
+      - 'config.js'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'sw.js'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'delete-account.html'
+      - 'assets/**'
       - '.github/workflows/android-preview.yml'
 
 permissions:
   contents: read
+
+concurrency:
+  group: night-riders-android-preview
+  cancel-in-progress: true
 
 jobs:
   build-android-preview:
