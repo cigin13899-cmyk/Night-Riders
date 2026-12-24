@@ -27,6 +27,7 @@ let notificationsChannel = null;
 let notificationsPanelOpen = false;
 let notificationsFilter = "all";
 let notificationDismissBound = false;
+let notificationPreviousFocus = null;
 let blockedUserIds = new Set();
 
 const $ = id => document.getElementById(id);
@@ -4381,9 +4382,15 @@ function createNotificationInterface() {
     badge.id = "nrNotificationBadge";
     bell.appendChild(badge);
 
+    bell.setAttribute("aria-controls", "nrNotificationPanel");
+    bell.setAttribute("aria-expanded", "false");
     bell.addEventListener("click", () => {
-      notificationsPanelOpen = !notificationsPanelOpen;
+      const opening = !notificationsPanelOpen;
+      if (opening) notificationPreviousFocus = document.activeElement;
+      notificationsPanelOpen = opening;
       renderNotifications();
+      if (opening) $("nrNotificationClose")?.focus();
+      else notificationPreviousFocus?.focus?.();
     });
 
     document.body.appendChild(bell);
@@ -4392,6 +4399,9 @@ function createNotificationInterface() {
   if (!$("nrNotificationPanel")) {
     const panel = document.createElement("div");
     panel.id = "nrNotificationPanel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "NIGHT RIDERS obaveštenja");
+    panel.setAttribute("aria-hidden", "true");
 
     const header = document.createElement("div");
     header.id = "nrNotificationHeader";
@@ -4409,10 +4419,13 @@ function createNotificationInterface() {
 
     const close = document.createElement("button");
     close.type = "button";
+    close.id = "nrNotificationClose";
     close.textContent = "✕";
+    close.setAttribute("aria-label", "Zatvori obaveštenja");
     close.addEventListener("click", () => {
       notificationsPanelOpen = false;
       renderNotifications();
+      notificationPreviousFocus?.focus?.();
     });
 
     actions.append(markAll, close);
@@ -4450,12 +4463,14 @@ function createNotificationInterface() {
           bell && !bell.contains(event.target)) {
         notificationsPanelOpen = false;
         renderNotifications();
+        notificationPreviousFocus?.focus?.();
       }
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && notificationsPanelOpen) {
         notificationsPanelOpen = false;
         renderNotifications();
+        notificationPreviousFocus?.focus?.();
       }
     });
     notificationDismissBound = true;
@@ -4510,6 +4525,8 @@ function renderNotifications() {
   if (markAll) markAll.disabled = unreadCount === 0;
 
   panel.style.display = notificationsPanelOpen ? "flex" : "none";
+  panel.setAttribute("aria-hidden", String(!notificationsPanelOpen));
+  $("nrNotificationBell")?.setAttribute("aria-expanded", String(notificationsPanelOpen));
 
   document.querySelectorAll("#nrNotificationFilters button").forEach(button => {
     const active = button.dataset.filter === notificationsFilter;
