@@ -3522,11 +3522,17 @@ async function loadMeetups() {
   meetupSearch.maxLength = 100;
   meetupSearch.placeholder = "Pretraži okupljanja po nazivu ili gradu...";
   meetupSearch.setAttribute("aria-label", "Pretraga okupljanja");
+  const meetupFilter = document.createElement("select");
+  meetupFilter.id = "nrMeetupFilter";
+  meetupFilter.className = "field nr-meetup-filter";
+  meetupFilter.setAttribute("aria-label", "Filtriraj okupljanja po datumu");
+  meetupFilter.innerHTML = '<option value="all">SVA OKUPLJANJA</option><option value="upcoming">PREDSTOJEĆA</option><option value="past">ZAVRŠENA</option>';
   const meetupCount = document.createElement("p");
   meetupCount.id = "nrMeetupCount";
   meetupCount.className = "notice";
   meetupCount.style.margin = "8px 0 12px";
   list.parentElement.insertBefore(meetupSearch, list);
+  list.parentElement.insertBefore(meetupFilter, list);
   list.parentElement.insertBefore(meetupCount, list);
 
   if ($("eventCount")) {
@@ -3585,6 +3591,7 @@ async function loadMeetups() {
     card.dataset.search = [
       event.title, event.city, event.description, event.organizer_name
     ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
+    card.dataset.eventTime = event.starts_at ? String(new Date(event.starts_at).getTime()) : "0";
 
     const title = document.createElement("b");
     title.textContent = event.title;
@@ -3723,7 +3730,12 @@ async function loadMeetups() {
     const query = meetupSearch.value.trim().toLocaleLowerCase("sr");
     let shown = 0;
     list.querySelectorAll(":scope > .card").forEach(card => {
-      const match = (card.dataset.search || "").includes(query);
+      const matchesSearch = (card.dataset.search || "").includes(query);
+      const eventTime = Number(card.dataset.eventTime || 0);
+      const isUpcoming = eventTime >= Date.now();
+      const filter = meetupFilter.value;
+      const matchesDate = filter === "all" || (filter === "upcoming" && isUpcoming) || (filter === "past" && !isUpcoming);
+      const match = matchesSearch && matchesDate;
       card.hidden = !match;
       if (match) shown++;
     });
@@ -3741,6 +3753,7 @@ async function loadMeetups() {
     }
   };
   meetupSearch.addEventListener("input", filterMeetups);
+  meetupFilter.addEventListener("change", filterMeetups);
   filterMeetups();
 }
 
