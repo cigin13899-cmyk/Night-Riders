@@ -159,6 +159,48 @@ async function logout() {
   await loadEverything();
 }
 
+async function deleteMyAccount() {
+  if (!user) return message("Prvo se prijavi.");
+  const confirmed = window.confirm(
+    "Da li sigurno želiš trajno da obrišeš NIGHT RIDERS nalog? Ova radnja ne može da se poništi."
+  );
+  if (!confirmed) return;
+
+  const phrase = window.prompt('Za potvrdu upiši OBRISI:');
+  if (phrase !== "OBRISI") {
+    message("Brisanje naloga je otkazano.");
+    return;
+  }
+
+  const button = $("deleteAccount");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "BRISANJE NALOGA...";
+  }
+
+  try {
+    const { error } = await db.functions.invoke("delete-account", {
+      method: "POST"
+    });
+    if (error) throw error;
+
+    await db.auth.signOut().catch(() => {});
+    user = null;
+    stopLiveWatcher();
+    stopChatRealtime();
+    stopNotificationsRealtime();
+    message("Nalog i povezani podaci su obrisani.");
+    window.setTimeout(() => window.location.reload(), 900);
+  } catch (error) {
+    console.error("Brisanje naloga:", error);
+    message("Brisanje nije uspelo. Proveri da li je funkcija za brisanje postavljena u Supabase.");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "OBRIŠI MOJ NALOG";
+    }
+  }
+}
+
 async function loadProfile() {
   if (!user) return;
 
@@ -3616,6 +3658,7 @@ function connectApp() {
   $("signUp")?.addEventListener("click", register);
   $("signIn")?.addEventListener("click", login);
   $("signOut")?.addEventListener("click", logout);
+  $("deleteAccount")?.addEventListener("click", deleteMyAccount);
   $("saveProfile")?.addEventListener("click", saveProfile);
   $("saveCar")?.addEventListener("click", saveCar);
   $("createEvent")?.addEventListener("click", createMeetup);
