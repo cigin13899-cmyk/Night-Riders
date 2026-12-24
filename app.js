@@ -29,6 +29,7 @@ let notificationsFilter = "all";
 let notificationDismissBound = false;
 let notificationPreviousFocus = null;
 let blockedUserIds = new Set();
+let garageFavoritesOnly = false;
 
 const $ = id => document.getElementById(id);
 
@@ -417,11 +418,11 @@ async function saveCar() {
     // Sačuvaj po jedinstvenom user_id i odmah zatraži potvrdu upisanog reda.
     const { data, error } = await db.from("cars")
       .upsert(payload, { onConflict: "user_id" })
-      .select("user_id,make_model,year,engine")
+      .select("user_id,make,make_model,year,engine")
       .single();
 
     if (error) throw error;
-    if (!data || data.user_id !== user.id || data.make_model !== name) {
+    if (!data || data.user_id !== user.id || (data.make_model || data.make) !== name || data.make !== name) {
       throw new Error("Baza nije potvrdila čuvanje automobila. Pokušaj ponovo.");
     }
 
