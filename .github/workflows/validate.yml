@@ -37,6 +37,7 @@ jobs:
           test -s sw.js
           test -s config.js
           test -s night_riders_world.sql
+          node --check app.js
 
       - name: Check NIGHT RIDERS premium features
         run: |
