@@ -87,6 +87,30 @@ function updateAccount() {
   }
 }
 
+function clearAccountPrivateUI() {
+  ["pName", "pCity", "pBio", "carName", "carYear", "carEngine"].forEach(id => {
+    const field = $(id);
+    if (field) field.value = "";
+  });
+
+  ["profilePhoto", "garagePhotos"].forEach(id => {
+    const field = $(id);
+    if (field) field.value = "";
+  });
+
+  const avatar = $("profileAvatar");
+  if (avatar) {
+    avatar.replaceChildren();
+    avatar.textContent = "◉";
+  }
+
+  const inbox = $("nrPrivateInbox");
+  if (inbox) inbox.textContent = "Prijavi se da vidiš prijatelje i privatne razgovore.";
+
+  if ($("liveStatus")) $("liveStatus").textContent = "LIVE je isključen.";
+  renderProfileProgress();
+}
+
 async function register() {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
@@ -151,6 +175,7 @@ async function logout() {
   chatMessages = [];
   chatProfiles = {};
   notifications = [];
+  clearAccountPrivateUI();
 
   updateAccount();
   renderNotifications();
@@ -5358,6 +5383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       chatProfiles = {};
       notifications = [];
       notificationsPanelOpen = false;
+      clearAccountPrivateUI();
 
       resetMeetupForm();
       renderNotifications();
