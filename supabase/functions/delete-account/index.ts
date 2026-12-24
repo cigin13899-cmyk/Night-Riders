@@ -71,6 +71,30 @@ Deno.serve(async (req) => {
       if (error) throw error;
     }
 
+    async function deleteRows(table: string, column: string) {
+      const { error } = await admin.from(table).delete().eq(column, userId);
+      if (error && error.code !== "42P01" && error.code !== "PGRST205") throw error;
+    }
+
+    // Remove the member's authored content before deleting the Auth identity.
+    // Missing optional feature tables are skipped; other database errors stop deletion.
+    await deleteRows("garage_photos", "user_id");
+    await deleteRows("garage_cars", "user_id");
+    await deleteRows("social_post_likes", "user_id");
+    await deleteRows("social_post_comments", "user_id");
+    await deleteRows("social_posts", "user_id");
+    await deleteRows("chat_messages", "user_id");
+    await deleteRows("event_attendees", "user_id");
+    await deleteRows("events", "organizer_id");
+    await deleteRows("live_locations", "user_id");
+    await deleteRows("cars", "user_id");
+    await deleteRows("profiles", "id");
+    await deleteRows("notifications", "user_id");
+    await deleteRows("notifications", "actor_id");
+    await deleteRows("blocked_users", "blocker_id");
+    await deleteRows("blocked_users", "blocked_user_id");
+    await deleteRows("user_reports", "reporter_id");
+
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
 
