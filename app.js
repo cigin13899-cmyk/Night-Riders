@@ -1500,6 +1500,44 @@ async function loadGarage() {
   filterGarage();
 }
 
+function setupGaragePhotoPreview() {
+  const input = $("garagePhotos");
+  if (!input || $("nrGaragePhotoPreview")) return;
+  const preview = document.createElement("div");
+  preview.id = "nrGaragePhotoPreview";
+  preview.className = "nr-garage-photo-preview";
+  preview.setAttribute("aria-live", "polite");
+  input.insertAdjacentElement("afterend", preview);
+
+  input.addEventListener("change", () => {
+    preview.replaceChildren();
+    const files = [...(input.files || [])];
+    if (files.length > 5) {
+      input.value = "";
+      return message("Možeš izabrati najviše 5 fotografija.");
+    }
+    if (files.some(file =>
+      !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    )) {
+      input.value = "";
+      return message("Izaberi JPG, PNG, WEBP ili GIF fotografije do 5 MB.");
+    }
+    files.forEach(file => {
+      const image = document.createElement("img");
+      image.src = URL.createObjectURL(file);
+      image.alt = "Pregled fotografije automobila";
+      image.onload = () => URL.revokeObjectURL(image.src);
+      preview.appendChild(image);
+    });
+    if (files.length) {
+      const count = document.createElement("small");
+      count.textContent = files.length + " / 5 FOTOGRAFIJA SPREMNO";
+      preview.appendChild(count);
+    }
+  });
+}
+
 async function addGarageCar() {
   if (!user) {
     message("Prvo se prijavi.");
@@ -1580,6 +1618,7 @@ async function addGarageCar() {
   $("garageEngine").value = "";
   $("garageDescription").value = "";
   $("garagePhotos").value = "";
+  $("nrGaragePhotoPreview")?.replaceChildren();
 
   message("Automobil je dodat u NIGHT GARAGE!");
   await loadGarage();
@@ -4463,6 +4502,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   setupConnectionStatus();
+  setupGaragePhotoPreview();
   initializeMap();
   createChatInterface();
   createSocialInterface();
