@@ -4919,8 +4919,11 @@ async function loadNightWorldSpecial(key) {
     if(error){list.textContent="Ne mogu da učitam prijave: "+error.message;return;}
     if(!data?.length){list.textContent="Još nema prijava. Budi prvi!";return;}
     const ids=[...new Set(data.map(x=>x.user_id))];const p=await db.from("profiles").select("id,display_name").in("id",ids);const names=Object.fromEntries((p.data||[]).map(x=>[x.id,x.display_name||"NIGHT RIDER"]));
+    const voteRows=await db.from("nr_battle_votes").select("entry_id,user_id").in("entry_id",data.map(x=>x.id));
+    const voteCounts={},votedByMe=new Set();
+    (voteRows.data||[]).forEach(v=>{voteCounts[v.entry_id]=(voteCounts[v.entry_id]||0)+1;if(v.user_id===user.id)votedByMe.add(v.entry_id);});
     for(const entry of data){const item=document.createElement("article");item.className="nr-world-item";const h=document.createElement("h3");h.textContent=entry.title;const meta=document.createElement("div");meta.className="nr-world-meta";meta.textContent=(entry.make_model||"Automobil")+" • "+(names[entry.user_id]||"Član");const img=document.createElement("img");img.src=publicPhotoUrl(entry.image_path);img.alt="Automobil prijavljen u NIGHT BATTLE";img.loading="lazy";img.style.cssText="width:100%;max-height:260px;object-fit:cover;border-radius:9px";item.append(h,meta,img);if(entry.description){const d=document.createElement("p");d.textContent=entry.description;item.appendChild(d);}
-      const vote=document.createElement("button");vote.type="button";vote.className="secondary";const count=await db.from("nr_battle_votes").select("*",{count:"exact",head:true}).eq("entry_id",entry.id);const mine=await db.from("nr_battle_votes").select("entry_id").eq("entry_id",entry.id).eq("user_id",user.id).maybeSingle();vote.textContent="⚡ GLASAJ • "+(count.count||0);vote.disabled=entry.user_id===user.id||!!mine.data;vote.addEventListener("click",async()=>{const r=await db.from("nr_battle_votes").insert({entry_id:entry.id,user_id:user.id});if(r.error)return message(r.error.message);loadNightWorldSpecial("battle");});item.appendChild(vote);
+      const vote=document.createElement("button");vote.type="button";vote.className="secondary";vote.textContent="⚡ GLASAJ • "+(voteCounts[entry.id]||0);vote.disabled=entry.user_id===user.id||votedByMe.has(entry.id);vote.addEventListener("click",async()=>{vote.disabled=true;const r=await db.from("nr_battle_votes").insert({entry_id:entry.id,user_id:user.id});if(r.error){vote.disabled=false;return message(r.error.message);}message("Glas je zabeležen!");loadNightWorldSpecial("battle");});item.appendChild(vote);
       if(entry.user_id===user.id){const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="OBRIŠI PRIJAVU";del.addEventListener("click",async()=>{if(!confirm("Obrisati prijavu?"))return;const r=await db.from("nr_battle_entries").delete().eq("id",entry.id).eq("user_id",user.id);if(r.error)return message(r.error.message);await db.storage.from("member-media").remove([entry.image_path]);loadNightWorldSpecial("battle");});item.appendChild(del);}list.appendChild(item);
     }
     return;
@@ -4932,16 +4935,21 @@ async function loadNightWorldSpecial(key) {
     (all.data||[]).forEach(a=>{const item=document.createElement("article");item.className="nr-world-item";const h=document.createElement("h3");h.textContent=(mine.has(a.id)?"🏅 ":"🔒 ")+(a.icon||"🏁")+" "+a.title;const d=document.createElement("p");d.textContent=a.description;const status=document.createElement("small");status.className="nr-world-meta";status.textContent=mine.has(a.id)?"OTKLJUČANO":"JOŠ NIJE OTKLJUČANO";item.append(h,d,status);list.appendChild(item);});
     if(!all.data?.length)list.textContent="Dostignuća će uskoro biti dostupna.";return;
   }
-  const [profiles,posts,builds,routes,clubs]=await Promise.all([
+  const [profiles,posts,builds,routes,clubs,attendance,help,market,battles]=await Promise.all([
     db.from("profiles").select("id,display_name,city,avatar_path").limit(200),
     db.from("social_posts").select("user_id").limit(1000),
     db.from("nr_builds").select("user_id").limit(1000),
     db.from("nr_routes").select("user_id").limit(1000),
-    db.from("nr_clubs").select("owner_id").limit(1000)
+    db.from("nr_clubs").select("owner_id").limit(1000),
+    db.from("event_attendees").select("user_id").limit(3000),
+    db.from("nr_help_requests").select("user_id").eq("status","resolved").limit(1000),
+    db.from("nr_market_listings").select("user_id").limit(1000),
+    db.from("nr_battle_entries").select("user_id").limit(1000)
   ]);
   if(profiles.error){list.textContent="Rang lista nije dostupna: "+profiles.error.message;return;}
   const score={};const bump=(rows,field,points)=>{(rows||[]).forEach(x=>{score[x[field]]=(score[x[field]]||0)+points;});};
-  bump(posts.data,"user_id",1);bump(builds.data,"user_id",3);bump(routes.data,"user_id",2);bump(clubs.data,"owner_id",2);
+  bump(posts.data,"user_id",1);bump(builds.data,"user_id",3);bump(routes.data,"user_id",2);bump(clubs.data,"owner_id",2);bump(attendance.data,"user_id",5);bump(help.data,"user_id",2);bump(market.data,"user_id",1);bump(battles.data,"user_id",4);
+  const formula=document.createElement("small");formula.className="nr-world-meta";formula.textContent="BODOVANJE: okupljanje +5 • NIGHT BUILD +3 • BATTLE +4 • pomoć +2 • ruta +2 • objava/oglas +1";card.appendChild(formula);
   const sorted=(profiles.data||[]).map(p=>({...p,points:score[p.id]||0})).sort((a,b)=>b.points-a.points||String(a.display_name).localeCompare(String(b.display_name),"sr")).slice(0,50);
   sorted.forEach((p,i)=>{const item=document.createElement("article");item.className="nr-world-item";const h=document.createElement("h3");h.textContent=(i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1))+" "+(p.display_name||"NIGHT RIDER");const m=document.createElement("div");m.className="nr-world-meta";m.textContent=(p.city||"Srbija")+" • "+p.points+" POENA";item.append(h,m);list.appendChild(item);});
   if(!sorted.length)list.textContent="Rang lista će se popuniti kada članovi počnu da doprinose zajednici.";
