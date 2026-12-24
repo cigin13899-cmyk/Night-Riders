@@ -2177,7 +2177,7 @@ async function loadPrivateInbox() {
   heading.textContent = "Učitavam prijatelje i razgovore…";
   host.appendChild(heading);
 
-  const [conversationResult, requestResult] = await Promise.all([
+  const [conversationResult, requestResult, friendshipResult] = await Promise.all([
     db.from("private_conversations")
       .select("id,user_low,user_high")
       .or("user_low.eq." + user.id + ",user_high.eq." + user.id),
@@ -2185,18 +2185,24 @@ async function loadPrivateInbox() {
       .select("id,requester_id,recipient_id,created_at")
       .eq("recipient_id", user.id)
       .eq("status", "pending")
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: false }),
+    db.from("friendships")
+      .select("user_low,user_high")
+      .or("user_low.eq." + user.id + ",user_high.eq." + user.id)
   ]);
 
-  if (conversationResult.error || requestResult.error) {
+  if (conversationResult.error || requestResult.error || friendshipResult.error) {
     host.textContent = "NIGHT FRIENDS trenutno nije moguće učitati. " +
-      (conversationResult.error || requestResult.error).message;
+      (conversationResult.error || requestResult.error || friendshipResult.error).message;
     return;
   }
 
   const conversations = conversationResult.data || [];
   const requests = requestResult.data || [];
+  const friendships = friendshipResult.data || [];
+  const friendIds = friendships.map(row => row.user_low === user.id ? row.user_high : row.user_low);
   const otherIds = [...new Set([
+    ...friendIds,
     ...conversations.map(row => row.user_low === user.id ? row.user_high : row.user_low),
     ...requests.map(row => row.requester_id)
   ])];
@@ -2249,6 +2255,29 @@ async function loadPrivateInbox() {
     host.appendChild(section);
     return { section, empty };
   };
+
+  const friendsSection = addSection("MOJI NIGHT FRIENDS", "Još nemaš prijatelje. Otvori profil člana i pošalji zahtev za prijateljstvo.");
+  friendIds.forEach(friendId => {
+    const profile = profileById[friendId] || {};
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:9px;padding:10px;background:#171b24;border:1px solid #343b49;border-radius:9px;";
+    const identity = document.createElement("div");
+    identity.style.cssText = "flex:1;min-width:0;";
+    const name = document.createElement("strong");
+    name.textContent = profile.display_name || "NIGHT RIDERS član";
+    const city = document.createElement("small");
+    city.textContent = profile.city || "NIGHT RIDERS";
+    city.style.cssText = "display:block;color:#9da3ae;margin-top:3px;";
+    identity.append(name, city);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "PORUKA";
+    button.style.cssText = "width:auto;margin:0;padding:9px 12px;";
+    button.addEventListener("click", () => openPrivateConversation({ id: friendId, display_name: profile.display_name || "NIGHT RIDERS član" }));
+    row.append(identity, button);
+    friendsSection.empty.remove();
+    friendsSection.section.appendChild(row);
+  });
 
   const requestSection = addSection("ZAHTEVI ZA PRIJATELJSTVO", "Nema novih zahteva.");
   requests.forEach(request => {
@@ -2315,7 +2344,7 @@ async function loadPrivateInbox() {
     conversationSection.section.appendChild(row);
   });
 
-  if (!conversations.length && !requests.length) {
+  if (!conversations.length && !requests.length && !friendIds.length) {
     const note = document.createElement("p");
     note.className = "muted small";
     note.textContent = "Dodaj prijatelje iz profila članova da započneš privatne razgovore.";
