@@ -10,7 +10,7 @@ IDENTITET APLIKACIJE
 - Uslovi korišćenja: https://cigin13899-cmyk.github.io/Night-Riders/terms.html
 
 PRE OTVARANJA TESTA
-1. Popuniti zvaničnu kontakt e-mail adresu na sajtu, u politici privatnosti, uslovima i stranici za brisanje naloga.
+1. Zvanična kontakt e-mail adresa: mikija1994@gmail.com (uneta u sajt, politiku privatnosti, uslove i stranicu za brisanje naloga).
 2. Pokrenuti moderation.sql u Supabase SQL Editor-u.
 3. Postaviti Supabase Edge Function delete-account iz supabase/functions/delete-account/index.ts.
 4. Testirati prijavu, registraciju, potvrdu e-maila, profile, garažu, fotografije, chat, objave, komentare, prijave, blokiranje, okupljanja i LIVE lokaciju.
