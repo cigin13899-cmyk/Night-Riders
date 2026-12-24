@@ -1774,6 +1774,35 @@ async function blockMember(targetUserId) {
   await Promise.all([loadSocialFeed(), loadChat(), loadMeetups(), loadMembers(), loadGarage()]);
 }
 
+function openSocialImage(src, altText) {
+  if (!src) return;
+  document.getElementById("nrSocialLightbox")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "nrSocialLightbox";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Uvećana fotografija objave");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:100020;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+  const image = document.createElement("img");
+  image.src = src;
+  image.alt = altText || "Fotografija NIGHT RIDERS objave";
+  image.style.cssText = "display:block;max-width:100%;max-height:86vh;object-fit:contain;border-radius:8px;box-shadow:0 12px 45px #000;";
+  image.addEventListener("click", event => event.stopPropagation());
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "ZATVORI ✕";
+  close.setAttribute("aria-label", "Zatvori uvećanu fotografiju");
+  close.style.cssText = "position:absolute;top:14px;right:14px;width:auto;margin:0;padding:11px 15px;background:#b70d27;color:white;border:1px solid #ff5262;border-radius:6px;font-weight:900;";
+  const dismiss = () => { overlay.remove(); document.removeEventListener("keydown", onKeyDown); };
+  const onKeyDown = event => { if (event.key === "Escape") dismiss(); };
+  close.addEventListener("click", dismiss);
+  overlay.addEventListener("click", dismiss);
+  overlay.append(image, close);
+  document.body.appendChild(overlay);
+  document.addEventListener("keydown", onKeyDown);
+  close.focus();
+}
+
 async function loadSocialFeed() {
   const feed = $("nrSocialFeed");
   if (!feed) return;
@@ -1880,8 +1909,19 @@ async function loadSocialFeed() {
       const image = document.createElement("img");
       image.className = "nr-social-post-image";
       image.src = publicPhotoUrl(post.image_path);
-      image.alt = "Fotografija NIGHT RIDERS objave";
+      image.alt = "Fotografija NIGHT RIDERS objave — dodirni za uvećanje";
       image.loading = "lazy";
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", "Uvećaj fotografiju objave");
+      image.style.cursor = "zoom-in";
+      image.addEventListener("click", () => openSocialImage(image.src, image.alt));
+      image.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openSocialImage(image.src, image.alt);
+        }
+      });
       article.appendChild(image);
     }
 
