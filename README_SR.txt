@@ -13,8 +13,8 @@ FUNKCIJE
 - NIGHT CHAT, NIGHT SOCIAL, lajkovi, komentari i obaveštenja.
 - Pretraga članova.
 - Prijava neprimerenog sadržaja i blokiranje članova (potrebna aktivacija moderation.sql).
-- Politika privatnosti: privacy.html
-- Uslovi korišćenja: terms.html
+- Politika privatnosti: https://cigin13899-cmyk.github.io/Night-Riders/privacy.html
+- Uslovi korišćenja: https://cigin13899-cmyk.github.io/Night-Riders/terms.html
 
 SUPABASE
 Projekat koristi Supabase. U repozitorijumu se nalaze:
@@ -22,6 +22,8 @@ Projekat koristi Supabase. U repozitorijumu se nalaze:
 - social_features.sql — društvene objave, lajkovi, komentari i storage bucket.
 - social_notifications.sql — obaveštenja za lajkove i komentare.
 - moderation.sql — prijava sadržaja i blokiranje članova.
+
+Javni zahtev za brisanje naloga: https://cigin13899-cmyk.github.io/Night-Riders/delete-account.html
 
 Za funkciju brisanja naloga:
 - Supabase Edge Function iz supabase/functions/delete-account/index.ts.
