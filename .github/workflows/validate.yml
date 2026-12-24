@@ -53,7 +53,7 @@ jobs:
           const requiredApp = [
             'loadHomeDashboard', 'centerMapOnMe',
             'getGarageFavorites', 'toggleGarageFavorite',
-            'shareSocialPost', 'filterSocialFeed', 'shareMeetup', 'shareCrewProfile', 'shareGarageCar', 'sharedLink.startsWith("#nr-car-")'
+            'shareSocialPost', 'filterSocialFeed', 'shareMeetup', 'shareCrewProfile', 'shareGarageCar', 'sharedLink.startsWith("#nr-car-")', 'loadNightWorldSpecial', 'nr_battle_entries', 'nr_battle_votes', 'NIGHT RIDERS RANKING'
           ];
           for (const id of requiredHtml) {
             if (!html.includes(id)) throw new Error('Missing HTML feature: ' + id);
