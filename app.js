@@ -1825,6 +1825,8 @@ async function addGarageCar() {
     .from("garage_cars")
     .insert({
       user_id: user.id,
+      // Aktivna baza zahteva kolonu make; make_model ostaje radi prikaza u aplikaciji.
+      make: makeModel,
       make_model: makeModel,
       year,
       engine,
