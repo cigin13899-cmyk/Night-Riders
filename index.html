@@ -1123,6 +1123,50 @@ body{
  .nr-home-hero{background-position:58% center!important}
 }
 @media(prefers-reduced-motion:reduce){.view:not(#home):before{filter:grayscale(.7)}}
+
+/* NIGHT RIDERS — STREET MACHINE BACKDROPS v68 */
+.view:not(#home){
+  position:relative;
+  isolation:isolate;
+  min-height:55vh;
+}
+.view:not(#home)::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.20;
+  background-position:center top;
+  background-size:cover;
+  background-repeat:no-repeat;
+  filter:grayscale(72%) contrast(1.12) brightness(.62);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 48%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 48%,transparent 100%);
+}
+#events::before{
+  background-image:linear-gradient(180deg,#07080b 0%,transparent 38%,#07080b 100%),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1600&q=85");
+}
+#garage::before{
+  background-image:linear-gradient(180deg,#07080b 0%,transparent 38%,#07080b 100%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=85");
+}
+#profile::before{
+  background-image:linear-gradient(180deg,#07080b 0%,transparent 38%,#07080b 100%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=85");
+}
+#community::before{
+  background-image:linear-gradient(180deg,#07080b 0%,transparent 38%,#07080b 100%),url("https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=1600&q=85");
+}
+#world::before{
+  background-image:linear-gradient(180deg,#07080b 0%,transparent 38%,#07080b 100%),url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1600&q=85");
+}
+.view:not(#home) > *{position:relative}
+@media(max-width:750px){
+  .view:not(#home)::before{opacity:.15;background-position:center 10%;background-size:auto 560px}
+}
+@media(prefers-reduced-motion:reduce){
+  .view:not(#home)::before{filter:grayscale(72%) contrast(1.08) brightness(.62)}
+}
+
 </style>
 </head>
 
