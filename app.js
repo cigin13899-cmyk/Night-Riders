@@ -1801,6 +1801,93 @@ async function loadSocialFeed() {
 
 /* ČLANOVI */
 
+function openCrewProfile(member, car, visits = 0) {
+  $("nrCrewProfileOverlay")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "nrCrewProfileOverlay";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;";
+
+  const panel = document.createElement("section");
+  panel.style.cssText = "width:min(520px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#191b23,#0b0d12);border:1px solid #7f2632;border-radius:16px;padding:18px;color:#fff;box-shadow:0 18px 60px #000;";
+
+  const top = document.createElement("div");
+  top.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #353944;padding-bottom:12px;";
+  const brand = document.createElement("b");
+  brand.textContent = "NIGHT RIDERS / DRIVER PROFILE";
+  brand.style.cssText = "font-size:10px;letter-spacing:1.5px;color:#ff6976;";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "✕";
+  close.style.cssText = "width:auto;margin:0;padding:7px 12px;background:#a71929;";
+  close.addEventListener("click", () => overlay.remove());
+  top.append(brand, close);
+
+  const identity = document.createElement("div");
+  identity.style.cssText = "display:flex;align-items:center;gap:14px;padding:20px 0 14px;";
+  const avatar = document.createElement("div");
+  avatar.style.cssText = "width:82px;height:82px;flex:0 0 82px;border-radius:50%;overflow:hidden;border:3px solid #ef2638;background:#252932;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;";
+  if (member.avatar_path) {
+    const img = document.createElement("img");
+    img.src = publicPhotoUrl(member.avatar_path);
+    img.alt = "Fotografija člana";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;";
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = (member.display_name || "N").trim().charAt(0).toUpperCase();
+  }
+
+  const identityText = document.createElement("div");
+  identityText.style.cssText = "min-width:0;";
+  const name = document.createElement("h2");
+  name.textContent = member.display_name || "Novi član";
+  name.style.cssText = "margin:0 0 5px;font-size:23px;font-style:italic;overflow-wrap:anywhere;";
+  const city = document.createElement("p");
+  city.textContent = "📍 " + (member.city || "Lokacija nije navedena");
+  city.style.cssText = "margin:0;color:#b8bdc8;font-size:12px;";
+  identityText.append(name, city);
+  identity.append(avatar, identityText);
+
+  const divider = document.createElement("div");
+  divider.style.cssText = "height:1px;background:#30343e;margin:4px 0 14px;";
+
+  const makeInfo = (label, value) => {
+    const item = document.createElement("div");
+    item.style.cssText = "padding:12px;background:#11141b;border:1px solid #30343e;border-radius:9px;margin:8px 0;";
+    const heading = document.createElement("small");
+    heading.textContent = label;
+    heading.style.cssText = "display:block;color:#ff7782;font-size:9px;font-weight:900;letter-spacing:1.5px;margin-bottom:5px;";
+    const content = document.createElement("div");
+    content.textContent = value;
+    content.style.cssText = "font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:#f1f2f5;";
+    item.append(heading, content);
+    return item;
+  };
+
+  const carText = car
+    ? [car.make_model, car.year, car.engine].filter(Boolean).join(" • ")
+    : "Član još nije dodao automobil.";
+  panel.append(top, identity, divider);
+  panel.appendChild(makeInfo("GARAGE / AUTOMOBIL", carText));
+  panel.appendChild(makeInfo("NIGHT MEETUPS / DOLASCI", String(visits) + (visits === 1 ? " okupljanje" : " okupljanja")));
+  panel.appendChild(makeInfo("O ČLANU", member.bio || "Ovaj član još nije dodao opis."));
+  const joined = member.created_at
+    ? new Date(member.created_at).toLocaleDateString("sr-RS", { day:"2-digit", month:"long", year:"numeric" })
+    : "Nije dostupno";
+  panel.appendChild(makeInfo("ČLAN OD", joined));
+
+  const footer = document.createElement("p");
+  footer.textContent = "NIGHT RIDERS • BUILT BY THE COMMUNITY";
+  footer.style.cssText = "text-align:center;color:#737985;font-size:9px;letter-spacing:1.5px;margin:17px 0 0;";
+  panel.appendChild(footer);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) overlay.remove();
+  });
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+}
+
 async function loadMembers() {
   const list = $("memberList");
   if (!list) return;
@@ -2028,6 +2115,21 @@ async function loadMembers() {
 
     cover.appendChild(rank);
       card.append(cover, info, body);
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Otvori profil člana " + (member.display_name || "Novi član"));
+      card.style.cursor = "pointer";
+      card.addEventListener("click", () => openCrewProfile(
+        member,
+        carByUser[member.id],
+        attendanceByUser[member.id] || 0
+      ));
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openCrewProfile(member, carByUser[member.id], attendanceByUser[member.id] || 0);
+        }
+      });
       list.appendChild(card);
     });
   };
