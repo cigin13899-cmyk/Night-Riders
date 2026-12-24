@@ -256,8 +256,8 @@ async function uploadProfilePhoto() {
   const file = $("profilePhoto").files[0];
   if (!file) return message("Izaberi fotografiju.");
 
-  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-    return message("Izaberi sliku manju od 5 MB.");
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    return message("Izaberi JPG, PNG, WEBP ili GIF sliku manju od 5 MB.");
   }
 
   const path = `${user.id}/profile/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
@@ -1520,10 +1520,18 @@ async function addGarageCar() {
   }
 
   if (files.some(file =>
-    !file.type.startsWith("image/") ||
+    !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
     file.size > 5 * 1024 * 1024
   )) {
-    return message("Svaka fotografija mora biti slika manja od 5 MB.");
+    return message("Svaka fotografija mora biti JPG, PNG, WEBP ili GIF i manja od 5 MB.");
+  }
+
+  if (year && (year < 1950 || year > new Date().getFullYear() + 1)) {
+    return message("Unesi ispravno godište automobila.");
+  }
+
+  if (description.length > 800) {
+    return message("Opis automobila može imati najviše 800 karaktera.");
   }
 
   const { data: car, error } = await db
