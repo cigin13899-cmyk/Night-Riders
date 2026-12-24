@@ -1,1 +1,29 @@
-{"name":"NIGHT RIDERS","short_name":"NIGHT RIDERS","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#090a0d","theme_color":"#090a0d","description":"Besplatna zajednica auto-entuzijasta Srbije","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "NIGHT RIDERS",
+  "short_name": "NIGHT RIDERS",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "description": "Besplatna zajednica auto-entuzijasta Srbije.",
+  "lang": "sr",
+  "categories": [
+    "social",
+    "lifestyle",
+    "auto"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
