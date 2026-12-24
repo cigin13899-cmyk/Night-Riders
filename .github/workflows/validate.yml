@@ -36,6 +36,7 @@ jobs:
           test -s app.js
           test -s sw.js
           test -s config.js
+          test -s night_riders_world.sql
 
       - name: Check NIGHT RIDERS premium features
         run: |
@@ -62,5 +63,5 @@ jobs:
           if (!/CACHE_NAME = "night-riders-v[0-9]+"/.test(sw)) {
             throw new Error('Service worker cache version is missing.');
           }
-          console.log('NIGHT RIDERS dashboard, map and garage features verified.');
+          console.log('NIGHT RIDERS core and World schema files verified.');
           NODE
