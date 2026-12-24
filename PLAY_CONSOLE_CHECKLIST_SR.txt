@@ -1,0 +1,55 @@
+NIGHT RIDERS — GOOGLE PLAY CONSOLE CHECKLIST
+
+IDENTITET APLIKACIJE
+- Naziv: NIGHT RIDERS
+- Android application ID / package name: rs.nightriders.app
+- Kategorija: Social
+- Store listing tekst: PLAY_STORE_LISTING_SR.txt
+- Politika privatnosti: https://cigin13899-cmyk.github.io/Night-Riders/privacy.html
+- Zahtev za brisanje naloga: https://cigin13899-cmyk.github.io/Night-Riders/delete-account.html
+- Uslovi korišćenja: https://cigin13899-cmyk.github.io/Night-Riders/terms.html
+
+PRE OTVARANJA TESTA
+1. Popuniti zvaničnu kontakt e-mail adresu na sajtu, u politici privatnosti, uslovima i stranici za brisanje naloga.
+2. Pokrenuti moderation.sql u Supabase SQL Editor-u.
+3. Postaviti Supabase Edge Function delete-account iz supabase/functions/delete-account/index.ts.
+4. Testirati prijavu, registraciju, potvrdu e-maila, profile, garažu, fotografije, chat, objave, komentare, prijave, blokiranje, okupljanja i LIVE lokaciju.
+5. Testirati brisanje test naloga i proveriti da su povezani redovi i fajlovi obrisani.
+6. Testirati Android APK na stvarnom telefonu, uključujući lokaciju, fotografije, tastaturu, rotaciju ekrana, povratak i mrežne greške.
+7. Pripremiti najmanje 2–6 stvarnih screenshot-ova aplikacije.
+
+DATA SAFETY — PODACI KOJE APLIKACIJA OBRAĐUJE
+Potrebno je tačno potvrditi u Play Console formi prema stvarnoj konfiguraciji:
+- E-mail adresa naloga.
+- Ime/nadimak, grad i opis profila.
+- Fotografije profila, automobila i objava.
+- Korisnički sadržaj: chat poruke, objave, komentari i podaci okupljanja.
+- Približna lokacija samo kada korisnik uključi LIVE.
+- Tehnički podaci potrebni za autentifikaciju, rad i bezbednost servisa.
+- Supabase obrađuje podatke za autentifikaciju, bazu i skladištenje. GitHub Pages hostuje web resurse. Mapa koristi Leaflet i OpenStreetMap resurse.
+- Ne tvrditi da se podaci ne prikupljaju ili ne dele; odgovoriti prema stvarnim funkcijama i provajderima.
+- U Data Safety navesti da korisnik može zatražiti brisanje naloga i povezane evidencije putem aplikacije i javne web stranice.
+
+UGC / MODERACIJA
+- Korisnički sadržaj mora imati aktivna pravila korišćenja.
+- U aplikaciji postoje kontrole PRIJAVI i BLOKIRAJ za objave, komentare, chat poruke i okupljanja nakon aktiviranja moderation.sql.
+- Vlasnik aplikacije mora redovno pregledati prijave u Supabase tabeli user_reports i reagovati na zloupotrebe. Samo postojanje dugmeta za prijavu nije dovoljno bez stvarne moderacije.
+
+GOOGLE PLAY TESTIRANJE
+- Ako je Play Console nalog lični i otvoren posle 13. novembra 2023, Google traži zatvoreni test sa najmanje 12 testera koji su neprekidno prijavljeni najmanje 14 dana pre zahteva za produkcioni pristup.
+- Interno testiranje može prethoditi zatvorenom testu.
+- Ako nalog nije nov lični nalog, proveriti uslove koji važe baš za taj tip naloga u Play Console.
+
+POTPISIVANJE
+- Release AAB workflow: .github/workflows/android-release.yml
+- Potrebni GitHub Actions secrets:
+  ANDROID_KEYSTORE_BASE64
+  ANDROID_KEYSTORE_PASSWORD
+  ANDROID_KEY_ALIAS
+  ANDROID_KEY_PASSWORD
+- Keystore fajl čuvati privatno i napraviti sigurnosnu kopiju. Ne slati ga u chat i ne commit-ovati u GitHub.
+- Package name rs.nightriders.app ne menjati nakon prvog objavljivanja.
+
+STORE ASSETS
+- Store icon 512×512 PNG i feature graphic 1024×500 PNG mogu se generisati workflow-om .github/workflows/store-assets.yml.
+- Screenshot-ove treba napraviti iz stvarne aplikacije na telefonu, ne koristiti lažne prikaze funkcija.
