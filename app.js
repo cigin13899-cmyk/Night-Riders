@@ -3019,12 +3019,20 @@ async function loadMembers() {
   search.placeholder = "Pretraži članove, grad ili automobil...";
   search.setAttribute("aria-label", "Pretraga članova, gradova i automobila");
 
+  const sort = document.createElement("select");
+  sort.id = "nrMemberSort";
+  sort.className = "field";
+  sort.setAttribute("aria-label", "Sortiraj članove");
+  sort.innerHTML = '<option value="newest">NAJNOVIJI ČLANOVI</option><option value="name">IME A–Š</option><option value="active">NAJAKTIVNIJI</option>';
+
   const count = document.createElement("p");
   count.id = "nrMemberCount";
   count.className = "notice";
   count.style.margin = "8px 0 12px";
+  count.setAttribute("aria-live", "polite");
 
   list.parentElement.insertBefore(search, list);
+  list.parentElement.insertBefore(sort, list);
   list.parentElement.insertBefore(count, list);
 
   const renderMemberCards = query => {
@@ -3038,10 +3046,21 @@ async function loadMembers() {
       return searchable.includes(normalized);
     });
 
-    list.replaceChildren();
-    count.textContent = filtered.length + " / " + visibleMembers.length + " ČLANOVA PRIKAZANO";
+    const ordered = [...filtered].sort((a, b) => {
+      if (sort.value === "name") {
+        return (a.display_name || "").localeCompare(b.display_name || "", "sr", { sensitivity: "base" });
+      }
+      if (sort.value === "active") {
+        return (attendanceByUser[b.id] || 0) - (attendanceByUser[a.id] || 0)
+          || new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      }
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
 
-    if (!filtered.length) {
+    list.replaceChildren();
+    count.textContent = ordered.length + " / " + visibleMembers.length + " ČLANOVA PRIKAZANO";
+
+    if (!ordered.length) {
       const empty = document.createElement("p");
       empty.className = "muted small";
       empty.textContent = "Nema članova koji odgovaraju pretrazi.";
@@ -3049,7 +3068,7 @@ async function loadMembers() {
       return;
     }
 
-    filtered.forEach((member, index) => {
+    ordered.forEach((member, index) => {
       const card = document.createElement("article");
       card.className = "member-item nr-member-card";
       card.id = "nr-member-" + member.id;
@@ -3131,6 +3150,7 @@ async function loadMembers() {
   };
 
   search.addEventListener("input", () => renderMemberCards(search.value));
+  sort.addEventListener("change", () => renderMemberCards(search.value));
   renderMemberCards("");
 
   if (window.location.hash.startsWith("#nr-member-")) {
