@@ -1087,6 +1087,33 @@ body{
   .nr-home-hero:before{background:linear-gradient(90deg,rgba(5,6,9,.91),rgba(5,6,9,.58)),linear-gradient(0deg,#050609,transparent 65%)!important}
 }
 @media(prefers-reduced-motion:reduce){.nr-tile{filter:none}}
+
+
+/* NIGHT RIDERS — CINEMATIC SECTION BACKDROPS */
+.view:not(#home){position:relative;isolation:isolate;min-height:62vh}
+.view:not(#home):before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;top:-18px;right:-2vw;
+  width:min(78vw,920px);height:440px;opacity:.2;
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 48%,#000 75%,transparent 100%),linear-gradient(180deg,#000 0%,transparent 94%);
+  mask-composite:intersect;
+  filter:grayscale(.72) contrast(1.12) saturate(.75);
+}
+#events:before{background-image:url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1400&q=85")}
+#garage:before{background-image:url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=85")}
+#profile:before{background-image:url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85")}
+#community:before{background-image:url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=85")}
+#world:before{background-image:url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1400&q=85")}
+.view:not(#home)>.section{position:relative}
+.view:not(#home)>.section>h2{ text-shadow:0 5px 24px #000,0 0 22px #ff17351c }
+.view:not(#home)>.section>h2 span{color:#ff536b;text-shadow:0 0 22px #ff173533}
+.view:not(#home) .card{backdrop-filter:blur(12px);box-shadow:0 18px 44px #0009, inset 0 1px #ffffff08!important}
+.view:not(#home) .card:after{content:"";position:absolute;top:0;right:0;width:90px;height:1px;background:linear-gradient(90deg,transparent,#ff536b);opacity:.75;pointer-events:none}
+@media(max-width:750px){
+ .view:not(#home):before{top:0;right:-20vw;width:120vw;height:330px;opacity:.14;background-position:center top}
+ .view:not(#home)>.section{margin-top:20px}
+}
+@media(prefers-reduced-motion:reduce){.view:not(#home):before{filter:grayscale(1)}}
 </style>
 </head>
 
