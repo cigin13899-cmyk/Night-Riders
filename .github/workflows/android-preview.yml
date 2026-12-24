@@ -2,6 +2,12 @@ name: NIGHT RIDERS Android Preview
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-preview.yml'
 
 permissions:
   contents: read
