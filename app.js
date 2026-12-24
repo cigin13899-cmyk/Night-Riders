@@ -1549,6 +1549,15 @@ async function addGarageCar() {
 
 /* NIGHT SOCIAL — OBJAVE, LAJKOVI I KOMENTARI */
 
+function clearSocialImagePreview() {
+  const file = $("nrSocialImage");
+  const preview = $("nrSocialPreview");
+  if (file) file.value = "";
+  if (preview) preview.replaceChildren();
+  const hint = $("nrSocialFileHint");
+  if (hint) hint.textContent = "Fotografija do 8 MB. Dozvoljeni formati: JPG, PNG, WEBP ili GIF.";
+}
+
 function createSocialInterface() {
   const community = $("community");
   if (!community || $("nrSocialCard")) return;
@@ -1568,6 +1577,14 @@ function createSocialInterface() {
   caption.id = "nrSocialCaption";
   caption.maxLength = 1000;
   caption.placeholder = "Podeli priču, fotografiju ili trenutak sa puta...";
+  caption.setAttribute("aria-label", "Tekst objave");
+  const counter = document.createElement("small");
+  counter.id = "nrSocialCounter";
+  counter.className = "nr-social-hint";
+  counter.textContent = "0 / 1000 karaktera";
+  caption.addEventListener("input", () => {
+    counter.textContent = caption.value.length + " / 1000 karaktera";
+  });
 
   const controls = document.createElement("div");
   controls.className = "nr-social-compose-controls";
@@ -1585,26 +1602,70 @@ function createSocialInterface() {
 
   const publish = document.createElement("button");
   publish.id = "nrSocialPublish";
+  publish.type = "button";
   publish.textContent = "OBJAVI ↗";
 
   const hint = document.createElement("small");
   hint.className = "nr-social-hint";
   hint.id = "nrSocialFileHint";
-  hint.textContent = "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+  hint.textContent = "Fotografija do 8 MB. Dozvoljeni formati: JPG, PNG, WEBP ili GIF.";
+
+  const preview = document.createElement("div");
+  preview.id = "nrSocialPreview";
+  preview.className = "nr-social-preview";
+  preview.setAttribute("aria-live", "polite");
 
   file.addEventListener("change", () => {
-    hint.textContent = file.files[0]
-      ? "Izabrano: " + file.files[0].name
-      : "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+    preview.replaceChildren();
+    const selected = file.files?.[0];
+    if (!selected) {
+      hint.textContent = "Fotografija do 8 MB. Dozvoljeni formati: JPG, PNG, WEBP ili GIF.";
+      return;
+    }
+    if (!["image/jpeg","image/png","image/webp","image/gif"].includes(selected.type) || selected.size > 8 * 1024 * 1024) {
+      file.value = "";
+      hint.textContent = "Neispravna slika. Izaberi JPG, PNG, WEBP ili GIF do 8 MB.";
+      return message("Fotografija mora biti JPG, PNG, WEBP ili GIF i manja od 8 MB.");
+    }
+    hint.textContent = "Izabrano: " + selected.name;
+    const image = document.createElement("img");
+    image.src = URL.createObjectURL(selected);
+    image.alt = "Pregled fotografije pre objavljivanja";
+    image.onload = () => URL.revokeObjectURL(image.src);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "nr-social-preview-remove";
+    remove.textContent = "UKLONI SLIKU ✕";
+    remove.addEventListener("click", clearSocialImagePreview);
+    preview.append(image, remove);
   });
   publish.addEventListener("click", publishSocialPost);
 
   controls.append(fileLabel, publish);
-  form.append(caption, controls, file, hint);
+  form.append(caption, counter, controls, file, hint, preview);
 
   const feedTitle = document.createElement("div");
   feedTitle.className = "nr-social-feed-title";
-  feedTitle.innerHTML = '<span>NAJNOVIJE IZ EKIPE</span><i>● LIVE FEED</i>';
+  const feedLabel = document.createElement("span");
+  feedLabel.textContent = "NAJNOVIJE IZ EKIPE";
+  const feedActions = document.createElement("div");
+  feedActions.className = "nr-social-feed-actions";
+  const feedStatus = document.createElement("i");
+  feedStatus.textContent = "● COMMUNITY FEED";
+  const refresh = document.createElement("button");
+  refresh.type = "button";
+  refresh.id = "nrSocialRefresh";
+  refresh.className = "nr-social-refresh";
+  refresh.textContent = "OSVEŽI ↻";
+  refresh.addEventListener("click", async () => {
+    refresh.disabled = true;
+    refresh.textContent = "UČITAVAM...";
+    await loadSocialFeed();
+    refresh.disabled = false;
+    refresh.textContent = "OSVEŽI ↻";
+  });
+  feedActions.append(feedStatus, refresh);
+  feedTitle.append(feedLabel, feedActions);
 
   const feed = document.createElement("div");
   feed.id = "nrSocialFeed";
@@ -1683,8 +1744,8 @@ async function publishSocialPost() {
     if (error) throw error;
 
     caption.value = "";
-    fileInput.value = "";
-    $("nrSocialFileHint").textContent = "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+    $("nrSocialCounter").textContent = "0 / 1000 karaktera";
+    clearSocialImagePreview();
     message("Objava je uspešno podeljena!");
     await loadSocialFeed();
   } catch (error) {
@@ -1975,7 +2036,10 @@ async function loadSocialFeed() {
     send.disabled = !user;
     send.addEventListener("click", () => submitSocialComment(post.id, input, send));
     input.addEventListener("keydown", event => {
-      if (event.key === "Enter") submitSocialComment(post.id, input, send);
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        submitSocialComment(post.id, input, send);
+      }
     });
     commentForm.append(input, send);
     article.appendChild(commentForm);
