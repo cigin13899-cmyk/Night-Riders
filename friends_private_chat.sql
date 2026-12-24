@@ -86,6 +86,12 @@ create policy "requester can cancel pending request" on public.friend_requests
 create or replace function public.nr_friend_request_sync()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  if new.requester_id <> old.requester_id or new.recipient_id <> old.recipient_id then
+    raise exception 'Učesnici zahteva ne mogu biti promenjeni.';
+  end if;
+  if new.status not in ('accepted','declined','cancelled') then
+    raise exception 'Nedozvoljena promena statusa zahteva.';
+  end if;
   if new.status = 'accepted' and old.status = 'pending' then
     insert into public.friendships(user_low, user_high)
     values (least(new.requester_id, new.recipient_id), greatest(new.requester_id, new.recipient_id))
@@ -112,7 +118,7 @@ create policy "friends can create private conversation" on public.private_conver
     (auth.uid() = user_low or auth.uid() = user_high)
     and exists (
       select 1 from public.friendships f
-      where f.user_low = user_low and f.user_high = user_high
+      where f.user_low = private_conversations.user_low and f.user_high = private_conversations.user_high
     )
     and not exists (
       select 1 from public.blocked_users b
