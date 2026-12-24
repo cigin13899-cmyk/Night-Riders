@@ -1011,6 +1011,11 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
 .nr-garage-favorites-toggle{margin:0 0 8px!important;width:100%;font-size:10px;letter-spacing:.7px}
 .nr-garage-favorite{width:100%;margin:9px 0 0!important;padding:9px 8px!important;background:#24141a!important;border:1px solid #71303b!important;color:#ff8790!important;font-size:9px!important;letter-spacing:.5px}
 .nr-garage-favorite[aria-pressed="true"]{background:#3a1720!important;border-color:#e04455!important;color:#fff!important}
+/* NIGHT MAP local-only location control */
+.nr-map-actions{display:grid;grid-template-columns:minmax(0,230px) 1fr;align-items:center;gap:12px;margin-top:10px}
+.nr-map-actions button{margin:0}
+.nr-map-actions small{color:#969ca8;font-size:10px;line-height:1.5}
+@media(max-width:520px){.nr-map-actions{grid-template-columns:1fr;gap:7px}}
 </style>
 </head>
 
@@ -1087,6 +1092,7 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
     <div class="nr-panel-heading"><div><div class="eyebrow">POVEZANI NA PUTU</div><h2>SRBIJA JE <span>NAŠA STAZA.</span></h2></div><span class="nr-panel-tag"><i class="nr-live-dot"></i> LIVE NETWORK</span></div>
     <p class="muted">Približne lokacije članova koji su dobrovoljno uključili LIVE prikaz.</p>
     <div id="map" class="map"></div>
+    <div class="nr-map-actions"><button type="button" id="nrMapLocate" class="secondary">⌖ CENTRIRAJ MOJU POZICIJU</button><small>Lokacija služi samo za centriranje mape na tvom uređaju. Ne objavljuje se i ne uključuje LIVE.</small></div>
     <div class="nr-map-caption"><span>⌖ NIGHT RIDERS NETWORK</span><span>LOKACIJA SE DELI SAMO UZ TVOJU DOZVOLU</span></div>
   </div>
 
