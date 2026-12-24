@@ -1220,6 +1220,38 @@ nav.nr-bottom-nav button:focus-visible{outline:2px solid #ff7888!important;outli
 .nr-bottom-nav button{position:relative;}
 .nr-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#f0182d;color:#fff;font-size:10px;font-weight:900;line-height:17px;text-align:center;box-shadow:0 0 12px rgba(240,24,45,.7);border:1px solid #111;pointer-events:none;}
 .nr-bottom-nav button:focus-visible{outline:2px solid #ff3448;outline-offset:2px;}
+
+/* NIGHT RIDERS v82 — garage/profile visual refinement */
+#garage>.section,#profile>.section{position:relative;}
+#garage .section>h2,#profile .section>h2{font-size:clamp(27px,5vw,36px);letter-spacing:-.7px;margin-bottom:8px;}
+#garage .section>p.muted,#profile .section>p.muted{max-width:720px;}
+#garage .section>.card,#profile .section>.card{border-color:#343944;background:linear-gradient(145deg,rgba(28,30,39,.98),rgba(11,13,18,.98));box-shadow:0 12px 30px rgba(0,0,0,.22);}
+#garage .section>.card:first-of-type{border-top:2px solid #f0182d;}
+#garage .section>.section{padding-top:6px;}
+#garage .garage-grid{gap:14px;}
+#garage .garage-item{border-color:#333843;background:linear-gradient(160deg,#171a22,#0d0f14);box-shadow:0 10px 24px rgba(0,0,0,.22);}
+#garage .garage-photo{height:clamp(155px,24vw,220px);position:relative;background:radial-gradient(ellipse at 50% 80%,#343944,#11141a 70%);}
+#garage .garage-photo:after{content:"NIGHT RIDERS";position:absolute;left:10px;bottom:8px;color:#fff9;font-size:8px;font-weight:950;letter-spacing:2px;text-shadow:0 2px 5px #000;pointer-events:none;}
+#garage .garage-photo img{transition:transform .35s ease;}
+#garage .garage-item:hover .garage-photo img{transform:scale(1.035);}
+#garage .garage-info{padding:13px;}
+#garage .garage-info>b{font-size:15px;letter-spacing:.2px;}
+#garage .garage-info .small{margin:4px 0 8px;font-size:11px;}
+#garage .nr-garage-favorite{border:1px solid #66313a;background:#21151a;color:#ff9aa3;border-radius:7px;padding:9px;font-size:10px;}
+#garage #nrGarageSearch{border-color:#474c58;background:#0d1016;}
+#garage .nr-garage-favorites-toggle{width:auto;min-width:190px;margin:4px 0 8px;padding:10px 13px;font-size:10px;}
+#garage #nrGarageCount{letter-spacing:1px;font-size:10px;color:#ff929b;}
+#profile #profileCard{border-top:2px solid #f0182d;}
+#profile #profileCard>.section{padding:8px 0 14px;}
+#profile #profileAvatar{width:92px;height:92px;margin:12px 0;border-width:3px;box-shadow:0 0 0 5px rgba(240,24,45,.09),0 8px 24px #0008;}
+#profile #profileCard label{display:block;margin-top:11px;font-weight:800;letter-spacing:.4px;}
+#profile #profileCard .field{min-height:46px;border-color:#383e49;background:#090c12;}
+#profile #profileCard textarea.field{min-height:92px;}
+#profile #profileCard button{min-height:43px;}
+#garage .nr-garage-photo-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:10px 0;}
+#garage .nr-garage-photo-preview img{width:100%;height:76px;object-fit:cover;border-radius:8px;border:1px solid #454b57;}
+#garage .nr-garage-photo-preview small{grid-column:1/-1;color:#ff8993;font-size:10px;font-weight:900;letter-spacing:1px;}
+@media(max-width:420px){#garage .garage-grid{grid-template-columns:1fr;}#garage .garage-photo{height:190px;}#garage .nr-garage-favorites-toggle{width:100%;}}
 </style>
 </head>
 
@@ -1489,6 +1521,6 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=nr-notification-nav-81" type="module"></script>
+<script src="app.js?v=nr-garage-profile-82" type="module"></script>
 </body>
 </html>
