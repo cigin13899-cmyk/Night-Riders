@@ -1,0 +1,48 @@
+GOOGLE PLAY STORE LISTING — NIGHT RIDERS
+
+APP NAME
+NIGHT RIDERS
+
+SHORT DESCRIPTION (do 80 karaktera)
+Zajednica vozača: automobili, okupljanja, mapa i NIGHT SOCIAL.
+
+FULL DESCRIPTION
+NIGHT RIDERS okuplja ljubitelje automobila i vozače iz cele Srbije na jednom mestu.
+
+Predstavi sebe i svoj automobil, upoznaj druge članove, pronađi okupljanja i podeli trenutke iz automobilske zajednice.
+
+ŠTA TE ČEKA U NIGHT RIDERS:
+• NIGHT CREW — upoznaj članove, pretražuj zajednicu i pronađi ljude sa sličnom strašću.
+• NIGHT GARAGE — predstavi svoje automobile, dodaj fotografije i pogledaj vozila drugih članova.
+• NIGHT MEETUPS — kreiraj okupljanje, pronađi događaje u svom kraju i prijavi dolazak.
+• NIGHT MAP — pogledaj približne LIVE lokacije članova koji su dobrovoljno uključili deljenje lokacije.
+• NIGHT CHAT — razgovaraj sa ekipom.
+• NIGHT SOCIAL — objavljuj fotografije i priče, komentariši i reaguj na objave.
+• OBAVEŠTENJA — prati aktivnosti i novosti unutar aplikacije.
+
+ČLANSTVO JE BESPLATNO.
+NIGHT RIDERS nema obaveznu mesečnu članarinu.
+
+BEZBEDNOST I PRIVATNOST
+LIVE lokacija je isključena dok je sam ne uključiš i možeš je isključiti u bilo kom trenutku. Poštuj druge članove, saobraćajne propise i pravila zajednice. NIGHT RIDERS ne podržava ulične trke ni opasnu vožnju. Ne koristi telefon dok voziš.
+
+Politika privatnosti:
+https://cigin13899-cmyk.github.io/Night-Riders/privacy.html
+
+Zahtev za brisanje naloga:
+https://cigin13899-cmyk.github.io/Night-Riders/delete-account.html
+
+KONTAKT
+[UNETI ZVANIČNU PODRŠKA E-MAIL ADRESU]
+
+PREDLOG KATEGORIJE
+Social
+
+PREDLOG KLJUČNIH REČI
+automobili, vozači, auto klub, okupljanja, garaža, Srbija, auto zajednica
+
+STORE ASSETS — POTREBNO PRIPREMITI
+- App icon: 512 × 512 px (PNG, bez zaobljenih uglova — Google Play primenjuje svoj mask).
+- Feature graphic: 1024 × 500 px.
+- Najmanje 2 telefonska screenshot-a; preporuka 4–6 screenshot-a koji prikazuju početnu, garažu, okupljanja, mapu i NIGHT SOCIAL.
+- Po potrebi promotivni video.
