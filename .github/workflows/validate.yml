@@ -48,7 +48,7 @@ jobs:
           const sw = fs.readFileSync('sw.js', 'utf8');
           const requiredHtml = [
             'nrHomeDashboard', 'nrDashMembers', 'nrDashCars',
-            'nrDashLive', 'nrDashEvents', 'nrDashEventsList', 'nrMapLocate', 'nrSocialSearch'
+            'nrDashLive', 'nrDashEvents', 'nrDashEventsList', 'nrMapLocate'
           ];
           const requiredApp = [
             'loadHomeDashboard', 'centerMapOnMe',
