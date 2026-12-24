@@ -1,33 +1,47 @@
-NIGHT RIDERS — MVP SOURCE v1.0
+NIGHT RIDERS — aplikacija za auto-entuzijaste
 
-ŠTA JE UKLJUČENO
-- Mobilni web/PWA interfejs (jedan kod za Android, iPhone i web browser).
-- Besplatna registracija/prijava e-mailom preko Supabase Auth.
-- Javni profili i automobili; članovi mogu da uređuju samo svoje podatke.
-- Objavljivanje okupljanja i prijava članova na događaje.
-- Mapa Srbije (OpenStreetMap/Leaflet) i LIVE lokacije samo za prijavljene članove.
-- LIVE je dobrovoljan, koordinate se zaokružuju na približno 1 km, zapis ističe za 3 minuta, a isključivanjem se briše.
-- SQL šema i RLS pravila u schema.sql.
+PROJEKAT
+NIGHT RIDERS je besplatna zajednica auto-entuzijasta u Srbiji. Aplikacija radi kao mobilni web/PWA i trenutno je objavljena preko GitHub Pages:
+https://cigin13899-cmyk.github.io/Night-Riders/
 
-ŠTA NIJE AUTOMATSKI ZAVRŠENO
-Ovaj paket je izvorni MVP koji treba povezati sa stvarnim Supabase projektom i postaviti na HTTPS hosting. Nije već objavljena internet aplikacija i nije APK/IPA. Potrebno je testiranje registracije, e-mail potvrde, baze, lokacije, pravila privatnosti i moderacije pre javnog puštanja.
+FUNKCIJE
+- Registracija i prijava e-mailom preko Supabase Auth.
+- Profili članova i profili automobila.
+- NIGHT GARAGE sa fotografijama vozila.
+- NIGHT MAP / LIVE lokacije koje član dobrovoljno uključuje; približna lokacija ima kratko vreme važenja.
+- NIGHT MEETUPS sa kreiranjem događaja i prijavama dolaska.
+- NIGHT CHAT, NIGHT SOCIAL, lajkovi, komentari i obaveštenja.
+- Pretraga članova.
+- Prijava neprimerenog sadržaja i blokiranje članova (potrebna aktivacija moderation.sql).
+- Politika privatnosti: privacy.html
+- Uslovi korišćenja: terms.html
 
-KAKO POVEZATI BACKEND (sa telefona može preko Chrome-a)
-1. Otvori https://supabase.com i napravi nalog/projekat (free plan za početak).
-2. U projektu otvori SQL Editor, nalepi ceo sadržaj fajla schema.sql i klikni Run.
-3. U Project Settings > API kopiraj Project URL i anon/publishable key. NIKADA ne kopiraj service_role ključ.
-4. Kopiraj config.example.js u novi fajl config.js i unesi URL i anon/publishable key.
-5. U Authentication > URL Configuration podesi Site URL na adresu budućeg sajta i dozvoljene redirect URL adrese.
-6. Postavi sve fajlove na HTTPS hosting (npr. Netlify ili Vercel). Uključujući config.js. Ne objavljuj ključ service_role.
-7. Testiraj registraciju, potvrdu e-maila, prijavu, profil, automobil, kreiranje događaja, prijavu na događaj i uključivanje/isključivanje LIVE lokacije.
+SUPABASE
+Projekat koristi Supabase. U repozitorijumu se nalaze:
+- schema.sql — osnovna baza i RLS pravila.
+- social_features.sql — društvene objave, lajkovi, komentari i storage bucket.
+- social_notifications.sql — obaveštenja za lajkove i komentare.
+- moderation.sql — prijava sadržaja i blokiranje članova.
 
-VAŽNE NAPOMENE
-- Google nalog sam po sebi nije hosting ni backend.
-- Javni prikaz: događaji/profili/automobili; pisanje i LIVE: samo prijavljeni članovi. LIVE je ograničen RLS pravilima na prijavljene članove.
-- Koordinate LIVE se zaokružuju na 2 decimale; to je približno 1 km, ali stvarna preciznost varira. Korisnik mora ručno da uključi deljenje.
-- Za produkciju dodati prijavljivanje zloupotreba, administratorsku moderaciju, blokiranje korisnika, brisanje naloga/podataka, pravila privatnosti i uslove korišćenja. SQL trenutno daje osnovne politike, nije kompletan sistem moderacije.
-- Supabase i hosting imaju svoje uslove i moguće limite/naplatu. Besplatno članstvo u aplikaciji ne znači da infrastruktura nema troškove.
-- Za Google Play i Apple App Store potrebni su posebni developerski nalozi i dodatni koraci. PWA može prvo da radi preko browsera i da se doda na početni ekran.
+Za funkciju brisanja naloga:
+- Supabase Edge Function iz supabase/functions/delete-account/index.ts.
+- Konfiguracija je u supabase/config.toml.
+- Funkciju je potrebno postaviti u Supabase projektu kao delete-account. Funkcija proverava JWT prijavljenog korisnika, briše njegove fotografije iz member-media, a zatim briše Auth nalog; povezani redovi baze brišu se preko FK cascade pravila.
+- Nikada ne stavljati service_role ključ u web aplikaciju. Edge Function koristi server-side SUPABASE_SERVICE_ROLE_KEY.
+
+PRE JAVNOG OBJAVLJIVANJA
+1. Pokrenuti moderation.sql u Supabase SQL Editor-u.
+2. Postaviti Edge Function delete-account u Supabase i proveriti brisanje probnog naloga.
+3. Uneti zvaničnu kontakt e-mail adresu u privacy.html i terms.html.
+4. Proveriti sve funkcije na stvarnim Android uređajima i sporijoj mreži.
+5. Završiti Google Play listing, Data safety, content rating, screenshots, store icon i potpisani Android App Bundle.
+6. Proveriti Google Play pravila za UGC, privatnost, brisanje naloga i testiranje.
 
 BEZBEDNOST
-Ne šalji mi lozinke, privatne ključeve, service_role ključ, SMS kodove ni e-mail verifikacione linkove. Ako želiš pomoć oko povezivanja, pošalji samo javni Project URL i anon/publishable key ili ih unesi lokalno u config.js; nikada service_role.
+- U config.js se koristi samo javni Supabase publishable/anon ključ.
+- Nikada ne objavljivati service_role ključ, lozinke, verifikacione kodove ili privatne tokene.
+- LIVE lokacija je dobrovoljna. Korisnik treba da je uključi samo kada to želi i kada je bezbedno.
+- Aplikacija ne podržava niti promoviše ulične trke ili opasnu vožnju.
+
+NAPOMENA
+Besplatno članstvo ne znači da su hosting, baza ili Google Play infrastruktura nužno besplatni. Objavljivanje na Google Play zahteva poseban Play Console nalog, Android paket, potpisivanje, proveru pravila i odobrenje Google-a.
