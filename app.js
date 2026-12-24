@@ -365,13 +365,13 @@ async function loadCars() {
 
   const { data, error } = await db
     .from("cars")
-    .select("make_model,year,engine")
+    .select("make,make_model,year,engine")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) return message(error.message);
 
-  $("carName").value = data?.make_model || "";
+  $("carName").value = data?.make_model || data?.make || "";
   $("carYear").value = data?.year || "";
   $("carEngine").value = data?.engine || "";
   renderProfileProgress();
@@ -406,6 +406,9 @@ async function saveCar() {
   try {
     const payload = {
       user_id: user.id,
+      // U aktivnoj Supabase tabeli postoji i obavezna kolona "make".
+      // Čuvamo pun naziv u oba polja radi kompatibilnosti sa starom i novom šemom.
+      make: name,
       make_model: name,
       year,
       engine
