@@ -3650,6 +3650,21 @@ async function leaveMeetup(eventId) {
 
 /* UČITAVANJE OKUPLJANJA I PRIJAVLJENIH ČLANOVA */
 
+
+async function shareMeetup(event) {
+  if (!event?.id) return;
+  const url = new URL(window.location.href);
+  url.hash = "nr-meetup-" + event.id;
+  const details = [event.title || "NIGHT RIDERS okupljanje", event.city || "", event.starts_at ? new Date(event.starts_at).toLocaleString("sr-RS") : ""].filter(Boolean).join(" • ");
+  const payload = { title: "NIGHT RIDERS — " + (event.title || "okupljanje"), text: details, url: url.toString() };
+  if (navigator.share) {
+    try { await navigator.share(payload); return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url.toString()); message("Link okupljanja je kopiran!"); }
+  catch { window.prompt("Kopiraj link okupljanja:", url.toString()); }
+}
+
 async function loadMeetups() {
   const list = $("eventList");
   const home = $("homeEvents");
@@ -3839,6 +3854,13 @@ async function loadMeetups() {
     }
 
     card.appendChild(attendanceButton);
+
+    const shareEvent = document.createElement("button");
+    shareEvent.type = "button";
+    shareEvent.className = "nr-meetup-share secondary";
+    shareEvent.textContent = "↗ PODELI OKUPLJANJE";
+    shareEvent.addEventListener("click", () => shareMeetup(event));
+    card.appendChild(shareEvent);
 
     if (user && event.organizer_id === user.id) {
       const actions = document.createElement("div");
