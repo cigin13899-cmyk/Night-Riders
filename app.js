@@ -19,6 +19,12 @@ let chatProfiles = {};
 
 let editingEventId = null;
 
+/* NIGHT RIDERS OBAVEŠTENJA */
+
+let notifications = [];
+let notificationsChannel = null;
+let notificationsPanelOpen = false;
+
 const $ = id => document.getElementById(id);
 
 function message(text) {
@@ -120,6 +126,7 @@ async function login() {
 async function logout() {
   stopLiveWatcher();
   stopChatRealtime();
+  stopNotificationsRealtime();
 
   if (user) {
     await db.from("live_locations")
@@ -132,8 +139,10 @@ async function logout() {
   user = null;
   chatMessages = [];
   chatProfiles = {};
+  notifications = [];
 
   updateAccount();
+  renderNotifications();
 
   if ($("liveStatus")) {
     $("liveStatus").textContent = "LIVE je isključen.";
@@ -1761,9 +1770,7 @@ async function loadChatProfiles(messages) {
   (data || []).forEach(profile => {
     chatProfiles[profile.id] = profile;
   });
-}
-
-function renderChatMessages() {
+}function renderChatMessages() {
   const box = $("nrChatMessages");
   if (!box) return;
 
@@ -1980,7 +1987,9 @@ async function sendChatMessage() {
   } finally {
     button.disabled = false;
   }
-}/* OKUPLJANJA */
+}
+
+/* OKUPLJANJA */
 
 function resetMeetupForm() {
   editingEventId = null;
@@ -2157,8 +2166,6 @@ async function loadMeetups() {
       ? eventAttendees.some(attendee => attendee.user_id === user.id)
       : false;
 
-    /* KARTICA OKUPLJANJA */
-
     const card = document.createElement("div");
     card.className = "card";
 
@@ -2174,8 +2181,6 @@ async function loadMeetups() {
     description.textContent =
       `${event.description || ""}${event.organizer_name ? " • Organizator: " + event.organizer_name : ""}`;
 
-    /* BROJ PRIJAVLJENIH */
-
     const attendeeCount = document.createElement("p");
     attendeeCount.className = "notice";
     attendeeCount.style.cssText =
@@ -2183,8 +2188,6 @@ async function loadMeetups() {
 
     attendeeCount.textContent =
       "👥 PRIJAVLJENIH ČLANOVA: " + eventAttendees.length;
-
-    /* IMENA PRIJAVLJENIH */
 
     const attendeeNames = document.createElement("p");
     attendeeNames.className = "small";
@@ -2215,8 +2218,6 @@ async function loadMeetups() {
       attendeeNames
     );
 
-    /* DUGME ZA PRIJAVU ILI ODJAVU */
-
     const attendanceButton = document.createElement("button");
 
     attendanceButton.style.cssText =
@@ -2239,8 +2240,6 @@ async function loadMeetups() {
 
     card.appendChild(attendanceButton);
 
-    /* ORGANIZATOR MOŽE DA MENJA I BRIŠE SVOJE OKUPLJANJE */
-
     if (user && event.organizer_id === user.id) {
       const actions = document.createElement("div");
       actions.className = "row";
@@ -2261,8 +2260,6 @@ async function loadMeetups() {
     }
 
     list.appendChild(card);
-
-    /* PRIKAZ NA POČETNOJ STRANI */
 
     const homeCard = document.createElement("div");
     homeCard.className = "card";
@@ -2419,10 +2416,493 @@ async function createMeetup() {
     : "Okupljanje je objavljeno!");
 
   await loadMeetups();
-}/* UČITAVANJE APLIKACIJE */
+}
+
+/* =====================================================
+   NIGHT RIDERS — SISTEM OBAVEŠTENJA
+   ===================================================== */
+
+function notificationStyles() {
+  if ($("nrNotificationStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "nrNotificationStyles";
+
+  style.textContent = `
+    #nrNotificationBell {
+      position:fixed;
+      top:14px;
+      right:14px;
+      z-index:99990;
+      width:48px;
+      height:48px;
+      border-radius:50%;
+      border:2px solid #ef2638;
+      background:#101218;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 3px 15px rgba(0,0,0,.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    #nrNotificationBell:hover {
+      background:#641b26;
+    }
+
+    #nrNotificationBadge {
+      position:absolute;
+      top:-5px;
+      right:-5px;
+      min-width:19px;
+      height:19px;
+      padding:0 4px;
+      box-sizing:border-box;
+      border-radius:20px;
+      background:#ef2638;
+      color:white;
+      font-size:11px;
+      font-weight:900;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      border:2px solid #101218;
+    }
+
+    #nrNotificationPanel {
+      position:fixed;
+      top:70px;
+      right:12px;
+      z-index:99991;
+      width:min(370px,calc(100vw - 24px));
+      max-height:75vh;
+      overflow:hidden;
+      display:none;
+      flex-direction:column;
+      background:#111319;
+      border:1px solid #ef2638;
+      border-radius:13px;
+      color:white;
+      box-shadow:0 8px 30px rgba(0,0,0,.7);
+    }
+
+    #nrNotificationHeader {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:13px;
+      border-bottom:1px solid #353944;
+      background:#191c23;
+    }
+
+    #nrNotificationHeader strong {
+      font-size:15px;
+      color:white;
+    }
+
+    #nrNotificationHeader button {
+      padding:7px 9px;
+      font-size:11px;
+      border:0;
+      border-radius:6px;
+      background:#76202c;
+      color:white;
+      cursor:pointer;
+    }
+
+    #nrNotificationList {
+      overflow-y:auto;
+      padding:8px;
+    }
+
+    .nr-notification-item {
+      display:block;
+      width:100%;
+      text-align:left;
+      padding:12px;
+      margin-bottom:7px;
+      border:1px solid #343944;
+      border-radius:9px;
+      background:#1a1d25;
+      color:white;
+      cursor:pointer;
+      box-sizing:border-box;
+    }
+
+    .nr-notification-item.unread {
+      border-color:#ef2638;
+      background:#2b171d;
+    }
+
+    .nr-notification-item:hover {
+      background:#3a2028;
+    }
+
+    .nr-notification-title {
+      display:block;
+      font-weight:900;
+      font-size:13px;
+      margin-bottom:5px;
+      color:#ff6976;
+    }
+
+    .nr-notification-body {
+      display:block;
+      font-size:12px;
+      line-height:1.45;
+      overflow-wrap:anywhere;
+      color:#e1e1e1;
+    }
+
+    .nr-notification-date {
+      display:block;
+      margin-top:7px;
+      font-size:10px;
+      color:#9298a4;
+    }
+
+    .nr-notification-empty {
+      padding:20px 10px;
+      text-align:center;
+      color:#9da3ae;
+      font-size:13px;
+    }
+
+    @media(max-width:480px) {
+      #nrNotificationBell {
+        width:44px;
+        height:44px;
+        top:10px;
+        right:10px;
+      }
+
+      #nrNotificationPanel {
+        top:62px;
+        right:8px;
+        width:calc(100vw - 16px);
+        max-height:70vh;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function createNotificationInterface() {
+  notificationStyles();
+
+  if (!$("nrNotificationBell")) {
+    const bell = document.createElement("button");
+    bell.id = "nrNotificationBell";
+    bell.type = "button";
+    bell.title = "Obaveštenja";
+    bell.setAttribute("aria-label", "Otvori obaveštenja");
+    bell.textContent = "🔔";
+
+    const badge = document.createElement("span");
+    badge.id = "nrNotificationBadge";
+    bell.appendChild(badge);
+
+    bell.addEventListener("click", () => {
+      notificationsPanelOpen = !notificationsPanelOpen;
+      renderNotifications();
+    });
+
+    document.body.appendChild(bell);
+  }
+
+  if (!$("nrNotificationPanel")) {
+    const panel = document.createElement("div");
+    panel.id = "nrNotificationPanel";
+
+    const header = document.createElement("div");
+    header.id = "nrNotificationHeader";
+
+    const heading = document.createElement("strong");
+    heading.textContent = "🔔 OBAVEŠTENJA";
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:6px;";
+
+    const markAll = document.createElement("button");
+    markAll.type = "button";
+    markAll.textContent = "PROČITAJ SVE";
+    markAll.addEventListener("click", markAllNotificationsRead);
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "✕";
+    close.addEventListener("click", () => {
+      notificationsPanelOpen = false;
+      renderNotifications();
+    });
+
+    actions.append(markAll, close);
+    header.append(heading, actions);
+
+    const list = document.createElement("div");
+    list.id = "nrNotificationList";
+
+    panel.append(header, list);
+    document.body.appendChild(panel);
+  }
+
+  renderNotifications();
+}
+
+function notificationDate(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("sr-RS", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function renderNotifications() {
+  const badge = $("nrNotificationBadge");
+  const panel = $("nrNotificationPanel");
+  const list = $("nrNotificationList");
+
+  if (!badge || !panel || !list) return;
+
+  const unreadCount = notifications.filter(item => !item.is_read).length;
+
+  badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+  badge.style.display = unreadCount ? "flex" : "none";
+
+  panel.style.display = notificationsPanelOpen ? "flex" : "none";
+
+  list.replaceChildren();
+
+  if (!user) {
+    const empty = document.createElement("div");
+    empty.className = "nr-notification-empty";
+    empty.textContent = "Prijavi se da bi video svoja obaveštenja.";
+    list.appendChild(empty);
+    return;
+  }
+
+  if (!notifications.length) {
+    const empty = document.createElement("div");
+    empty.className = "nr-notification-empty";
+    empty.textContent = "Trenutno nemaš obaveštenja.";
+    list.appendChild(empty);
+    return;
+  }
+
+  notifications.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className =
+      "nr-notification-item" + (!item.is_read ? " unread" : "");
+
+    const title = document.createElement("span");
+    title.className = "nr-notification-title";
+    title.textContent =
+      (!item.is_read ? "● " : "") + (item.title || "NIGHT RIDERS");
+
+    const body = document.createElement("span");
+    body.className = "nr-notification-body";
+    body.textContent = item.body || "";
+
+    const date = document.createElement("span");
+    date.className = "nr-notification-date";
+    date.textContent = notificationDate(item.created_at);
+
+    button.append(title, body, date);
+
+    button.addEventListener("click", () => openNotification(item));
+
+    list.appendChild(button);
+  });
+}
+
+async function loadNotifications() {
+  if (!user) {
+    notifications = [];
+    renderNotifications();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("notifications")
+    .select("id,user_id,actor_id,type,title,body,reference_id,is_read,created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error("Učitavanje obaveštenja:", error);
+    message("Obaveštenja nisu učitana: " + error.message);
+    return;
+  }
+
+  notifications = data || [];
+  renderNotifications();
+}
+
+async function markNotificationRead(notificationId) {
+  if (!user || !notificationId) return;
+
+  const item = notifications.find(notification =>
+    notification.id === notificationId
+  );
+
+  if (!item || item.is_read) return;
+
+  const { error } = await db
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("id", notificationId)
+    .eq("user_id", user.id);
+
+  if (error) {
+    console.error("Označavanje obaveštenja:", error);
+    message("Obaveštenje nije označeno kao pročitano.");
+    return;
+  }
+
+  item.is_read = true;
+  renderNotifications();
+}
+
+async function markAllNotificationsRead() {
+  if (!user) return;
+
+  const unread = notifications.some(item => !item.is_read);
+
+  if (!unread) {
+    message("Nema nepročitanih obaveštenja.");
+    return;
+  }
+
+  const { error } = await db
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("user_id", user.id)
+    .eq("is_read", false);
+
+  if (error) {
+    message("Obaveštenja nisu označena: " + error.message);
+    return;
+  }
+
+  notifications.forEach(item => {
+    item.is_read = true;
+  });
+
+  renderNotifications();
+  message("Sva obaveštenja su označena kao pročitana.");
+}
+
+async function openNotification(item) {
+  if (!item) return;
+
+  await markNotificationRead(item.id);
+
+  notificationsPanelOpen = false;
+  renderNotifications();
+
+  const type = String(item.type || "").toLowerCase();
+
+  if (
+    type.includes("chat") ||
+    type.includes("message")
+  ) {
+    showTab("community");
+    return;
+  }
+
+  if (
+    type.includes("meetup") ||
+    type.includes("event") ||
+    type.includes("attendance") ||
+    type.includes("join")
+  ) {
+    showTab("events");
+    return;
+  }
+
+  if (item.reference_id) {
+    showTab("events");
+  }
+}
+
+function startNotificationsRealtime() {
+  if (!user || notificationsChannel) return;
+
+  notificationsChannel = db
+    .channel("night-riders-notifications-" + user.id)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: "user_id=eq." + user.id
+      },
+      payload => {
+        const incoming = payload.new;
+
+        if (!incoming?.id) return;
+
+        if (notifications.some(item => item.id === incoming.id)) {
+          return;
+        }
+
+        notifications.unshift(incoming);
+        notifications = notifications.slice(0, 100);
+
+        renderNotifications();
+
+        message("🔔 Imaš novo NIGHT RIDERS obaveštenje!");
+      }
+    )
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR") {
+        console.error("Obaveštenja Realtime greška.");
+      }
+
+      if (status === "TIMED_OUT") {
+        console.warn("Obaveštenja Realtime veza je istekla.");
+      }
+    });
+}
+
+function stopNotificationsRealtime() {
+  if (notificationsChannel) {
+    db.removeChannel(notificationsChannel);
+    notificationsChannel = null;
+  }
+}
+
+/* UČITAVANJE APLIKACIJE */
 
 async function loadEverything() {
   updateAccount();
+
+  createNotificationInterface();
+
+  if (user) {
+    await loadNotifications();
+    startNotificationsRealtime();
+  } else {
+    stopNotificationsRealtime();
+    notifications = [];
+    notificationsPanelOpen = false;
+    renderNotifications();
+  }
 
   await Promise.all([
     loadMeetups(),
@@ -2527,6 +3007,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   initializeMap();
   createChatInterface();
+  createNotificationInterface();
   connectApp();
 
   $("installBtn")?.addEventListener("click", async () => {
@@ -2566,11 +3047,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!user) {
       stopLiveWatcher();
       stopChatRealtime();
+      stopNotificationsRealtime();
 
       chatMessages = [];
       chatProfiles = {};
+      notifications = [];
+      notificationsPanelOpen = false;
 
       resetMeetupForm();
+      renderNotifications();
     }
 
     updateAccount();
