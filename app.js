@@ -4645,6 +4645,14 @@ function renderNotifications() {
 
   const unreadCount = notifications.filter(item => !item.is_read).length;
 
+  const navBadge = $("nrNavNotificationBadge");
+  if (navBadge) {
+    navBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    navBadge.style.display = unreadCount ? "block" : "none";
+    navBadge.title = unreadCount + " nepročitanih obaveštenja";
+    navBadge.setAttribute("aria-label", unreadCount + " nepročitanih obaveštenja");
+  }
+
   badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
   badge.style.display = unreadCount ? "flex" : "none";
 
