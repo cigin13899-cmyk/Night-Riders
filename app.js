@@ -2904,7 +2904,7 @@ async function loadMeetups() {
     console.error("Greška prijavljenih članova:", attendeeError);
     message("Okupljanja su učitana, ali prijavljeni članovi nisu: " + attendeeError.message);
   } else {
-    attendees = attendeeData || [];
+    attendees = (attendeeData || []).filter(attendee => !blockedUserIds.has(attendee.user_id));
   }
 
   /* Grupisanje članova po okupljanju */
