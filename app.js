@@ -2021,6 +2021,7 @@ function openCrewProfile(member, car, visits = 0) {
   panel.appendChild(makeInfo("ČLAN OD", joined));
 
   if (user && member.id !== user.id) {
+    addFriendControls(member, panel).catch(error => console.error("NIGHT FRIENDS:", error));
     const moderation = document.createElement("div");
     moderation.className = "nr-chat-moderation";
     moderation.style.cssText = "margin-top:14px;";
@@ -2051,6 +2052,85 @@ function openCrewProfile(member, car, visits = 0) {
   });
   overlay.appendChild(panel);
   document.body.appendChild(overlay);
+}
+
+async function addFriendControls(member, panel) {
+  if (!user || !member?.id || member.id === user.id) return;
+  const host = document.createElement("div");
+  host.style.cssText = "display:grid;gap:8px;margin:14px 0;padding:12px;background:#10131a;border:1px solid #343b49;border-radius:10px;";
+  const heading = document.createElement("b");
+  heading.textContent = "NIGHT FRIENDS";
+  heading.style.cssText = "color:#ff7782;font-size:11px;letter-spacing:1.5px;";
+  const status = document.createElement("p");
+  status.className = "muted small";
+  status.textContent = "Proveravam status prijateljstva…";
+  host.append(heading, status);
+  const moderation = panel.querySelector(".nr-chat-moderation");
+  panel.insertBefore(host, moderation || panel.lastElementChild);
+
+  const addButton = (label, action, secondary = false) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = label;
+    el.style.cssText = "width:100%;margin:0;padding:11px;background:" + (secondary ? "#242936" : "linear-gradient(110deg,#a71929,#ef2638)") + ";";
+    el.addEventListener("click", action);
+    host.appendChild(el);
+  };
+
+  const refresh = async () => {
+    host.querySelectorAll("button").forEach(el => el.remove());
+    const low = user.id < member.id ? user.id : member.id;
+    const high = user.id < member.id ? member.id : user.id;
+    const [friendResult, requestResult] = await Promise.all([
+      db.from("friendships").select("user_low").eq("user_low", low).eq("user_high", high).maybeSingle(),
+      db.from("friend_requests").select("id,requester_id,recipient_id")
+        .eq("status", "pending")
+        .or("and(requester_id.eq." + user.id + ",recipient_id.eq." + member.id + "),and(requester_id.eq." + member.id + ",recipient_id.eq." + user.id + ")")
+        .maybeSingle()
+    ]);
+    if (friendResult.error || requestResult.error) {
+      status.textContent = "NIGHT FRIENDS nije dostupan. Proveri da li je SQL aktiviran.";
+      console.warn("NIGHT FRIENDS:", friendResult.error || requestResult.error);
+      return;
+    }
+    if (friendResult.data) {
+      status.textContent = "Već ste NIGHT FRIENDS.";
+      return;
+    }
+    const request = requestResult.data;
+    if (request?.requester_id === user.id) {
+      status.textContent = "Zahtev za prijateljstvo je poslat.";
+      addButton("OTKAŽI ZAHTEV", async () => {
+        const { error } = await db.from("friend_requests").update({status:"cancelled"}).eq("id", request.id);
+        if (error) return message("Greška: " + error.message);
+        await refresh();
+      }, true);
+      return;
+    }
+    if (request?.recipient_id === user.id) {
+      status.textContent = "Ovaj član ti je poslao zahtev za prijateljstvo.";
+      addButton("PRIHVATI ZAHTEV", async () => {
+        const { error } = await db.from("friend_requests").update({status:"accepted"}).eq("id", request.id);
+        if (error) return message("Greška: " + error.message);
+        status.textContent = "Zahtev prihvaćen. Sada ste NIGHT FRIENDS.";
+        host.querySelectorAll("button").forEach(el => el.remove());
+      });
+      addButton("ODBIJ ZAHTEV", async () => {
+        const { error } = await db.from("friend_requests").update({status:"declined"}).eq("id", request.id);
+        if (error) return message("Greška: " + error.message);
+        await refresh();
+      }, true);
+      return;
+    }
+    status.textContent = "Poveži se sa ovim članom.";
+    addButton("＋ DODAJ PRIJATELJA", async () => {
+      const { error } = await db.from("friend_requests").insert({requester_id:user.id,recipient_id:member.id});
+      if (error) return message(error.code === "23505" ? "Zahtev već postoji." : "Zahtev nije poslat: " + error.message);
+      message("Zahtev za prijateljstvo je poslat.");
+      await refresh();
+    });
+  };
+  await refresh();
 }
 
 async function loadMembers() {
