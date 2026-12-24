@@ -1925,8 +1925,7 @@ async function loadMembers() {
     memberCard.parentElement.insertBefore(rankHost, memberCard);
   }
 
-  const memberCard = list.closest(".card");
-  if (!memberCard) return;
+  if (!list.closest(".card")) return;
   $("nrMemberSearch")?.remove();
   $("nrMemberCount")?.remove();
 
