@@ -2307,6 +2307,28 @@ async function loadSocialFeed() {
 
 /* ČLANOVI */
 
+
+async function shareCrewProfile(member) {
+  if (!member?.id) return;
+  const url = new URL(window.location.href);
+  url.hash = "nr-member-" + member.id;
+  const payload = {
+    title: "NIGHT RIDERS — " + (member.display_name || "Član zajednice"),
+    text: [member.display_name || "NIGHT RIDERS član", member.city || ""].filter(Boolean).join(" • "),
+    url: url.toString()
+  };
+  if (navigator.share) {
+    try { await navigator.share(payload); return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    message("Link profila je kopiran!");
+  } catch {
+    window.prompt("Kopiraj link profila:", url.toString());
+  }
+}
+
 function openCrewProfile(member, car, visits = 0) {
   $("nrCrewProfileOverlay")?.remove();
 
@@ -2354,6 +2376,12 @@ function openCrewProfile(member, car, visits = 0) {
   identityText.append(name, city);
   identity.append(avatar, identityText);
 
+  const shareProfile = document.createElement("button");
+  shareProfile.type = "button";
+  shareProfile.className = "nr-crew-share";
+  shareProfile.textContent = "↗ PODELI PROFIL";
+  shareProfile.addEventListener("click", () => shareCrewProfile(member));
+
   const divider = document.createElement("div");
   divider.style.cssText = "height:1px;background:#30343e;margin:4px 0 14px;";
 
@@ -2373,7 +2401,7 @@ function openCrewProfile(member, car, visits = 0) {
   const carText = car
     ? [car.make_model, car.year, car.engine].filter(Boolean).join(" • ")
     : "Član još nije dodao automobil.";
-  panel.append(top, identity, divider);
+  panel.append(top, identity, shareProfile, divider);
   panel.appendChild(makeInfo("GARAGE / AUTOMOBIL", carText));
   panel.appendChild(makeInfo("NIGHT MEETUPS / DOLASCI", String(visits) + (visits === 1 ? " okupljanje" : " okupljanja")));
   panel.appendChild(makeInfo("O ČLANU", member.bio || "Ovaj član još nije dodao opis."));
@@ -2980,6 +3008,7 @@ async function loadMembers() {
     filtered.forEach((member, index) => {
       const card = document.createElement("article");
       card.className = "member-item nr-member-card";
+      card.id = "nr-member-" + member.id;
 
     const cover = document.createElement("div");
     cover.className = "nr-member-cover";
@@ -3059,6 +3088,18 @@ async function loadMembers() {
 
   search.addEventListener("input", () => renderMemberCards(search.value));
   renderMemberCards("");
+
+  if (window.location.hash.startsWith("#nr-member-")) {
+    const memberId = decodeURIComponent(window.location.hash.slice("#nr-member-".length));
+    const member = visibleMembers.find(item => item.id === memberId);
+    if (member) {
+      window.setTimeout(() => {
+        const card = document.getElementById("nr-member-" + memberId);
+        card?.scrollIntoView({ behavior: "smooth", block: "center" });
+        openCrewProfile(member, carByUser[member.id], attendanceByUser[member.id] || 0);
+      }, 180);
+    }
+  }
 }
 
 /* NIGHT CHAT — NOVA VERZIJA */
