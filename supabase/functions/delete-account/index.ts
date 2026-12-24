@@ -94,6 +94,7 @@ Deno.serve(async (req) => {
     await deleteRows("blocked_users", "blocker_id");
     await deleteRows("blocked_users", "blocked_user_id");
     await deleteRows("user_reports", "reporter_id");
+    await deleteRows("user_reports", "reported_user_id");
 
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
