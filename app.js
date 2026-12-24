@@ -955,6 +955,28 @@ async function saveGaragePhotoOrder(photos) {
   return true;
 }
 
+
+async function shareGarageCar(car) {
+  if (!car?.id) return;
+  const url = new URL(window.location.href);
+  url.hash = "nr-car-" + car.id;
+  const payload = {
+    title: "NIGHT RIDERS GARAGE — " + (car.make_model || "Automobil"),
+    text: [car.make_model || "Automobil", car.year || "", car.engine || ""].filter(Boolean).join(" • "),
+    url: url.toString()
+  };
+  if (navigator.share) {
+    try { await navigator.share(payload); return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    message("Link automobila je kopiran!");
+  } catch {
+    window.prompt("Kopiraj link automobila:", url.toString());
+  }
+}
+
 async function openGarageProfile(carId) {
   garageStyles();
   closeGarageProfile();
@@ -1009,6 +1031,12 @@ async function openGarageProfile(carId) {
   details.textContent =
     [car.year, car.engine].filter(Boolean).join(" • ") ||
     "Detalji nisu navedeni.";
+
+  const shareCar = document.createElement("button");
+  shareCar.type = "button";
+  shareCar.className = "nr-garage-share";
+  shareCar.textContent = "↗ PODELI AUTOMOBIL";
+  shareCar.addEventListener("click", () => shareGarageCar(car));
 
   const cover = document.createElement("img");
   cover.className = "nr-garage-cover";
@@ -1170,6 +1198,7 @@ async function openGarageProfile(carId) {
     title,
     owner,
     details,
+    shareCar,
     cover,
     descriptionHeading,
     description,
@@ -1559,6 +1588,7 @@ async function loadGarage() {
     }
 
     card.dataset.carId = String(car.id);
+    card.id = "nr-car-" + car.id;
     card.dataset.search = [
       car.make_model, car.year, car.engine, car.description, names[car.user_id]
     ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
@@ -1590,6 +1620,17 @@ async function loadGarage() {
   };
   garageSearch.addEventListener("input", filterGarage);
   filterGarage();
+
+  if (window.location.hash.startsWith("#nr-car-")) {
+    const carId = decodeURIComponent(window.location.hash.slice("#nr-car-".length));
+    const car = visibleCars.find(item => String(item.id) === carId);
+    if (car) {
+      window.setTimeout(() => {
+        document.getElementById("nr-car-" + carId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        openGarageProfile(carId);
+      }, 180);
+    }
+  }
 }
 
 function setupGaragePhotoPreview() {
