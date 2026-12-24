@@ -59,6 +59,7 @@ function showTab(tab) {
   if (tab === "garage") loadGarage();
 
   if (tab === "community") {
+    loadPrivateInbox();
     loadMembers();
     loadChat();
     loadSocialFeed();
@@ -2159,6 +2160,167 @@ async function showPrivateMessages(conversation, member) {
   privateMessageChannel = db.channel("nr-private-" + conversation.id)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "private_messages", filter: "conversation_id=eq." + conversation.id }, () => load())
     .subscribe();
+}
+
+async function loadPrivateInbox() {
+  const host = $("nrPrivateInbox");
+  if (!host) return;
+  host.replaceChildren();
+
+  if (!user) {
+    host.textContent = "Prijavi se da vidiš prijatelje i privatne razgovore.";
+    return;
+  }
+
+  const heading = document.createElement("p");
+  heading.className = "notice";
+  heading.textContent = "Učitavam prijatelje i razgovore…";
+  host.appendChild(heading);
+
+  const [conversationResult, requestResult] = await Promise.all([
+    db.from("private_conversations")
+      .select("id,user_low,user_high")
+      .or("user_low.eq." + user.id + ",user_high.eq." + user.id),
+    db.from("friend_requests")
+      .select("id,requester_id,recipient_id,created_at")
+      .eq("recipient_id", user.id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+  ]);
+
+  if (conversationResult.error || requestResult.error) {
+    host.textContent = "NIGHT FRIENDS trenutno nije moguće učitati. " +
+      (conversationResult.error || requestResult.error).message;
+    return;
+  }
+
+  const conversations = conversationResult.data || [];
+  const requests = requestResult.data || [];
+  const otherIds = [...new Set([
+    ...conversations.map(row => row.user_low === user.id ? row.user_high : row.user_low),
+    ...requests.map(row => row.requester_id)
+  ])];
+
+  let profiles = [];
+  if (otherIds.length) {
+    const result = await db.from("profiles")
+      .select("id,display_name,city,avatar_path")
+      .in("id", otherIds);
+    if (result.error) {
+      host.textContent = "Profili prijatelja nisu učitani: " + result.error.message;
+      return;
+    }
+    profiles = result.data || [];
+  }
+  const profileById = Object.fromEntries(profiles.map(profile => [profile.id, profile]));
+
+  let recentMessages = [];
+  if (conversations.length) {
+    const result = await db.from("private_messages")
+      .select("conversation_id,body,created_at,sender_id")
+      .in("conversation_id", conversations.map(row => row.id))
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (result.error) {
+      console.warn("NIGHT INBOX poruke:", result.error);
+    } else {
+      recentMessages = result.data || [];
+    }
+  }
+  const latestByConversation = {};
+  recentMessages.forEach(row => {
+    if (!latestByConversation[row.conversation_id]) {
+      latestByConversation[row.conversation_id] = row;
+    }
+  });
+
+  host.replaceChildren();
+  const addSection = (titleText, emptyText) => {
+    const section = document.createElement("div");
+    section.style.cssText = "display:grid;gap:8px;margin-top:12px;";
+    const title = document.createElement("b");
+    title.textContent = titleText;
+    title.style.cssText = "font-size:11px;letter-spacing:1px;color:#ff7782;";
+    section.appendChild(title);
+    const empty = document.createElement("p");
+    empty.className = "muted small";
+    empty.textContent = emptyText;
+    section.appendChild(empty);
+    host.appendChild(section);
+    return { section, empty };
+  };
+
+  const requestSection = addSection("ZAHTEVI ZA PRIJATELJSTVO", "Nema novih zahteva.");
+  requests.forEach(request => {
+    const profile = profileById[request.requester_id] || {};
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;background:#171b24;border:1px solid #343b49;border-radius:8px;";
+    const name = document.createElement("span");
+    name.textContent = profile.display_name || "NIGHT RIDERS član";
+    name.style.cssText = "flex:1;min-width:110px;font-weight:800;";
+    const accept = document.createElement("button");
+    accept.type = "button";
+    accept.textContent = "PRIHVATI";
+    accept.style.cssText = "width:auto;margin:0;padding:8px 10px;";
+    accept.addEventListener("click", async () => {
+      accept.disabled = true;
+      const result = await db.from("friend_requests")
+        .update({ status: "accepted" }).eq("id", request.id);
+      if (result.error) {
+        accept.disabled = false;
+        return message("Zahtev nije prihvaćen: " + result.error.message);
+      }
+      message("Sada ste NIGHT FRIENDS.");
+      await Promise.all([loadPrivateInbox(), loadMembers()]);
+    });
+    const decline = document.createElement("button");
+    decline.type = "button";
+    decline.textContent = "ODBIJ";
+    decline.className = "secondary";
+    decline.style.cssText = "width:auto;margin:0;padding:8px 10px;";
+    decline.addEventListener("click", async () => {
+      decline.disabled = true;
+      const result = await db.from("friend_requests")
+        .update({ status: "declined" }).eq("id", request.id);
+      if (result.error) {
+        decline.disabled = false;
+        return message("Zahtev nije odbijen: " + result.error.message);
+      }
+      await loadPrivateInbox();
+    });
+    row.append(name, accept, decline);
+    requestSection.empty.remove();
+    requestSection.section.appendChild(row);
+  });
+
+  const conversationSection = addSection("PRIVATNI RAZGOVORI", "Još nemaš privatnih razgovora.");
+  conversations.forEach(conversation => {
+    const otherId = conversation.user_low === user.id ? conversation.user_high : conversation.user_low;
+    const profile = profileById[otherId] || {};
+    const latest = latestByConversation[conversation.id];
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "secondary";
+    row.style.cssText = "display:flex;flex-direction:column;align-items:flex-start;text-align:left;margin:0;padding:11px;background:#171b24;border:1px solid #343b49;";
+    const name = document.createElement("strong");
+    name.textContent = profile.display_name || "NIGHT RIDERS član";
+    const preview = document.createElement("small");
+    preview.style.cssText = "display:block;color:#aeb4c0;margin-top:4px;font-weight:400;overflow-wrap:anywhere;";
+    preview.textContent = latest
+      ? (latest.sender_id === user.id ? "Ti: " : "") + latest.body
+      : "Otvori razgovor";
+    row.append(name, preview);
+    row.addEventListener("click", () => showPrivateMessages(conversation, profile));
+    conversationSection.empty.remove();
+    conversationSection.section.appendChild(row);
+  });
+
+  if (!conversations.length && !requests.length) {
+    const note = document.createElement("p");
+    note.className = "muted small";
+    note.textContent = "Dodaj prijatelje iz profila članova da započneš privatne razgovore.";
+    host.appendChild(note);
+  }
 }
 
 async function addFriendControls(member, panel) {
