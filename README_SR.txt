@@ -62,3 +62,6 @@ DOKUMENTI ZA OBJAVLJIVANJE
 - PLAY_CONSOLE_CHECKLIST_SR.txt — koraci za privatnost, Data Safety, UGC, testiranje i potpisivanje.
 - assets/logo.svg i assets/feature-graphic.svg — izvorni store grafički materijal.
 - .github/workflows/store-assets.yml — generiše PNG ikonu 512×512 i feature graphic 1024×500 kao GitHub Actions artifact.
+
+- ANDROID_SIGNING_GUIDE_SR.txt — bezbedno generisanje upload keystore-a i podešavanje GitHub Actions secrets.
+- Android LIVE koristi samo približnu lokaciju (zaokruženu na tri decimale) i coarse location permission; ne traži fine/background location permission.
