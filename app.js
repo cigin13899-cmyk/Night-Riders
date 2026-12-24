@@ -5111,7 +5111,7 @@ async function loadNightWorldModule(key) {
       actions.appendChild(del);
     }
     if(actions.childElementCount)card.appendChild(actions);
-    card.dataset.search=[title.textContent,meta.textContent,detail.textContent,item.make_model||"",item.start_point||"",item.end_point||"",item.contact||"",item.city||""].join(" ").toLocaleLowerCase("sr");
+    card.dataset.search=[title.textContent,meta.textContent,detail.textContent,item.make_model||"",item.start_point||"",item.end_point||"",item.contact||"",item.city||"",item.category||"",item.listing_type||"",item.status||"",item.price!=null?String(item.price):"",item.distance_km!=null?String(item.distance_km):""].join(" ").toLocaleLowerCase("sr");
     list.appendChild(card);
   }
   filterWorldItems();
