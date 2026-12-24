@@ -73,10 +73,12 @@ function showTab(tab) {
     announcement.textContent = heading?.textContent?.trim() || "NIGHT RIDERS";
   }
 
-  if (tab === "home") {
-    loadHomeDashboard();
+  if (tab === "home") loadHomeDashboard();
+
+  if (tab === "mapView") {
+    if (!map) initializeMap();
     if (map) {
-      setTimeout(() => map.invalidateSize(), 150);
+      setTimeout(() => map.invalidateSize(), 180);
       loadLiveLocations();
     }
   }
