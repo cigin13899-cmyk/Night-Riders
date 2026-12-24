@@ -4436,10 +4436,11 @@ async function loadHomeDashboard() {
   Object.values(values).forEach(node => { if (node) node.textContent = "…"; });
 
   const now = new Date().toISOString();
-  const [members, cars, live, events] = await Promise.all([
+  const [members, cars, live, eventCount, events] = await Promise.all([
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("garage_cars").select("id", { count: "exact", head: true }),
     db.from("live_locations").select("user_id", { count: "exact", head: true }).gt("share_until", now),
+    db.from("events").select("id", { count: "exact", head: true }).eq("status", "published").gte("starts_at", now),
     db.from("events").select("id,title,city,starts_at,organizer_name").eq("status", "published").gte("starts_at", now).order("starts_at", { ascending: true }).limit(3)
   ]);
 
@@ -4447,7 +4448,7 @@ async function loadHomeDashboard() {
     [values.members, members],
     [values.cars, cars],
     [values.live, live],
-    [values.events, events]
+    [values.events, eventCount]
   ];
   counts.forEach(([node, result]) => {
     if (node) node.textContent = result.error ? "—" : String(result.count ?? 0);
