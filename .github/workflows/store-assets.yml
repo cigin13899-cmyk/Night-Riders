@@ -2,6 +2,12 @@ name: NIGHT RIDERS Google Play Store Assets
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/logo.svg'
+      - 'assets/feature-graphic.svg'
+      - '.github/workflows/store-assets.yml'
 
 permissions:
   contents: read
