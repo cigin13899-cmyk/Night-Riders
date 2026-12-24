@@ -37,6 +37,7 @@ jobs:
           test -s sw.js
           test -s config.js
           test -s night_riders_world.sql
+          test -s night_riders_world_automation.sql
           node --check app.js
 
       - name: Check NIGHT RIDERS premium features
@@ -53,7 +54,7 @@ jobs:
           const requiredApp = [
             'loadHomeDashboard', 'centerMapOnMe',
             'getGarageFavorites', 'toggleGarageFavorite',
-            'shareSocialPost', 'filterSocialFeed', 'shareMeetup', 'shareCrewProfile', 'shareGarageCar', 'sharedLink.startsWith("#nr-car-")', 'loadNightWorldSpecial', 'nr_battle_entries', 'nr_battle_votes', 'NIGHT RIDERS RANKING'
+            'shareSocialPost', 'filterSocialFeed', 'shareMeetup', 'shareCrewProfile', 'shareGarageCar', 'sharedLink.startsWith("#nr-car-")', 'loadNightWorldSpecial', 'nr_battle_entries', 'nr_battle_votes', 'NIGHT RIDERS RANKING', 'nr_build_updates', 'image_path', 'OBJAVI STORY', 'OZNAČI KAO PRODATO'
           ];
           for (const id of requiredHtml) {
             if (!html.includes(id)) throw new Error('Missing HTML feature: ' + id);
@@ -64,5 +65,9 @@ jobs:
           if (!/CACHE_NAME = "night-riders-v[0-9]+"/.test(sw)) {
             throw new Error('Service worker cache version is missing.');
           }
-          console.log('NIGHT RIDERS core and World schema files verified.');
+          const automationSql = fs.readFileSync('night_riders_world_automation.sql', 'utf8');
+          for (const token of ['nr_award_world_achievement', 'nr_award_meet_attendance', 'first_build', 'first_route', 'first_battle', 'crew_founder', 'meet_10']) {
+            if (!automationSql.includes(token)) throw new Error('Missing achievement automation: ' + token);
+          }
+          console.log('NIGHT RIDERS core, World and achievement automation verified.');
           NODE
