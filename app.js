@@ -1925,9 +1925,52 @@ async function loadMembers() {
     memberCard.parentElement.insertBefore(rankHost, memberCard);
   }
 
-  data.forEach((member, index) => {
-    const card = document.createElement("article");
-    card.className = "member-item nr-member-card";
+  const memberCard = list.closest(".card");
+  if (!memberCard) return;
+  $("nrMemberSearch")?.remove();
+  $("nrMemberCount")?.remove();
+
+  const search = document.createElement("input");
+  search.id = "nrMemberSearch";
+  search.className = "field";
+  search.type = "search";
+  search.maxLength = 100;
+  search.placeholder = "Pretraži članove, grad ili automobil...";
+  search.setAttribute("aria-label", "Pretraga članova, gradova i automobila");
+
+  const count = document.createElement("p");
+  count.id = "nrMemberCount";
+  count.className = "notice";
+  count.style.margin = "8px 0 12px";
+
+  list.parentElement.insertBefore(search, list);
+  list.parentElement.insertBefore(count, list);
+
+  const renderMemberCards = query => {
+    const normalized = query.trim().toLocaleLowerCase("sr");
+    const filtered = data.filter(member => {
+      const car = carByUser[member.id];
+      const searchable = [
+        member.display_name, member.city, member.bio,
+        car?.make_model, car?.year, car?.engine
+      ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
+      return searchable.includes(normalized);
+    });
+
+    list.replaceChildren();
+    count.textContent = filtered.length + " / " + data.length + " ČLANOVA PRIKAZANO";
+
+    if (!filtered.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted small";
+      empty.textContent = "Nema članova koji odgovaraju pretrazi.";
+      list.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((member, index) => {
+      const card = document.createElement("article");
+      card.className = "member-item nr-member-card";
 
     const cover = document.createElement("div");
     cover.className = "nr-member-cover";
@@ -1985,9 +2028,13 @@ async function loadMembers() {
     rank.textContent = "ČLAN #" + String(index + 1).padStart(3, "0");
 
     cover.appendChild(rank);
-    card.append(cover, info, body);
-    list.appendChild(card);
-  });
+      card.append(cover, info, body);
+      list.appendChild(card);
+    });
+  };
+
+  search.addEventListener("input", () => renderMemberCards(search.value));
+  renderMemberCards("");
 }
 
 /* NIGHT CHAT — NOVA VERZIJA */
