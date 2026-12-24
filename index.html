@@ -376,6 +376,67 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
 }
 @media(max-width:380px){.tag{display:none!important}.hero{min-height:390px!important}.feature{min-height:140px!important}}
 
+
+/* NIGHT RIDERS — FULL HOMEPAGE REDESIGN */
+.nr-home-hero{min-height:610px;position:relative;isolation:isolate;overflow:hidden;margin:0 0 54px;border:1px solid #4b2730;border-radius:3px 24px 3px 24px;background:#07080b url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=92") center 54%/cover no-repeat;box-shadow:0 28px 80px #000c,0 0 50px #ff17351c}
+.nr-home-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#050609 0%,rgba(5,6,9,.96) 20%,rgba(5,6,9,.76) 43%,rgba(5,6,9,.12) 100%),linear-gradient(0deg,#050609 0%,transparent 40%),linear-gradient(135deg,rgba(255,23,53,.16),transparent 50%)}
+.nr-home-hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background:repeating-linear-gradient(125deg,transparent 0 75px,#fff 76px,#fff 77px)}
+.nr-hero-top,.nr-hero-bottom{position:absolute;left:30px;right:30px;display:flex;align-items:center;gap:14px;color:#c5c6cb;font-size:9px;font-weight:900;letter-spacing:2.2px}
+.nr-hero-top{top:25px}.nr-hero-bottom{bottom:20px;justify-content:space-between;color:#888d98;font-size:8px;letter-spacing:1.5px}
+.nr-top-line{height:1px;width:55px;background:#ff1735}
+.nr-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff2441;box-shadow:0 0 12px #ff1735;vertical-align:middle}
+.nr-hero-copy{padding:100px 48px 78px;max-width:760px}
+.nr-kicker{font-size:11px;color:#ff687b;font-weight:950;letter-spacing:4px}
+.nr-home-hero h1{font-size:clamp(76px,12vw,145px);line-height:.76;letter-spacing:-9px;font-weight:1000;font-style:italic;margin:26px 0 28px;text-shadow:0 10px 40px #000}
+.nr-home-hero h1 em{color:#ff1735;font-style:italic}
+.nr-home-hero h1 i{color:#fff;font-style:normal}
+.nr-hero-lead{font-size:16px;line-height:1.8;color:#d5d6dc;letter-spacing:.2px}
+.nr-hero-lead strong{color:#fff}
+.nr-hero-actions{display:flex;align-items:center;gap:12px;margin-top:25px;flex-wrap:wrap}
+.nr-primary-cta,.nr-ghost-cta{width:auto;margin:0;padding:16px 22px;border-radius:2px;font-size:10px;letter-spacing:1.2px;font-weight:1000}
+.nr-primary-cta{background:linear-gradient(110deg,#ff1735,#a70921)!important;box-shadow:0 8px 28px #ff17354a}
+.nr-primary-cta span{font-size:16px;margin-left:18px}
+.nr-ghost-cta{background:#11151dcc!important;border:1px solid #555b66;color:#fff}
+.nr-hero-metrics{display:flex;gap:36px;margin-top:39px}
+.nr-hero-metrics>div{padding-left:13px;border-left:2px solid #ff1735}
+.nr-hero-metrics b{display:block;font-size:25px;font-style:italic;letter-spacing:-1px}
+.nr-hero-metrics b span:not(.nr-live-dot){color:#ff1735}
+.nr-hero-metrics small{display:block;margin-top:3px;font-size:8px;color:#a6a9b2;font-weight:900;letter-spacing:1.5px}
+.nr-hero-stamp{position:absolute;right:34px;bottom:62px;display:flex;align-items:center;gap:10px;transform:skew(-10deg);color:#fff}
+.nr-hero-stamp b{font-size:52px;font-weight:1000;color:#ff1735;letter-spacing:-5px}
+.nr-hero-stamp span{font-size:8px;line-height:1.5;font-weight:950;letter-spacing:2px}
+.nr-intro-row{display:flex;justify-content:space-between;align-items:end;gap:30px;margin:0 0 20px}
+.nr-intro-row h2,.nr-panel-heading h2{margin:9px 0 0}
+.nr-intro-row>p{max-width:420px;color:#a6a9b2;font-size:13px;line-height:1.8;margin:0 0 4px}
+.nr-feature-dashboard{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:190px 190px;gap:13px;margin-bottom:52px}
+.nr-tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:17px 19px;text-decoration:none;color:#fff;border:1px solid #45404a;background:#11151d center/cover no-repeat;box-shadow:inset 0 -120px 75px #000e;transition:transform .22s,border-color .22s}
+.nr-tile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,#ff17352b,transparent 60%);opacity:.7}
+.nr-tile:hover{transform:translateY(-4px);border-color:#ff3652}
+.nr-tile-map{grid-row:span 2;background-image:linear-gradient(0deg,#050609 0%,transparent 80%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85")}
+.nr-tile-garage{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85")}
+.nr-tile-meet{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=85")}
+.nr-tile-crew{background-image:linear-gradient(0deg,#050609 0%,transparent 85%),url("https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=85")}
+.nr-tile-index{font-size:8px;letter-spacing:2px;color:#d0d0d5;font-weight:900}
+.nr-tile-icon{position:absolute;right:17px;top:15px;font-size:28px;color:#ff536b;text-shadow:0 0 20px #ff1735}
+.nr-tile small{display:block;font-size:8px;letter-spacing:2px;color:#ff9ba7;font-weight:950}
+.nr-tile strong{display:block;font-size:clamp(19px,2.3vw,27px);font-style:italic;letter-spacing:-.8px}
+.nr-tile-link{display:block;margin-top:9px;font-size:8px;letter-spacing:1.3px;font-weight:950;color:#d6d7dc}
+.nr-map-panel,.nr-meet-panel{margin:0 0 48px;padding:25px;border:1px solid #353945;background:linear-gradient(145deg,#151820,#090b10);border-radius:3px 15px 3px 15px;box-shadow:0 16px 38px #0006}
+.nr-panel-heading{display:flex;align-items:end;justify-content:space-between;gap:15px}
+.nr-panel-tag{font-size:8px;letter-spacing:1.5px;color:#ff8997;font-weight:950;padding:8px 11px;border:1px solid #77303d;background:#2a1018}
+.nr-panel-tag .nr-live-dot{margin-right:6px}
+.nr-map-panel>.muted{font-size:12px;margin:12px 0 17px}
+.nr-map-caption{display:flex;justify-content:space-between;gap:10px;margin-top:11px;font-size:8px;letter-spacing:1.3px;color:#838895;font-weight:900}
+.nr-small-link{width:auto;margin:0;padding:10px 13px;font-size:9px;letter-spacing:1px}
+.nr-manifesto{margin:60px 0 15px;padding:45px 20px;text-align:center;border-top:1px solid #5e2632;border-bottom:1px solid #5e2632;background:linear-gradient(90deg,transparent,#f0182d0c,transparent)}
+.nr-manifesto span,.nr-manifesto small{display:block;color:#a6a9b2;font-size:8px;font-weight:950;letter-spacing:3px}
+.nr-manifesto strong{display:block;margin:10px 0;font-size:clamp(32px,7vw,64px);font-weight:1000;font-style:italic;letter-spacing:-3px}
+.nr-manifesto em{color:#ff1735}
+.nr-manifesto small{letter-spacing:1.8px}
+@media(max-width:850px){.nr-home-hero{min-height:570px}.nr-hero-copy{padding:100px 30px 80px}.nr-home-hero h1{font-size:clamp(70px,14vw,110px);letter-spacing:-6px}.nr-feature-dashboard{grid-template-columns:1fr 1fr;grid-template-rows:180px 180px}.nr-tile-map{grid-row:auto}.nr-intro-row{align-items:start;flex-direction:column;gap:8px}}
+@media(max-width:560px){.nr-home-hero{min-height:590px;margin-bottom:38px;background-position:59% center;border-radius:2px 15px 2px 15px}.nr-home-hero:before{background:linear-gradient(90deg,#050609 0%,rgba(5,6,9,.88) 48%,rgba(5,6,9,.25) 100%),linear-gradient(0deg,#050609 0%,transparent 55%)}.nr-hero-top{left:17px;right:17px;top:18px;font-size:7px;letter-spacing:1.3px}.nr-hero-bottom{left:17px;right:17px;bottom:14px;font-size:7px}.nr-hero-copy{padding:112px 19px 82px}.nr-kicker{font-size:8px;letter-spacing:2.3px}.nr-home-hero h1{font-size:clamp(65px,18vw,94px);letter-spacing:-5px;margin:23px 0}.nr-hero-lead{font-size:13px;line-height:1.7}.nr-primary-cta,.nr-ghost-cta{padding:14px 13px;font-size:8px}.nr-hero-metrics{gap:16px;margin-top:31px}.nr-hero-metrics b{font-size:21px}.nr-hero-metrics small{font-size:7px;letter-spacing:.8px}.nr-hero-stamp{right:17px;bottom:48px}.nr-hero-stamp b{font-size:36px}.nr-hero-stamp span{font-size:6px}.nr-intro-row{margin-bottom:17px}.nr-feature-dashboard{gap:9px;grid-template-rows:160px 160px;margin-bottom:36px}.nr-tile{padding:13px}.nr-tile strong{font-size:17px}.nr-tile small,.nr-tile-link{font-size:7px}.nr-map-panel,.nr-meet-panel{padding:15px;margin-bottom:35px}.nr-panel-heading{align-items:start;flex-direction:column}.nr-panel-tag{align-self:flex-start}.nr-map-caption{font-size:7px;line-height:1.6}.nr-map-caption span:last-child{text-align:right}.nr-manifesto{margin-top:42px;padding:32px 10px}.nr-manifesto strong{letter-spacing:-1.5px}}
+@media(max-width:360px){.nr-feature-dashboard{grid-template-columns:1fr;grid-template-rows:repeat(4,145px)}.nr-tile-map{grid-row:auto}.nr-hero-actions{gap:7px}.nr-ghost-cta{padding:14px 9px}}
+
 </style>
 </head>
 
@@ -387,46 +448,62 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
 
 <main>
 <section class="view active" id="home">
+  <div class="nr-home-hero">
+    <div class="nr-hero-top"><span class="nr-live-dot"></span> SERBIA AUTOMOTIVE CULTURE <span class="nr-top-line"></span> EST. 2026</div>
+    <div class="nr-hero-copy">
+      <div class="nr-kicker">NISI SAMO VOZAČ. DEO SI EKIPE.</div>
+      <h1>NIGHT<br><em>RIDERS</em><i>.</i></h1>
+      <p class="nr-hero-lead">Putevi nas spajaju. Automobili su naša strast.<br><strong>Dobrodošao u zajednicu koja živi vožnju.</strong></p>
+      <div class="nr-hero-actions">
+        <button class="nr-primary-cta" onclick="document.querySelector('[data-tab=profile]').click()">PRIDRUŽI SE EKIPI <span>↗</span></button>
+        <button class="nr-ghost-cta" onclick="document.querySelector('[data-tab=events]').click()">POGLEDAJ OKUPLJANJA</button>
+      </div>
+      <div class="nr-hero-metrics">
+        <div><b id="eventCount">—</b><small>OKUPLJANJA</small></div>
+        <div><b>24<span>/</span>7</b><small>ŽIVA ZAJEDNICA</small></div>
+        <div><b><span class="nr-live-dot"></span> LIVE</b><small>NA MAPI SRBIJE</small></div>
+      </div>
+    </div>
+    <div class="nr-hero-stamp"><b>NR</b><span>DRIVE<br>TOGETHER</span></div>
+    <div class="nr-hero-bottom"><span>01 / 05</span><span>BUILT FOR THE LOVE OF CARS</span><span>SCROLL TO EXPLORE ↓</span></div>
+  </div>
 
-<div class="hero">
-<div class="hero-content">
-<div class="eyebrow">ZA AUTO-ENTUZIJASTE ŠIROM SRBIJE</div>
-<h1>NIGHT<br><span>RIDERS</span></h1>
-<p class="hero-slogan">VOZIMO. <span>DRUŽIMO SE.</span> DELIMO STRAST.</p>
-<p>Jedna zajednica. Hiljade puteva. Ljubav prema automobilima bez granica.</p>
-<button class="hero-button" onclick="document.querySelector('[data-tab=profile]').click()">PRIDRUŽI SE EKIPI</button>
-<div class="stats">
-<div><strong id="eventCount">—</strong><small>OKUPLJANJA</small></div>
-<div><strong>24/7</strong><small>ZAJEDNICA</small></div>
-<div><strong>LIVE</strong><small>NA MAPI</small></div>
-</div>
-</div>
-</div>
+  <div class="nr-intro-row">
+    <div><div class="eyebrow">VIŠE OD ZAJEDNICE</div><h2>OVO JE NAŠ <span>NAČIN ŽIVOTA.</span></h2></div>
+    <p>Od prve vožnje do sledećeg velikog okupljanja — jedno mesto za ljude, mašine i priče koje nas povezuju.</p>
+  </div>
 
-<div class="section">
-<div class="eyebrow">ISTRAŽI NIGHT RIDERS</div>
-<h2>NAŠA <span>ZAJEDNICA</span></h2>
-<div class="feature-grid">
-<a class="feature map-feature" href="#" onclick="document.querySelector('[data-tab=home]').click();return false"><strong>⌖ MAPA</strong><small>Pronađi članove</small></a>
-<a class="feature garage-feature" href="#" onclick="document.querySelector('[data-tab=garage]').click();return false"><strong>▣ GARAŽA</strong><small>Predstavi svoj auto</small></a>
-<a class="feature people-feature" href="#" onclick="document.querySelector('[data-tab=community]').click();return false"><strong>♟ ČLANOVI</strong><small>Upoznaj ekipu</small></a>
-<a class="feature chat-feature" href="#" onclick="document.querySelector('[data-tab=community]').click();return false"><strong>☏ NIGHT CHAT</strong><small>Razgovaraj sa članovima</small></a>
-<a class="feature meet-feature" href="#" onclick="document.querySelector('[data-tab=events]').click();return false"><strong>▦ OKUPLJANJA</strong><small>Dogovori sledeći meet</small></a>
-</div>
-</div>
+  <div class="nr-feature-dashboard">
+    <a class="nr-tile nr-tile-map" href="#" onclick="document.querySelector('[data-tab=home]').click();return false">
+      <span class="nr-tile-index">01 / EXPLORE</span><span class="nr-tile-icon">⌖</span>
+      <div><small>PRONAĐI EKIPU</small><strong>LIVE MAPA</strong><span class="nr-tile-link">OTVORI MAPU ↗</span></div>
+    </a>
+    <a class="nr-tile nr-tile-garage" href="#" onclick="document.querySelector('[data-tab=garage]').click();return false">
+      <span class="nr-tile-index">02 / MACHINES</span><span class="nr-tile-icon">▣</span>
+      <div><small>PREDSTAVI SVOJU MAŠINU</small><strong>NIGHT GARAGE</strong><span class="nr-tile-link">ISTRAŽI GARAŽU ↗</span></div>
+    </a>
+    <a class="nr-tile nr-tile-meet" href="#" onclick="document.querySelector('[data-tab=events]').click();return false">
+      <span class="nr-tile-index">03 / MEET UP</span><span class="nr-tile-icon">◈</span>
+      <div><small>VIDIMO SE NA PUTU</small><strong>OKUPLJANJA</strong><span class="nr-tile-link">PRONAĐI SLEDEĆI MEET ↗</span></div>
+    </a>
+    <a class="nr-tile nr-tile-crew" href="#" onclick="document.querySelector('[data-tab=community]').click();return false">
+      <span class="nr-tile-index">04 / THE CREW</span><span class="nr-tile-icon">◎</span>
+      <div><small>UPOZNAJ LJUDE</small><strong>NIGHT CREW</strong><span class="nr-tile-link">UPOZNAJ ČLANOVE ↗</span></div>
+    </a>
+  </div>
 
-<div class="section">
-<div class="eyebrow">VOZAČI ŠIROM SRBIJE</div>
-<h2>LIVE MAPA <span>SRBIJE</span></h2>
-<div id="map" class="map"></div>
-<p class="notice">LIVE lokacije su približne i vidljive prijavljenim članovima dok je deljenje uključeno.</p>
-</div>
+  <div class="nr-map-panel">
+    <div class="nr-panel-heading"><div><div class="eyebrow">POVEZANI NA PUTU</div><h2>SRBIJA JE <span>NAŠA STAZA.</span></h2></div><span class="nr-panel-tag"><i class="nr-live-dot"></i> LIVE NETWORK</span></div>
+    <p class="muted">Približne lokacije članova koji su dobrovoljno uključili LIVE prikaz.</p>
+    <div id="map" class="map"></div>
+    <div class="nr-map-caption"><span>⌖ NIGHT RIDERS NETWORK</span><span>LOKACIJA SE DELI SAMO UZ TVOJU DOZVOLU</span></div>
+  </div>
 
-<div class="section">
-<div class="eyebrow">DOGAĐAJI ČLANOVA</div>
-<h2>SLEDEĆA <span>OKUPLJANJA</span></h2>
-<div id="homeEvents"></div>
-</div>
+  <div class="nr-meet-panel">
+    <div class="nr-panel-heading"><div><div class="eyebrow">SLEDEĆA STANICA</div><h2>VIDIMO SE <span>NA OKUPLJANJU.</span></h2></div><button class="nr-small-link" onclick="document.querySelector('[data-tab=events]').click()">SVI MEET-OVI ↗</button></div>
+    <div id="homeEvents"></div>
+  </div>
+  <div class="nr-manifesto"><span>NO LIMITS. NO BORDERS.</span><strong>ONE <em>COMMUNITY.</em></strong><small>NIGHT RIDERS — VOZIMO. DRUŽIMO SE. DELIMO STRAST.</small></div>
 </section>
 
 <section class="view" id="events">
