@@ -1,0 +1,31 @@
+NIGHT RIDERS — ANDROID POTPISIVANJE ZA GOOGLE PLAY
+
+Za Google Play se koristi potpisani Android App Bundle (.aab). Keystore je privatni ključ i mora ostati pod kontrolom vlasnika aplikacije.
+
+1) Napravi upload keystore na svom računaru (JDK / Android Studio mora biti instaliran):
+keytool -genkeypair -v -keystore nightriders-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias nightriders
+
+2) Sačuvaj keystore fajl i lozinke na bezbednom mestu. Ne šalji ih kroz chat i ne dodaj fajl u GitHub repozitorijum.
+
+3) Pretvori keystore u Base64.
+
+Windows PowerShell:
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("nightriders-upload.jks")) | Set-Clipboard
+
+macOS/Linux:
+base64 -w 0 nightriders-upload.jks
+
+4) U GitHub repozitorijumu otvori Settings → Secrets and variables → Actions → New repository secret i dodaj:
+- ANDROID_KEYSTORE_BASE64 — ceo Base64 sadržaj keystore fajla
+- ANDROID_KEYSTORE_PASSWORD — lozinka keystore fajla
+- ANDROID_KEY_ALIAS — nightriders
+- ANDROID_KEY_PASSWORD — lozinka ključa
+
+5) U GitHub-u otvori Actions → NIGHT RIDERS Android Release Bundle → Run workflow.
+6) Kada se build završi, preuzmi artifact night-riders-google-play-aab.
+7) U Play Console napravi aplikaciju sa package name rs.nightriders.app i postavi potpisani .aab.
+
+VAŽNO
+- Ne gubi keystore. Ako izgubiš upload ključ, možeš imati problem sa budućim ažuriranjima.
+- Ne menjaj package name rs.nightriders.app nakon kreiranja aplikacije u Play Console.
+- Ne objavljuj release pre testiranja na stvarnom telefonu.
