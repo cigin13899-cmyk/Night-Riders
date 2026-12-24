@@ -1,4 +1,4 @@
-const CACHE_NAME = "night-riders-v66";
+const CACHE_NAME = "night-riders-v67";
 
 const APP_FILES = [
   "./",
