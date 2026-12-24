@@ -2256,15 +2256,30 @@ async function loadPrivateInbox() {
     return { section, empty };
   };
 
-  const friendsSection = addSection("MOJI NIGHT FRIENDS", "Još nemaš prijatelje. Otvori profil člana i pošalji zahtev za prijateljstvo.");
-  friendIds.forEach(friendId => {
+  const friendsSection = addSection("MOJI NIGHT FRIENDS • " + friendIds.length, "Još nemaš prijatelje. Otvori profil člana i pošalji zahtev za prijateljstvo.");
+  friendIds.sort((a, b) =>
+    (profileById[a]?.display_name || "").localeCompare(profileById[b]?.display_name || "", "sr")
+  ).forEach(friendId => {
     const profile = profileById[friendId] || {};
     const row = document.createElement("div");
-    row.style.cssText = "display:flex;align-items:center;gap:9px;padding:10px;background:#171b24;border:1px solid #343b49;border-radius:9px;";
+    row.style.cssText = "display:flex;align-items:center;gap:11px;padding:10px;background:linear-gradient(135deg,#1b202a,#11151c);border:1px solid #343b49;border-radius:10px;";
+    const avatar = document.createElement("div");
+    avatar.style.cssText = "width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a1720;border:1px solid #a52a3b;color:#ff8794;font-weight:900;";
+    if (profile.avatar_path) {
+      const image = document.createElement("img");
+      image.src = publicPhotoUrl(profile.avatar_path);
+      image.alt = "";
+      image.loading = "lazy";
+      image.style.cssText = "width:100%;height:100%;object-fit:cover;";
+      avatar.appendChild(image);
+    } else {
+      avatar.textContent = (profile.display_name || "N").trim().charAt(0).toUpperCase();
+    }
     const identity = document.createElement("div");
-    identity.style.cssText = "flex:1;min-width:0;";
+    identity.style.cssText = "flex:1;min-width:0;overflow:hidden;";
     const name = document.createElement("strong");
     name.textContent = profile.display_name || "NIGHT RIDERS član";
+    name.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
     const city = document.createElement("small");
     city.textContent = profile.city || "NIGHT RIDERS";
     city.style.cssText = "display:block;color:#9da3ae;margin-top:3px;";
@@ -2272,9 +2287,9 @@ async function loadPrivateInbox() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "PORUKA";
-    button.style.cssText = "width:auto;margin:0;padding:9px 12px;";
+    button.style.cssText = "width:auto;flex:0 0 auto;margin:0;padding:9px 12px;";
     button.addEventListener("click", () => openPrivateConversation({ id: friendId, display_name: profile.display_name || "NIGHT RIDERS član" }));
-    row.append(identity, button);
+    row.append(avatar, identity, button);
     friendsSection.empty.remove();
     friendsSection.section.appendChild(row);
   });
