@@ -58,7 +58,7 @@ jobs:
           for (const name of requiredApp) {
             if (!app.includes(name)) throw new Error('Missing app feature: ' + name);
           }
-          if (!/CACHE_NAME = "night-riders-v\\d+"/.test(sw)) {
+          if (!/CACHE_NAME = "night-riders-v[0-9]+"/.test(sw)) {
             throw new Error('Service worker cache version is missing.');
           }
           console.log('NIGHT RIDERS dashboard, map and garage features verified.');
