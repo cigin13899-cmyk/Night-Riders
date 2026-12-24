@@ -1837,6 +1837,15 @@ function createSocialInterface() {
   feedActions.append(feedStatus, refresh);
   feedTitle.append(feedLabel, feedActions);
 
+  const feedSearch = document.createElement("input");
+  feedSearch.id = "nrSocialSearch";
+  feedSearch.className = "field nr-social-search";
+  feedSearch.type = "search";
+  feedSearch.maxLength = 80;
+  feedSearch.placeholder = "Pretraži objave, članove ili gradove...";
+  feedSearch.setAttribute("aria-label", "Pretraga NIGHT SOCIAL objava");
+  feedSearch.addEventListener("input", () => filterSocialFeed());
+
   const feed = document.createElement("div");
   feed.id = "nrSocialFeed";
   feed.className = "nr-social-feed";
@@ -1846,7 +1855,7 @@ function createSocialInterface() {
   note.className = "nr-social-note";
   note.textContent = "Budi korektan prema ekipi. Bez opasne vožnje, uvreda i tuđih privatnih podataka.";
 
-  card.append(heading, form, feedTitle, feed, note);
+  card.append(heading, form, feedTitle, feedSearch, feed, note);
   community.prepend(card);
 }
 
@@ -2044,6 +2053,52 @@ function openSocialImage(src, altText) {
   close.focus();
 }
 
+
+
+function filterSocialFeed() {
+  const query = ($("nrSocialSearch")?.value || "").trim().toLocaleLowerCase("sr");
+  const feed = $("nrSocialFeed");
+  if (!feed) return;
+  let visible = 0;
+  feed.querySelectorAll(".nr-social-post").forEach(post => {
+    const match = (post.dataset.search || "").includes(query);
+    post.hidden = !match;
+    if (match) visible++;
+  });
+  let count = $("nrSocialSearchCount");
+  if (!count) {
+    count = document.createElement("small");
+    count.id = "nrSocialSearchCount";
+    count.className = "nr-social-search-count";
+    feed.insertAdjacentElement("beforebegin", count);
+  }
+  count.textContent = query ? visible + " OBJAVA PRONAĐENO" : "";
+}
+
+async function shareSocialPost(postId, postText = "") {
+  const url = new URL(window.location.href);
+  url.hash = "nr-social-post-" + postId;
+  const shareData = {
+    title: "NIGHT RIDERS — objava iz ekipe",
+    text: (postText || "Pogledaj objavu u NIGHT RIDERS zajednici.").slice(0, 180),
+    url: url.toString()
+  };
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    message("Link objave je kopiran. Podeli ga sa ekipom!");
+  } catch {
+    window.prompt("Kopiraj link NIGHT RIDERS objave:", url.toString());
+  }
+}
+
 async function loadSocialFeed() {
   const feed = $("nrSocialFeed");
   if (!feed) return;
@@ -2102,6 +2157,7 @@ async function loadSocialFeed() {
     const article = document.createElement("article");
     article.className = "nr-social-post";
     article.id = "nr-social-post-" + post.id;
+    article.dataset.search = [author.display_name, author.city, post.body].filter(Boolean).join(" ").toLocaleLowerCase("sr");
 
     const top = document.createElement("div");
     top.className = "nr-social-post-top";
@@ -2176,6 +2232,14 @@ async function loadSocialFeed() {
     like.addEventListener("click", () => toggleSocialLike(post.id, liked));
     actions.appendChild(like);
 
+    const share = document.createElement("button");
+    share.type = "button";
+    share.className = "nr-social-share";
+    share.textContent = "↗ PODELI";
+    share.setAttribute("aria-label", "Podeli ovu NIGHT RIDERS objavu");
+    share.addEventListener("click", () => shareSocialPost(post.id, post.body));
+    actions.appendChild(share);
+
     const commentCount = (commentsByPost[post.id] || []).length;
     const commentLabel = document.createElement("span");
     commentLabel.textContent = "▤  " + commentCount + " KOMENTARA";
@@ -2234,6 +2298,11 @@ async function loadSocialFeed() {
 
     feed.appendChild(article);
   });
+  filterSocialFeed();
+  if (window.location.hash.startsWith("#nr-social-post-")) {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+  }
 }
 
 /* ČLANOVI */
