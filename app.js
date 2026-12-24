@@ -60,6 +60,7 @@ function showTab(tab) {
   if (tab === "community") {
     loadMembers();
     loadChat();
+    loadSocialFeed();
   }
 
   if (tab === "events") loadMeetups();
@@ -1460,6 +1461,335 @@ async function addGarageCar() {
 
   message("Automobil je dodat u NIGHT GARAGE!");
   await loadGarage();
+}
+
+
+/* NIGHT SOCIAL — OBJAVE, LAJKOVI I KOMENTARI */
+
+function createSocialInterface() {
+  const community = $("community");
+  if (!community || $("nrSocialCard")) return;
+
+  const card = document.createElement("div");
+  card.className = "card nr-social-card";
+  card.id = "nrSocialCard";
+
+  const heading = document.createElement("div");
+  heading.className = "nr-social-heading";
+  heading.innerHTML = '<div><small>SHARE YOUR RIDE</small><b>NIGHT <span>SOCIAL</span></b></div><i>COMMUNITY FEED</i>';
+
+  const form = document.createElement("div");
+  form.className = "nr-social-compose";
+
+  const caption = document.createElement("textarea");
+  caption.id = "nrSocialCaption";
+  caption.maxLength = 1000;
+  caption.placeholder = "Podeli priču, fotografiju ili trenutak sa puta...";
+
+  const controls = document.createElement("div");
+  controls.className = "nr-social-compose-controls";
+
+  const fileLabel = document.createElement("label");
+  fileLabel.className = "nr-social-file-label";
+  fileLabel.htmlFor = "nrSocialImage";
+  fileLabel.textContent = "＋ DODAJ FOTOGRAFIJU";
+
+  const file = document.createElement("input");
+  file.type = "file";
+  file.id = "nrSocialImage";
+  file.accept = "image/jpeg,image/png,image/webp,image/gif";
+  file.hidden = true;
+
+  const publish = document.createElement("button");
+  publish.id = "nrSocialPublish";
+  publish.textContent = "OBJAVI ↗";
+
+  const hint = document.createElement("small");
+  hint.className = "nr-social-hint";
+  hint.id = "nrSocialFileHint";
+  hint.textContent = "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+
+  file.addEventListener("change", () => {
+    hint.textContent = file.files[0]
+      ? "Izabrano: " + file.files[0].name
+      : "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+  });
+  publish.addEventListener("click", publishSocialPost);
+
+  controls.append(fileLabel, publish);
+  form.append(caption, controls, file, hint);
+
+  const feedTitle = document.createElement("div");
+  feedTitle.className = "nr-social-feed-title";
+  feedTitle.innerHTML = '<span>NAJNOVIJE IZ EKIPE</span><i>● LIVE FEED</i>';
+
+  const feed = document.createElement("div");
+  feed.id = "nrSocialFeed";
+  feed.className = "nr-social-feed";
+  feed.textContent = "Učitavanje objava...";
+
+  const note = document.createElement("p");
+  note.className = "nr-social-note";
+  note.textContent = "Budi korektan prema ekipi. Bez opasne vožnje, uvreda i tuđih privatnih podataka.";
+
+  card.append(heading, form, feedTitle, feed, note);
+  community.prepend(card);
+}
+
+function socialAvatar(profile) {
+  const avatar = document.createElement("div");
+  avatar.className = "nr-social-avatar";
+  if (profile?.avatar_path) {
+    const img = document.createElement("img");
+    img.src = publicPhotoUrl(profile.avatar_path);
+    img.alt = "Profil";
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = (profile?.display_name || "N").trim().charAt(0).toUpperCase();
+  }
+  return avatar;
+}
+
+function socialTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("sr-RS", {
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+}
+
+async function publishSocialPost() {
+  if (!user) {
+    message("Prijavi se da bi objavio sadržaj.");
+    showTab("profile");
+    return;
+  }
+
+  const caption = $("nrSocialCaption");
+  const fileInput = $("nrSocialImage");
+  const button = $("nrSocialPublish");
+  const body = caption?.value.trim() || "";
+  const file = fileInput?.files?.[0] || null;
+
+  if (!body && !file) return message("Dodaj tekst ili fotografiju u objavu.");
+  if (body.length > 1000) return message("Objava može imati najviše 1000 karaktera.");
+  if (file && (!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 8 * 1024 * 1024)) {
+    return message("Dozvoljene su JPG, PNG, WEBP ili GIF slike do 8 MB.");
+  }
+
+  button.disabled = true;
+  button.textContent = "OBJAVLJUJEM...";
+  let imagePath = null;
+
+  try {
+    if (file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      imagePath = user.id + "/posts/" + Date.now() + "-" + safeName;
+      const { error: uploadError } = await db.storage
+        .from("member-media")
+        .upload(imagePath, file, { upsert: false, contentType: file.type });
+      if (uploadError) throw uploadError;
+    }
+
+    const { error } = await db.from("social_posts").insert({
+      user_id: user.id,
+      body,
+      image_path: imagePath
+    });
+    if (error) throw error;
+
+    caption.value = "";
+    fileInput.value = "";
+    $("nrSocialFileHint").textContent = "Fotografija do 8 MB. Objave su vidljive članovima i posetiocima.";
+    message("Objava je uspešno podeljena!");
+    await loadSocialFeed();
+  } catch (error) {
+    console.error("NIGHT SOCIAL objava:", error);
+    message(error.message || "Objava nije sačuvana. Proveri da li je aktivirana NIGHT SOCIAL baza.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "OBJAVI ↗";
+  }
+}
+
+async function toggleSocialLike(postId, liked) {
+  if (!user) return message("Prijavi se da lajkuješ objave.");
+  const result = liked
+    ? await db.from("social_post_likes").delete().eq("post_id", postId).eq("user_id", user.id)
+    : await db.from("social_post_likes").insert({ post_id: postId, user_id: user.id });
+  if (result.error) return message(result.error.message);
+  await loadSocialFeed();
+}
+
+async function submitSocialComment(postId, input, button) {
+  if (!user) return message("Prijavi se da komentarišeš.");
+  const body = input.value.trim();
+  if (!body) return message("Napiši komentar.");
+  if (body.length > 500) return message("Komentar može imati najviše 500 karaktera.");
+  button.disabled = true;
+  const { error } = await db.from("social_post_comments").insert({
+    post_id: postId,
+    user_id: user.id,
+    body
+  });
+  button.disabled = false;
+  if (error) return message(error.message);
+  input.value = "";
+  await loadSocialFeed();
+}
+
+async function deleteSocialPost(postId) {
+  if (!user || !confirm("Obrisati ovu objavu?")) return;
+  const { data: post, error: readError } = await db
+    .from("social_posts").select("image_path").eq("id", postId).eq("user_id", user.id).maybeSingle();
+  if (readError) return message(readError.message);
+  const { error } = await db.from("social_posts").delete().eq("id", postId).eq("user_id", user.id);
+  if (error) return message(error.message);
+  if (post?.image_path) {
+    const { error: storageError } = await db.storage.from("member-media").remove([post.image_path]);
+    if (storageError) console.warn("NIGHT SOCIAL slika nije obrisana:", storageError);
+  }
+  message("Objava je obrisana.");
+  await loadSocialFeed();
+}
+
+async function loadSocialFeed() {
+  const feed = $("nrSocialFeed");
+  if (!feed) return;
+
+  const { data: posts, error } = await db
+    .from("social_posts")
+    .select("id,user_id,body,image_path,created_at")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    feed.textContent = error.code === "42P01" || error.code === "PGRST205"
+      ? "NIGHT SOCIAL baza još nije aktivirana. Potrebno je jednom pokrenuti social_features.sql u Supabase SQL Editor-u."
+      : "Objave trenutno nisu dostupne: " + error.message;
+    return;
+  }
+
+  feed.replaceChildren();
+  if (!posts?.length) {
+    const empty = document.createElement("p");
+    empty.className = "nr-social-empty";
+    empty.textContent = "Još nema objava. Budi prvi koji će podeliti svoju vožnju!";
+    feed.appendChild(empty);
+    return;
+  }
+
+  const ids = [...new Set(posts.map(post => post.user_id))];
+  const postIds = posts.map(post => post.id);
+  const [{ data: profiles }, { data: likes }, { data: comments }] = await Promise.all([
+    db.from("profiles").select("id,display_name,city,avatar_path").in("id", ids),
+    db.from("social_post_likes").select("post_id,user_id").in("post_id", postIds),
+    db.from("social_post_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds).order("created_at", { ascending: true })
+  ]);
+
+  const profileById = Object.fromEntries((profiles || []).map(profile => [profile.id, profile]));
+  const likesByPost = {};
+  (likes || []).forEach(like => {
+    (likesByPost[like.post_id] ||= []).push(like.user_id);
+  });
+  const commentsByPost = {};
+  (comments || []).forEach(comment => {
+    (commentsByPost[comment.post_id] ||= []).push(comment);
+  });
+
+  posts.forEach(post => {
+    const author = profileById[post.user_id] || {};
+    const article = document.createElement("article");
+    article.className = "nr-social-post";
+
+    const top = document.createElement("div");
+    top.className = "nr-social-post-top";
+    const identity = document.createElement("div");
+    identity.className = "nr-social-post-identity";
+    identity.appendChild(socialAvatar(author));
+
+    const authorText = document.createElement("div");
+    authorText.className = "nr-social-author";
+    const name = document.createElement("b");
+    name.textContent = author.display_name || "NIGHT RIDERS član";
+    const city = document.createElement("small");
+    city.textContent = (author.city || "Srbija") + " • " + socialTime(post.created_at);
+    authorText.append(name, city);
+    identity.appendChild(authorText);
+    top.appendChild(identity);
+
+    if (user?.id === post.user_id) {
+      const remove = document.createElement("button");
+      remove.className = "nr-social-delete";
+      remove.textContent = "OBRIŠI";
+      remove.addEventListener("click", () => deleteSocialPost(post.id));
+      top.appendChild(remove);
+    }
+    article.appendChild(top);
+
+    if (post.body) {
+      const text = document.createElement("p");
+      text.className = "nr-social-post-text";
+      text.textContent = post.body;
+      article.appendChild(text);
+    }
+    if (post.image_path) {
+      const image = document.createElement("img");
+      image.className = "nr-social-post-image";
+      image.src = publicPhotoUrl(post.image_path);
+      image.alt = "Fotografija NIGHT RIDERS objave";
+      image.loading = "lazy";
+      article.appendChild(image);
+    }
+
+    const postLikes = likesByPost[post.id] || [];
+    const liked = !!user && postLikes.includes(user.id);
+    const actions = document.createElement("div");
+    actions.className = "nr-social-actions";
+    const like = document.createElement("button");
+    like.className = "nr-social-like" + (liked ? " liked" : "");
+    like.textContent = (liked ? "♥" : "♡") + "  " + postLikes.length + " LAJKOVA";
+    like.addEventListener("click", () => toggleSocialLike(post.id, liked));
+    actions.appendChild(like);
+
+    const commentCount = (commentsByPost[post.id] || []).length;
+    const commentLabel = document.createElement("span");
+    commentLabel.textContent = "▤  " + commentCount + " KOMENTARA";
+    actions.appendChild(commentLabel);
+    article.appendChild(actions);
+
+    const commentList = document.createElement("div");
+    commentList.className = "nr-social-comments";
+    (commentsByPost[post.id] || []).slice(-5).forEach(comment => {
+      const row = document.createElement("p");
+      const commentAuthor = profileById[comment.user_id]?.display_name || "Član";
+      const strong = document.createElement("b");
+      strong.textContent = commentAuthor + ": ";
+      row.append(strong, document.createTextNode(comment.body));
+      commentList.appendChild(row);
+    });
+    article.appendChild(commentList);
+
+    const commentForm = document.createElement("div");
+    commentForm.className = "nr-social-comment-form";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 500;
+    input.placeholder = user ? "Napiši komentar..." : "Prijavi se za komentarisanje";
+    input.disabled = !user;
+    const send = document.createElement("button");
+    send.textContent = "POŠALJI";
+    send.disabled = !user;
+    send.addEventListener("click", () => submitSocialComment(post.id, input, send));
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") submitSocialComment(post.id, input, send);
+    });
+    commentForm.append(input, send);
+    article.appendChild(commentForm);
+
+    feed.appendChild(article);
+  });
 }
 
 /* ČLANOVI */
@@ -3041,7 +3371,8 @@ async function loadEverything() {
   await Promise.all([
     loadMeetups(),
     loadGarage(),
-    loadMembers()
+    loadMembers(),
+    loadSocialFeed()
   ]);
 
   if (user) {
@@ -3141,6 +3472,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   initializeMap();
   createChatInterface();
+  createSocialInterface();
   createNotificationInterface();
   connectApp();
 
