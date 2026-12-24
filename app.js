@@ -4891,7 +4891,7 @@ function createNightWorld() {
 }
 
 async function loadNightWorldSpecial(key) {
-  const host=$("nrWorldContent");if(!host||!user)return;
+  const host=$("nrWorldContent");if(!host)return;if(!user){host.textContent="Prijavi se da koristiš NIGHT WORLD module.";return;}
   host.replaceChildren();
   const card=document.createElement("div");card.className="card";
   const title=document.createElement("b");title.textContent=key==="battle"?"NIGHT BATTLE":key==="ranking"?"NIGHT RIDERS RANKING":"NIGHT ACHIEVEMENTS";card.appendChild(title);host.appendChild(card);
