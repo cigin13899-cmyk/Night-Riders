@@ -3762,6 +3762,7 @@ async function loadMeetups() {
 
     const card = document.createElement("div");
     card.className = "card";
+    card.id = "nr-meetup-" + event.id;
     card.dataset.search = [
       event.title, event.city, event.description, event.organizer_name
     ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
@@ -3936,6 +3937,11 @@ async function loadMeetups() {
   meetupSearch.addEventListener("input", filterMeetups);
   meetupFilter.addEventListener("change", filterMeetups);
   filterMeetups();
+  if (window.location.hash.startsWith("#nr-meetup-")) {
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const target = document.getElementById(targetId);
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+  }
 }
 
 function editMeetup(event) {
