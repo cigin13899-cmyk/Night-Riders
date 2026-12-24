@@ -159,39 +159,50 @@ async function login() {
 }
 
 async function logout() {
-  stopLiveWatcher();
-  stopChatRealtime();
-  stopNotificationsRealtime();
-
-  if (user) {
-    await db.from("live_locations")
-      .delete()
-      .eq("user_id", user.id);
+  const button = $("signOut");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "ODJAVLJIVANJE...";
   }
 
-  await db.auth.signOut();
+  try {
+    // Brisanje LIVE zapisa je najbolje-effort: ne sme da spreči odjavu.
+    if (user) {
+      const { error: liveError } = await db.from("live_locations")
+        .delete()
+        .eq("user_id", user.id);
+      if (liveError) console.warn("LIVE zapis nije obrisan pri odjavi:", liveError);
+    }
 
-  user = null;
-  chatMessages = [];
-  chatProfiles = {};
-  notifications = [];
-  clearAccountPrivateUI();
+    // Privatni prikaz i realtime veze čistimo tek kada Supabase potvrdi odjavu.
+    const { error } = await db.auth.signOut();
+    if (error) throw error;
 
-  updateAccount();
-  renderNotifications();
+    stopLiveWatcher();
+    stopChatRealtime();
+    stopNotificationsRealtime();
 
-  if ($("liveStatus")) {
-    $("liveStatus").textContent = "LIVE je isključen.";
+    user = null;
+    chatMessages = [];
+    chatProfiles = {};
+    notifications = [];
+    notificationsPanelOpen = false;
+    clearAccountPrivateUI();
+
+    updateAccount();
+    renderNotifications();
+    message("Uspešno si se odjavio.");
+    showTab("home");
+    await loadEverything();
+  } catch (error) {
+    console.error("Odjava:", error);
+    message("Odjava nije uspela. Proveri internet vezu i pokušaj ponovo.");
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "ODJAVI SE";
+    }
   }
-
-  if ($("pName")) $("pName").value = "";
-  if ($("pCity")) $("pCity").value = "";
-  if ($("pBio")) $("pBio").value = "";
-
-  message("Uspešno si se odjavio.");
-  showTab("home");
-
-  await loadEverything();
 }
 
 async function deleteMyAccount() {
