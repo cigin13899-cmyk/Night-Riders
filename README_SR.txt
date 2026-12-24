@@ -56,3 +56,9 @@ ANDROID / GOOGLE PLAY
 - Za release workflow vlasnik repozitorijuma mora bezbedno da doda GitHub Actions secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS i ANDROID_KEY_PASSWORD. Keystore se nikada ne čuva u repozitorijumu.
 - Google Play nalog, identifikacija vlasnika, store listing, testiranje i finalno slanje na pregled obavljaju se kroz Play Console.
 - Store listing tekst je pripremljen u PLAY_STORE_LISTING_SR.txt.
+
+DOKUMENTI ZA OBJAVLJIVANJE
+- PLAY_STORE_LISTING_SR.txt — pripremljen tekst za Play Store stranicu.
+- PLAY_CONSOLE_CHECKLIST_SR.txt — koraci za privatnost, Data Safety, UGC, testiranje i potpisivanje.
+- assets/logo.svg i assets/feature-graphic.svg — izvorni store grafički materijal.
+- .github/workflows/store-assets.yml — generiše PNG ikonu 512×512 i feature graphic 1024×500 kao GitHub Actions artifact.
