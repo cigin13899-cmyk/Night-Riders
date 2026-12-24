@@ -1,0 +1,8 @@
+{
+  "appId": "rs.nightriders.app",
+  "appName": "NIGHT RIDERS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
