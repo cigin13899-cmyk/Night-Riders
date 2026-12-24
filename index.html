@@ -746,6 +746,139 @@ nav button.active:after{
   .view,.nr-social-post,.nr-garage-photo img,#garage .garage-photo img{animation:none!important;transition:none!important}
 }
 
+
+
+/* NIGHT RIDERS — STREET RACING ATMOSPHERE */
+:root{
+  --nr-red:#ff1735;
+  --nr-night:#050609;
+}
+/* Urban night texture behind every screen */
+body{
+  background-color:#050609!important;
+  background-image:
+    linear-gradient(180deg,rgba(4,5,8,.91) 0%,rgba(4,5,8,.96) 58%,#050609 100%),
+    radial-gradient(ellipse at 82% 12%,rgba(255,23,53,.18),transparent 34%),
+    url("https://images.pexels.com/photos/5438604/pexels-photo-5438604.jpeg?auto=compress&cs=tinysrgb&w=2000")!important;
+  background-size:cover,cover,cover!important;
+  background-position:center,center,center 22%!important;
+  background-attachment:fixed,fixed,fixed!important;
+}
+/* Hero: real night-meet / street-machine photography */
+.hero{
+  background-image:
+    linear-gradient(90deg,rgba(3,4,7,.97) 0%,rgba(3,4,7,.82) 34%,rgba(3,4,7,.18) 100%),
+    linear-gradient(0deg,rgba(3,4,7,.88),transparent 55%),
+    url("https://images.pexels.com/photos/5438604/pexels-photo-5438604.jpeg?auto=compress&cs=tinysrgb&w=2000")!important;
+  background-position:center,center,center 54%!important;
+  background-size:cover!important;
+  border-color:#74303d!important;
+}
+.hero:after{
+  background:
+    linear-gradient(110deg,transparent 48%,rgba(255,23,53,.15) 100%),
+    repeating-linear-gradient(115deg,transparent 0 85px,rgba(255,255,255,.025) 86px 87px)!important;
+}
+.hero:before{
+  background:linear-gradient(90deg,rgba(0,0,0,.15),transparent 60%),linear-gradient(0deg,rgba(0,0,0,.28),transparent)!important;
+}
+/* Feature panels use authentic automotive night photography */
+.feature{
+  background-color:#11131a!important;
+  box-shadow:inset 0 -115px 78px rgba(0,0,0,.92),inset 0 0 0 1px rgba(255,255,255,.04),0 12px 28px #0009!important;
+}
+.feature.map-feature{
+  background-image:linear-gradient(0deg,rgba(0,0,0,.94),rgba(0,0,0,.08) 78%),url("https://images.pexels.com/photos/12920321/pexels-photo-12920321.jpeg?auto=compress&cs=tinysrgb&w=900")!important;
+}
+.feature.garage-feature{
+  background-image:linear-gradient(0deg,rgba(0,0,0,.94),rgba(0,0,0,.05) 78%),url("https://images.pexels.com/photos/5438614/pexels-photo-5438614.jpeg?auto=compress&cs=tinysrgb&w=900")!important;
+}
+.feature.people-feature{
+  background-image:linear-gradient(0deg,rgba(0,0,0,.95),rgba(0,0,0,.18) 78%),url("https://images.pexels.com/photos/5438604/pexels-photo-5438604.jpeg?auto=compress&cs=tinysrgb&w=900")!important;
+}
+.feature.chat-feature{
+  background-image:linear-gradient(0deg,rgba(0,0,0,.95),rgba(0,0,0,.12) 78%),url("https://images.pexels.com/photos/12920321/pexels-photo-12920321.jpeg?auto=compress&cs=tinysrgb&w=900")!important;
+}
+.feature.meet-feature{
+  background-image:linear-gradient(0deg,rgba(0,0,0,.95),rgba(0,0,0,.10) 78%),url("https://images.pexels.com/photos/5438614/pexels-photo-5438614.jpeg?auto=compress&cs=tinysrgb&w=900")!important;
+}
+/* Subtle asphalt / carbon treatment for the app panels */
+.card,.garage-item,.member-item,.nr-social-post,.nr-social-compose{
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,.035),transparent 42%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 7px),
+    linear-gradient(145deg,#171a22f5,#090b10f7)!important;
+  backdrop-filter:blur(8px);
+}
+.card:after{
+  content:"";
+  position:absolute;
+  top:0;right:0;
+  width:72px;height:2px;
+  background:linear-gradient(90deg,transparent,#ff1735);
+  opacity:.72;
+  pointer-events:none;
+}
+#events #eventList>.card{
+  background-image:
+    linear-gradient(90deg,rgba(5,6,9,.94),rgba(5,6,9,.76)),
+    url("https://images.pexels.com/photos/12920321/pexels-photo-12920321.jpeg?auto=compress&cs=tinysrgb&w=1100")!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+#community #memberList .nr-member-cover{
+  background:
+    linear-gradient(100deg,rgba(5,6,9,.15),rgba(5,6,9,.8)),
+    url("https://images.pexels.com/photos/5438604/pexels-photo-5438604.jpeg?auto=compress&cs=tinysrgb&w=900") center 48%/cover!important;
+}
+#community .nr-rank-card{
+  background:
+    linear-gradient(110deg,rgba(5,6,9,.94),rgba(5,6,9,.78)),
+    url("https://images.pexels.com/photos/12920321/pexels-photo-12920321.jpeg?auto=compress&cs=tinysrgb&w=1100") center/cover!important;
+}
+#community .nr-social-card{
+  background:
+    linear-gradient(135deg,rgba(8,9,13,.97),rgba(8,9,13,.88)),
+    url("https://images.pexels.com/photos/5438614/pexels-photo-5438614.jpeg?auto=compress&cs=tinysrgb&w=1100") center/cover!important;
+}
+#map{
+  border:1px solid #74303d!important;
+  box-shadow:0 16px 42px #000b,0 0 26px #ff17351c!important;
+}
+#garage .garage-item,#community .nr-member-card{
+  background-image:linear-gradient(145deg,rgba(255,255,255,.045),transparent 42%),linear-gradient(145deg,#171a22,#090b10)!important;
+}
+#garage .garage-photo{
+  background:
+    linear-gradient(145deg,rgba(255,23,53,.12),transparent 55%),
+    url("https://images.pexels.com/photos/5438614/pexels-photo-5438614.jpeg?auto=compress&cs=tinysrgb&w=900") center/cover!important;
+}
+#nrCrewProfileOverlay>section{
+  background:
+    linear-gradient(145deg,rgba(12,14,20,.96),rgba(5,6,9,.98)),
+    url("https://images.pexels.com/photos/12920321/pexels-photo-12920321.jpeg?auto=compress&cs=tinysrgb&w=1000") center/cover!important;
+}
+.nr-garage-window{
+  background:
+    linear-gradient(145deg,rgba(12,14,20,.96),rgba(5,6,9,.98)),
+    url("https://images.pexels.com/photos/5438614/pexels-photo-5438614.jpeg?auto=compress&cs=tinysrgb&w=1000") center/cover!important;
+}
+nav{
+  background:rgba(5,6,9,.97)!important;
+  border-color:#8e2a3b!important;
+  box-shadow:0 -12px 36px #000c,0 0 25px #ff17351b!important;
+}
+@media(max-width:700px){
+  body{background-attachment:scroll,scroll,scroll!important;background-position:center,center,center top!important}
+  .hero{
+    background-image:
+      linear-gradient(90deg,rgba(3,4,7,.9),rgba(3,4,7,.46)),
+      linear-gradient(0deg,rgba(3,4,7,.92),transparent 75%),
+      url("https://images.pexels.com/photos/5438604/pexels-photo-5438604.jpeg?auto=compress&cs=tinysrgb&w=1200")!important;
+    background-position:center,center,58% center!important;
+  }
+}
+
 </style>
 </head>
 
