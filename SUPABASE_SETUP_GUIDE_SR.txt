@@ -1,0 +1,31 @@
+NIGHT RIDERS — SUPABASE ZAVRŠNO PODEŠAVANJE
+
+A) AKTIVIRANJE PRIJAVE I BLOKIRANJA
+1. Otvori Supabase projekat NIGHT RIDERS.
+2. Uđi u SQL Editor i izaberi New query.
+3. Otvori moderation.sql u GitHub repozitorijumu i kopiraj ceo sadržaj.
+4. Nalepi ga u SQL Editor i klikni Run.
+5. U Table Editor proveri da postoje tabele user_reports i blocked_users.
+
+SQL fajl:
+https://github.com/cigin13899-cmyk/Night-Riders/blob/main/moderation.sql
+
+B) POSTAVLJANJE BRISANJA NALOGA
+1. U Supabase Dashboard otvori Edge Functions.
+2. Izaberi Deploy a new function / Create function.
+3. Naziv funkcije mora biti tačno: delete-account
+4. U editor nalepi ceo kod iz:
+   supabase/functions/delete-account/index.ts
+5. Postavi funkciju i proveri da je JWT verification uključena.
+6. Funkcija koristi standardne Supabase server-side promenljive SUPABASE_URL, SUPABASE_ANON_KEY i SUPABASE_SERVICE_ROLE_KEY. Service role ključ nikada ne sme biti u config.js ili u javnom GitHub kodu.
+7. Testiraj prvo sa probnim nalogom: registruj test korisnika, dodaj probni profil/objavu/fotografiju, obriši nalog kroz Profil > OBRIŠI MOJ NALOG, pa proveri da su nalog i podaci uklonjeni.
+
+Kod funkcije:
+https://github.com/cigin13899-cmyk/Night-Riders/blob/main/supabase/functions/delete-account/index.ts
+
+C) PROVERA
+- Registracija i prijava rade.
+- Prijava sadržaja kreira red u user_reports.
+- Blokiranje sakriva objave, komentare, chat poruke i okupljanja blokiranog člana.
+- Brisanje naloga uklanja korisničke fotografije iz member-media i povezane redove baze.
+- LIVE lokacija se deli samo uz izričitu dozvolu korisnika i isključuje se iz aplikacije.
