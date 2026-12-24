@@ -232,6 +232,7 @@ async function loadProfile() {
       avatar.textContent = "◉";
     }
   }
+  renderProfileProgress();
 }
 
 async function saveProfile() {
@@ -295,6 +296,7 @@ async function loadCars() {
   $("carName").value = data?.make_model || "";
   $("carYear").value = data?.year || "";
   $("carEngine").value = data?.engine || "";
+  renderProfileProgress();
 }
 
 async function saveCar() {
@@ -4445,6 +4447,50 @@ async function checkForUpdates() {
   }
 }
 
+function setupProfileProgress() {
+  const card = $("profileCard");
+  if (!card || $("nrProfileProgress")) return;
+  const panel = document.createElement("div");
+  panel.id = "nrProfileProgress";
+  panel.className = "nr-profile-progress";
+  panel.innerHTML = '<div class="nr-progress-head"><div><small>NIGHT RIDERS MEMBER</small><b>TVOJ PROFILNI STATUS</b></div><strong id="nrProfilePercent">0%</strong></div><div class="nr-progress-track"><span id="nrProfileBar"></span></div><p id="nrProfileHint">Dopuni profil i predstavi se ekipi.</p><div class="nr-progress-tags" id="nrProfileTags"></div>';
+  const status = $("signedInAs");
+  if (status?.parentNode) status.insertAdjacentElement("afterend", panel);
+  else card.prepend(panel);
+  ["pName", "pCity", "pBio", "carName", "carYear", "carEngine"].forEach(id => {
+    $(id)?.addEventListener("input", renderProfileProgress);
+  });
+  renderProfileProgress();
+}
+
+function renderProfileProgress() {
+  if (!$("nrProfileProgress")) return;
+  const checks = [
+    ["Ime / nadimak", !!$("pName")?.value.trim()],
+    ["Grad", !!$("pCity")?.value.trim()],
+    ["O meni", !!$("pBio")?.value.trim()],
+    ["Automobil", !!$("carName")?.value.trim()],
+    ["Godište", !!$("carYear")?.value],
+    ["Motor", !!$("carEngine")?.value.trim()],
+    ["Fotografija", !!$("profileAvatar")?.querySelector("img")]
+  ];
+  const done = checks.filter(item => item[1]).length;
+  const percent = Math.round(done / checks.length * 100);
+  $("nrProfilePercent").textContent = percent + "%";
+  $("nrProfileBar").style.width = percent + "%";
+  $("nrProfileHint").textContent = percent === 100
+    ? "Profil je kompletan. Spreman si za NIGHT RIDERS ekipu."
+    : "Još " + (checks.length - done) + " koraka do kompletnog profila.";
+  const tags = $("nrProfileTags");
+  tags.replaceChildren();
+  checks.forEach(([label, complete]) => {
+    const tag = document.createElement("span");
+    tag.className = complete ? "is-complete" : "";
+    tag.textContent = (complete ? "✓ " : "＋ ") + label;
+    tags.appendChild(tag);
+  });
+}
+
 function setupConnectionStatus() {
   const main = document.querySelector("main");
   if (!main || $("nrConnectionStatus")) return;
@@ -4502,6 +4548,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   setupConnectionStatus();
+  setupProfileProgress();
   setupGaragePhotoPreview();
   initializeMap();
   createChatInterface();
