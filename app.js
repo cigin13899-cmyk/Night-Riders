@@ -1708,6 +1708,7 @@ async function loadSocialFeed() {
     const author = profileById[post.user_id] || {};
     const article = document.createElement("article");
     article.className = "nr-social-post";
+    article.id = "nr-social-post-" + post.id;
 
     const top = document.createElement("div");
     top.className = "nr-social-post-top";
@@ -3285,6 +3286,21 @@ async function openNotification(item) {
   renderNotifications();
 
   const type = String(item.type || "").toLowerCase();
+
+  if (type.startsWith("social_") || type.includes("social")) {
+    showTab("community");
+    if (item.reference_id) {
+      window.setTimeout(() => {
+        const post = document.getElementById("nr-social-post-" + item.reference_id);
+        if (post) {
+          post.scrollIntoView({ behavior: "smooth", block: "center" });
+          post.classList.add("nr-social-notification-focus");
+          window.setTimeout(() => post.classList.remove("nr-social-notification-focus"), 2200);
+        }
+      }, 450);
+    }
+    return;
+  }
 
   if (
     type.includes("chat") ||
