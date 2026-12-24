@@ -1029,6 +1029,64 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
 .nr-crew-share{width:100%;margin:0 0 8px!important;padding:11px!important;background:linear-gradient(90deg,#541923,#24141a)!important;border:1px solid #a63b49!important;color:#fff!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px}
 /* NIGHT GARAGE share */
 .nr-garage-share{width:100%;margin:0 0 12px!important;padding:11px!important;background:linear-gradient(90deg,#541923,#24141a)!important;border:1px solid #a63b49!important;color:#fff!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px}
+
+
+/* NIGHT RIDERS — STREET RACING BACKDROP / VISUAL REFRESH */
+body{
+  background-color:#050609!important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(105,8,25,.42),transparent 38%),
+    linear-gradient(180deg,rgba(5,6,9,.94) 0%,rgba(5,6,9,.97) 58%,#050609 100%),
+    url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2200&q=85")!important;
+  background-size:auto,auto,cover!important;
+  background-position:center,center,center 22%!important;
+  background-attachment:scroll,scroll,fixed!important;
+}
+.nr-home-hero{
+  background-image:
+    linear-gradient(90deg,#050609 0%,rgba(5,6,9,.91) 23%,rgba(5,6,9,.58) 48%,rgba(5,6,9,.12) 100%),
+    linear-gradient(0deg,#050609 0%,transparent 45%),
+    url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=2200&q=92")!important;
+  background-position:center,center,center 52%!important;
+  background-size:cover!important;
+  border-color:#a32a3d!important;
+  box-shadow:0 28px 85px #000e,0 0 55px #ff17352b!important;
+}
+.nr-home-hero:before{
+  background:
+    linear-gradient(90deg,#050609 0%,rgba(5,6,9,.93) 22%,rgba(5,6,9,.66) 45%,rgba(5,6,9,.12) 100%),
+    linear-gradient(0deg,#050609 0%,transparent 43%),
+    radial-gradient(ellipse at 82% 50%,rgba(255,23,53,.2),transparent 48%)!important;
+}
+.nr-tile-map{
+  background-image:linear-gradient(0deg,#050609 0%,rgba(5,6,9,.08) 88%),url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1000&q=88")!important;
+}
+.nr-tile-garage{
+  background-image:linear-gradient(0deg,#050609 0%,rgba(5,6,9,.12) 88%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=88")!important;
+}
+.nr-tile-meet{
+  background-image:linear-gradient(0deg,#050609 0%,rgba(5,6,9,.12) 88%),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1000&q=88")!important;
+}
+.nr-tile-crew{
+  background-image:linear-gradient(0deg,#050609 0%,rgba(5,6,9,.14) 88%),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=88")!important;
+}
+.nr-tile-chat{
+  background-image:linear-gradient(0deg,#050609 0%,rgba(5,6,9,.12) 88%),url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1000&q=88")!important;
+}
+.nr-tile{background-position:center!important;background-size:cover!important;filter:saturate(.88) contrast(1.08)}
+.nr-tile:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,23,53,.13),transparent 48%,rgba(0,0,0,.2));mix-blend-mode:screen;opacity:.7}
+.nr-tile>*{z-index:1}
+.nr-map-panel,.nr-meet-panel,.nr-home-dashboard{
+  background-image:linear-gradient(135deg,rgba(27,16,23,.97),rgba(8,10,15,.96)),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=70")!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+@media(max-width:750px){
+  body{background-attachment:scroll,scroll,scroll!important}
+  .nr-home-hero{background-position:center,center,62% center!important;min-height:560px!important}
+  .nr-home-hero:before{background:linear-gradient(90deg,rgba(5,6,9,.91),rgba(5,6,9,.58)),linear-gradient(0deg,#050609,transparent 65%)!important}
+}
+@media(prefers-reduced-motion:reduce){.nr-tile{filter:none}}
 </style>
 </head>
 
