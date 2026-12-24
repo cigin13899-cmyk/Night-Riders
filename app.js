@@ -26,6 +26,7 @@ let notifications = [];
 let notificationsChannel = null;
 let notificationsPanelOpen = false;
 let notificationsFilter = "all";
+let notificationDismissBound = false;
 let blockedUserIds = new Set();
 
 const $ = id => document.getElementById(id);
@@ -4409,6 +4410,25 @@ function createNotificationInterface() {
     document.body.appendChild(panel);
   }
 
+  if (!notificationDismissBound) {
+    document.addEventListener("pointerdown", event => {
+      const panel = $("nrNotificationPanel");
+      const bell = $("nrNotificationBell");
+      if (notificationsPanelOpen && panel && !panel.contains(event.target) &&
+          bell && !bell.contains(event.target)) {
+        notificationsPanelOpen = false;
+        renderNotifications();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && notificationsPanelOpen) {
+        notificationsPanelOpen = false;
+        renderNotifications();
+      }
+    });
+    notificationDismissBound = true;
+  }
+
   renderNotifications();
 }
 
@@ -4428,6 +4448,20 @@ function notificationDate(value) {
   });
 }
 
+function notificationRelativeTime(value) {
+  if (!value) return "";
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return notificationDate(value);
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+  if (minutes < 1) return "Upravo";
+  if (minutes < 60) return "Pre " + minutes + " min";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return "Pre " + hours + " h";
+  const days = Math.floor(hours / 24);
+  if (days < 7) return "Pre " + days + " d";
+  return notificationDate(value);
+}
+
 function renderNotifications() {
   const badge = $("nrNotificationBadge");
   const panel = $("nrNotificationPanel");
@@ -4440,12 +4474,18 @@ function renderNotifications() {
   badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
   badge.style.display = unreadCount ? "flex" : "none";
 
+  const markAll = $("nrNotificationHeader")?.querySelector("button");
+  if (markAll) markAll.disabled = unreadCount === 0;
+
   panel.style.display = notificationsPanelOpen ? "flex" : "none";
 
   document.querySelectorAll("#nrNotificationFilters button").forEach(button => {
     const active = button.dataset.filter === notificationsFilter;
     button.style.background = active ? "#f0182d" : "#252832";
     button.style.color = "#fff";
+    button.textContent = button.dataset.filter === "unread"
+      ? "NEPROČITANA (" + unreadCount + ")"
+      : "SVA (" + notifications.length + ")";
     button.setAttribute("aria-pressed", String(active));
   });
 
@@ -4496,7 +4536,8 @@ function renderNotifications() {
 
     const date = document.createElement("span");
     date.className = "nr-notification-date";
-    date.textContent = notificationDate(item.created_at);
+    date.textContent = notificationRelativeTime(item.created_at);
+    date.title = notificationDate(item.created_at);
 
     button.append(title, body, date);
 
