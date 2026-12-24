@@ -1203,7 +1203,7 @@ body{
 
 
 /* NIGHT RIDERS — ALL-ITEM BOTTOM NAVIGATION */
-nav.nr-bottom-nav{position:fixed!important;z-index:3000!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;gap:4px!important;padding:7px!important;border:1px solid #79303d!important;border-radius:13px!important;background:rgba(7,9,14,.97)!important;box-shadow:0 12px 38px #000e,0 0 24px #ff17351c!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+nav.nr-bottom-nav{position:fixed!important;z-index:3000!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch!important;gap:4px!important;padding:7px!important;border:1px solid #79303d!important;border-radius:13px!important;background:rgba(7,9,14,.97)!important;box-shadow:0 12px 38px #000e,0 0 24px #ff17351c!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
 nav.nr-bottom-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:56px!important;width:100%!important;margin:0!important;padding:5px 1px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:#9da3af!important;box-shadow:none!important;line-height:1!important;white-space:nowrap!important}
 .nr-bottom-nav .nr-nav-icon{display:block;font-size:20px;line-height:1.1;font-weight:900}
 .nr-bottom-nav .nr-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:clip;font-size:clamp(7px,2.05vw,9px);line-height:1.2;font-weight:950;letter-spacing:-.15px}
@@ -1287,14 +1287,6 @@ nav.nr-bottom-nav button:focus-visible{outline:2px solid #ff7888!important;outli
     <div id="nrDashEventsList" class="nr-dash-events">Učitavanje zajednice…</div>
   </section>
 
-  <div class="nr-map-panel">
-    <div class="nr-panel-heading"><div><div class="eyebrow">POVEZANI NA PUTU</div><h2>SRBIJA JE <span>NAŠA STAZA.</span></h2></div><span class="nr-panel-tag"><i class="nr-live-dot"></i> LIVE NETWORK</span></div>
-    <p class="muted">Približne lokacije članova koji su dobrovoljno uključili LIVE prikaz.</p>
-    <div id="map" class="map"></div>
-    <div class="nr-map-actions"><button type="button" id="nrMapLocate" class="secondary">⌖ CENTRIRAJ MOJU POZICIJU</button><small>Lokacija služi samo za centriranje mape na tvom uređaju. Ne objavljuje se i ne uključuje LIVE.</small></div>
-    <div class="nr-map-caption"><span>⌖ NIGHT RIDERS NETWORK</span><span>LOKACIJA SE DELI SAMO UZ TVOJU DOZVOLU</span></div>
-  </div>
-
   <div class="nr-meet-panel">
     <div class="nr-panel-heading"><div><div class="eyebrow">SLEDEĆA STANICA</div><h2>VIDIMO SE <span>NA OKUPLJANJU.</span></h2></div><button class="nr-small-link" onclick="document.querySelector('[data-tab=events]').click()">SVI MEET-OVI ↗</button></div>
     <div id="homeEvents"></div>
@@ -1302,12 +1294,28 @@ nav.nr-bottom-nav button:focus-visible{outline:2px solid #ff7888!important;outli
   <div class="nr-manifesto"><span>NO LIMITS. NO BORDERS.</span><strong>ONE <em>COMMUNITY.</em></strong><small>NIGHT RIDERS — VOZIMO. DRUŽIMO SE. DELIMO STRAST.</small></div>
 </section>
 
+<section class="view" id="mapView">
+<div class="section">
+<div class="eyebrow">LIVE NETWORK • SRBIJA</div>
+<h2>NIGHT <span>LIVE MAPA</span></h2>
+<p class="muted">Prati približne lokacije članova koji su dobrovoljno uključili LIVE prikaz. Tvoja lokacija se ne objavljuje bez tvoje dozvole.</p>
+<div class="nr-map-panel">
+    <div class="nr-panel-heading"><div><div class="eyebrow">POVEZANI NA PUTU</div><h2>SRBIJA JE <span>NAŠA STAZA.</span></h2></div><span class="nr-panel-tag"><i class="nr-live-dot"></i> LIVE NETWORK</span></div>
+    <p class="muted">Približne lokacije članova koji su dobrovoljno uključili LIVE prikaz.</p>
+    <div id="map" class="map"></div>
+    <div class="nr-map-actions"><button type="button" id="nrMapLocate" class="secondary">⌖ CENTRIRAJ MOJU POZICIJU</button><small>Lokacija služi samo za centriranje mape na tvom uređaju. Ne objavljuje se i ne uključuje LIVE.</small></div>
+    <div class="nr-map-caption"><span>⌖ NIGHT RIDERS NETWORK</span><span>LOKACIJA SE DELI SAMO UZ TVOJU DOZVOLU</span></div>
+  </div>
+</div>
+</section>
+
 <section class="view" id="events">
 <div class="section">
 <div class="eyebrow">DOGOVORI EKIPU</div>
 <h2>OKUPLJANJA <span>ČLANOVA</span></h2>
 <div id="eventList"></div>
-<div class="card">
+<div class="card nr-quick-create"><button type="button" class="secondary" onclick="document.getElementById('nrCreateMeetCard').scrollIntoView({behavior:'smooth',block:'center'})">＋ BRZO KREIRAJ OKUPLJANJE</button></div>
+<div class="card" id="nrCreateMeetCard">
 <b>+ KREIRAJ OKUPLJANJE</b>
 <p class="small">Kreiranje je dostupno prijavljenim članovima.</p>
 <label>Naziv događaja</label>
@@ -1463,6 +1471,7 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 
 <nav class="nr-bottom-nav" aria-label="Glavna navigacija">
 <button class="active" data-tab="home" aria-label="Početna" title="Početna"><span class="nr-nav-icon" aria-hidden="true">⌂</span><span class="nr-nav-label">POČETNA</span></button>
+<button data-tab="mapView" aria-label="LIVE mapa Srbije" title="Mapa"><span class="nr-nav-icon" aria-hidden="true">⌖</span><span class="nr-nav-label">MAPA</span></button>
 <button data-tab="events" aria-label="Meet okupljanja" title="Meet"><span class="nr-nav-icon" aria-hidden="true">◈</span><span class="nr-nav-label">MEET</span></button>
 <button data-tab="garage" aria-label="Night Garage" title="Garaža"><span class="nr-nav-icon" aria-hidden="true">▣</span><span class="nr-nav-label">GARAŽA</span></button>
 <button data-tab="profile" aria-label="Moj profil" title="Profil"><span class="nr-nav-icon" aria-hidden="true">◉</span><span class="nr-nav-label">PROFIL</span></button>
@@ -1475,6 +1484,6 @@ NIGHT RIDERS kreirao <strong>Stevan Gavrilović</strong><div class="footer-links
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=bottom-nav-refresh-2" type="module"></script>
+<script src="app.js?v=nr-live-map-80" type="module"></script>
 </body>
 </html>
