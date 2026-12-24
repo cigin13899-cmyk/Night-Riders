@@ -1350,12 +1350,15 @@ async function loadGarage() {
     return;
   }
 
-  if (!cars?.length) {
+  await refreshBlockedUsers();
+  const visibleCars = (cars || []).filter(car => !blockedUserIds.has(car.user_id));
+
+  if (!visibleCars.length) {
     list.textContent = "Još nema automobila u Garaži. Budi prvi!";
     return;
   }
 
-  const userIds = [...new Set(cars.map(car => car.user_id))];
+  const userIds = [...new Set(visibleCars.map(car => car.user_id))];
 
   const { data: profiles } = await db
     .from("profiles")
@@ -1369,7 +1372,7 @@ async function loadGarage() {
     ])
   );
 
-  for (const car of cars) {
+  for (const car of visibleCars) {
     const { data: photos } = await getGaragePhotos(car.id);
     const gallery = photos || [];
 
@@ -1414,6 +1417,28 @@ async function loadGarage() {
       : "Otvori profil automobila";
 
     info.append(name, details, owner, extra);
+
+    if (user && user.id !== car.user_id) {
+      const moderation = document.createElement("div");
+      moderation.className = "nr-chat-moderation";
+      const report = document.createElement("button");
+      report.type = "button";
+      report.textContent = "PRIJAVI GARAŽU";
+      report.addEventListener("click", event => {
+        event.stopPropagation();
+        reportMemberContent(car.user_id, "profile", car.id);
+      });
+      const block = document.createElement("button");
+      block.type = "button";
+      block.textContent = "BLOKIRAJ ČLANA";
+      block.addEventListener("click", event => {
+        event.stopPropagation();
+        blockMember(car.user_id);
+      });
+      moderation.append(report, block);
+      info.appendChild(moderation);
+    }
+
     card.append(photo, info);
 
     card.addEventListener("click", () => openGarageProfile(car.id));
@@ -1731,7 +1756,7 @@ async function blockMember(targetUserId) {
   if (error && error.code !== "23505") return message("Blokiranje nije uspelo. Proveri da li je aktiviran moderation.sql.");
   await refreshBlockedUsers();
   message("Član je blokiran.");
-  await Promise.all([loadSocialFeed(), loadChat(), loadMeetups(), loadMembers()]);
+  await Promise.all([loadSocialFeed(), loadChat(), loadMeetups(), loadMembers(), loadGarage()]);
 }
 
 async function loadSocialFeed() {
