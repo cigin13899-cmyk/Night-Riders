@@ -44,6 +44,18 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Declare approximate location permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          source = path.read_text()
+          permission = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n'
+          if "android.permission.ACCESS_COARSE_LOCATION" not in source:
+              source = source.replace("<application", permission + "    <application", 1)
+          path.write_text(source)
+          PY
+
       - name: Generate NIGHT RIDERS Android icons and splash screen
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#08090d' --splashBackgroundColor '#08090d'
 
