@@ -50,7 +50,7 @@ jobs:
           from pathlib import Path
           path = Path("android/app/src/main/AndroidManifest.xml")
           source = path.read_text()
-          permission = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n'
+          permission = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
           if "android.permission.ACCESS_COARSE_LOCATION" not in source:
               source = source.replace("<application", permission + "    <application", 1)
           path.write_text(source)
