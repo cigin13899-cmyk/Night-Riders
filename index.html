@@ -1167,6 +1167,40 @@ body{
   .view:not(#home)::before{filter:grayscale(72%) contrast(1.08) brightness(.62)}
 }
 
+
+/* NIGHT RIDERS — VISIBLE SECTION PHOTO BANNERS v69 */
+.view:not(#home) > .section::before{
+  content:"";
+  display:block;
+  height:clamp(145px,25vw,225px);
+  width:100%;
+  margin:0 0 22px;
+  border:1px solid #652431;
+  border-radius:14px;
+  background-position:center 52%;
+  background-size:cover;
+  background-repeat:no-repeat;
+  box-shadow:0 12px 30px #0009,inset 0 -45px 55px #05060999;
+}
+#events > .section::before{
+  background-image:linear-gradient(90deg,#05060966,#05060910 65%,#05060966),url("https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1400&q=85");
+}
+#garage > .section::before{
+  background-image:linear-gradient(90deg,#05060966,#05060910 65%,#05060966),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=85");
+}
+#profile > .section::before{
+  background-image:linear-gradient(90deg,#05060970,#05060910 65%,#05060970),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85");
+}
+#community > .section::before{
+  background-image:linear-gradient(90deg,#05060970,#05060910 65%,#05060970),url("https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=1400&q=85");
+}
+#world > .section::before{
+  background-image:linear-gradient(90deg,#05060970,#05060910 65%,#05060970),url("https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=85");
+}
+@media(max-width:520px){
+  .view:not(#home) > .section::before{height:145px;margin-bottom:17px;border-radius:11px}
+}
+
 </style>
 </head>
 
