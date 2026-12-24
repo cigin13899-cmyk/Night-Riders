@@ -512,7 +512,8 @@ async function publishLivePosition(position, force = false) {
 
   const latitude = Number(position.coords.latitude.toFixed(3));
   const longitude = Number(position.coords.longitude.toFixed(3));
-  const expiresAt = new Date(now + 5 * 60 * 1000).toISOString();
+  // LIVE zapis automatski ističe za 2 minuta ako aplikacija prestane da šalje lokaciju.
+  const expiresAt = new Date(now + 2 * 60 * 1000).toISOString();
 
   const { error } = await db.from("live_locations").upsert({
     user_id: user.id,
@@ -562,6 +563,11 @@ function startLive() {
     return message("LIVE je već uključen.");
   }
 
+  const consent = window.confirm(
+    "Uključuješ NIGHT RIDERS LIVE. Članovi koji koriste mapu videće tvoju približnu lokaciju i automobil. Lokacija se zaokružuje, automatski ističe nakon 2 minuta bez ažuriranja i možeš je odmah obrisati dugmetom ISKLJUČI LIVE. Nastaviti?"
+  );
+  if (!consent) return;
+
   if ($("liveStatus")) {
     $("liveStatus").textContent = "Tražim tvoju lokaciju...";
   }
@@ -571,7 +577,7 @@ function startLive() {
       lastKnownPosition = position;
       await publishLivePosition(position);
     },
-    error => {
+    async error => {
       let text = "Nije moguće očitati lokaciju.";
 
       if (error.code === 1) {
@@ -582,8 +588,16 @@ function startLive() {
         text = "GPS nije odgovorio. Pokušaj ponovo.";
       }
 
+      stopLiveWatcher();
+      if (user) {
+        const { error: cleanupError } = await db.from("live_locations")
+          .delete()
+          .eq("user_id", user.id);
+        if (cleanupError) console.error("LIVE čišćenje:", cleanupError);
+      }
       if ($("liveStatus")) $("liveStatus").textContent = text;
       message(text);
+      await loadLiveLocations();
     },
     {
       enableHighAccuracy: false,
