@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08090d"/><stop offset=".55" stop-color="#151018"/><stop offset="1" stop-color="#050609"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9b001a"/><stop offset=".55" stop-color="#ff334e"/><stop offset="1" stop-color="#8f0019"/></linearGradient>
+ <linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#303640"/><stop offset="1" stop-color="#08090d"/></linearGradient>
+</defs>
+<rect width="1024" height="500" fill="url(#bg)"/>
+<path d="M0 365L1024 95M0 430L1024 160M0 480L1024 210" stroke="#f0182d" stroke-width="2" opacity=".18"/>
+<path d="M-40 80L520 0 430 500 -120 500Z" fill="#f0182d" opacity=".06"/>
+<path d="M580 0h444v500H690z" fill="#ff1735" opacity=".05"/>
+<g transform="translate(500 135)">
+ <path d="M0 184h45l46-85q18-34 55-34h230q38 0 64 33l66 86h42q28 0 28 30v40H0z" fill="url(#car)" stroke="#ff334e" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M119 105l-34 67h362l-55-65q-12-14-34-14H151q-21 0-32 12z" fill="#17212d" stroke="#a93445" stroke-width="4"/>
+ <path d="M160 112h110v53H130zM284 112h73l45 53H284z" fill="#0a1723" stroke="#6b7481" stroke-width="3"/>
+ <circle cx="116" cy="251" r="42" fill="#08090d" stroke="#c8cbd1" stroke-width="11"/><circle cx="449" cy="251" r="42" fill="#08090d" stroke="#c8cbd1" stroke-width="11"/>
+ <circle cx="116" cy="251" r="12" fill="#f0182d"/><circle cx="449" cy="251" r="12" fill="#f0182d"/>
+ <path d="M10 201h55M515 201h55" stroke="#ff5267" stroke-width="12" stroke-linecap="round"/>
+</g>
+<g transform="translate(62 120)">
+ <text x="0" y="0" font-family="Arial,sans-serif" font-size="26" font-weight="900" letter-spacing="6" fill="#ff5267">SERBIA AUTOMOTIVE COMMUNITY</text>
+ <text x="0" y="116" font-family="Arial,sans-serif" font-size="94" font-weight="900" font-style="italic" letter-spacing="-4" fill="#fff">NIGHT</text>
+ <text x="0" y="210" font-family="Arial,sans-serif" font-size="94" font-weight="900" font-style="italic" letter-spacing="-4" fill="#ff334e">RIDERS</text>
+ <path d="M0 244h340" stroke="url(#red)" stroke-width="5"/>
+ <text x="0" y="292" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="3" fill="#e4e5e9">DRIVE TOGETHER.</text>
+ <text x="0" y="330" font-family="Arial,sans-serif" font-size="18" letter-spacing="2" fill="#aeb4bf">GARAGE • MEETUPS • LIVE MAP • SOCIAL</text>
+</g>
+</svg>
