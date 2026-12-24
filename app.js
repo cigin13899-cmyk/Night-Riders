@@ -1601,11 +1601,13 @@ async function loadGarage() {
   const names = Object.fromEntries(
     (profiles || []).map(profile => [
       profile.id,
-      profile.display_name
+      { displayName: profile.display_name || "NIGHT RIDERS", city: profile.city || "" }
     ])
   );
 
-  $("nrGarageSearch")?.remove();
+  // Ukloni prethodne kontrole pre ponovnog renderovanja da se ne dupliraju.
+  ["nrGarageSearch", "nrGarageCount"].forEach(id => $(id)?.remove());
+  list.parentElement.querySelector(".nr-garage-favorites-toggle")?.remove();
   const garageSearch = document.createElement("input");
   garageSearch.id = "nrGarageSearch";
   garageSearch.className = "field";
@@ -1646,6 +1648,8 @@ async function loadGarage() {
       const img = document.createElement("img");
       img.src = publicPhotoUrl(gallery[0].storage_path);
       img.alt = car.make_model || "Automobil";
+      img.loading = "lazy";
+      img.decoding = "async";
       photo.appendChild(img);
     } else {
       photo.textContent = "🚘";
@@ -1665,8 +1669,9 @@ async function loadGarage() {
 
     const owner = document.createElement("p");
     owner.className = "notice";
+    const ownerProfile = names[car.user_id] || { displayName: "NIGHT RIDERS", city: "" };
     owner.textContent =
-      "Član: " + (names[car.user_id] || "NIGHT RIDERS");
+      "Član: " + ownerProfile.displayName + (ownerProfile.city ? " • " + ownerProfile.city : "");
 
     const extra = document.createElement("p");
     extra.className = "notice";
@@ -1712,7 +1717,7 @@ async function loadGarage() {
     card.dataset.carId = String(car.id);
     card.id = "nr-car-" + car.id;
     card.dataset.search = [
-      car.make_model, car.year, car.engine, car.description, names[car.user_id]
+      car.make_model, car.year, car.engine, car.description, names[car.user_id]?.displayName, names[car.user_id]?.city
     ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
     card.append(photo, info);
 
