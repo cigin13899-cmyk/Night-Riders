@@ -47,13 +47,27 @@ function message(text) {
 }
 
 function showTab(tab) {
+  const targetView = $(tab);
+  if (!targetView?.classList.contains("view")) return;
+
   document.querySelectorAll(".view").forEach(view => {
-    view.classList.toggle("active", view.id === tab);
+    const active = view.id === tab;
+    view.classList.toggle("active", active);
+    view.setAttribute("aria-hidden", String(!active));
   });
 
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.tab === tab);
+  document.querySelectorAll("nav button[data-tab]").forEach(button => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
+
+  const announcement = $("nrPageAnnouncement");
+  if (announcement) {
+    const heading = targetView.querySelector("h1, h2");
+    announcement.textContent = heading?.textContent?.trim() || "NIGHT RIDERS";
+  }
 
   if (tab === "home") {
     loadHomeDashboard();
@@ -74,6 +88,26 @@ function showTab(tab) {
 
   if (tab === "events") loadMeetups();
   if (tab === "world") createNightWorld();
+}
+
+function setupPageAnnouncements() {
+  if ($("nrPageAnnouncement")) return;
+  const region = document.createElement("div");
+  region.id = "nrPageAnnouncement";
+  region.className = "nr-sr-only";
+  region.setAttribute("role", "status");
+  region.setAttribute("aria-live", "polite");
+  region.setAttribute("aria-atomic", "true");
+  region.textContent = "NIGHT RIDERS";
+  document.body.appendChild(region);
+
+  document.querySelectorAll(".view").forEach(view => {
+    view.setAttribute("aria-hidden", String(!view.classList.contains("active")));
+  });
+  document.querySelectorAll("nav button[data-tab]").forEach(button => {
+    if (button.classList.contains("active")) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
 }
 
 function updateAccount() {
@@ -5344,6 +5378,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   setupConnectionStatus();
+  setupPageAnnouncements();
   setupProfileProgress();
   setupGaragePhotoPreview();
   initializeMap();
