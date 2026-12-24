@@ -51,6 +51,9 @@ function showTab(tab) {
   const targetView = $(tab);
   if (!targetView?.classList.contains("view")) return;
 
+  // Svaka nova sekcija počinje od vrha, uz glatko pomeranje.
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
   document.querySelectorAll(".view").forEach(view => {
     const active = view.id === tab;
     view.classList.toggle("active", active);
