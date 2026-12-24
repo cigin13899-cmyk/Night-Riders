@@ -986,6 +986,27 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
 .nr-progress-tags span{padding:5px 8px;border:1px solid #343841;border-radius:20px;color:#858b96;font-size:10px}
 .nr-progress-tags span.is-complete{border-color:rgba(45,190,120,.35);color:#65d49b;background:rgba(45,190,120,.07)}
 @media(prefers-reduced-motion:reduce){.nr-progress-track span{transition:none}}
+
+/* NIGHT DASHBOARD — premium command center */
+.nr-home-dashboard{margin:26px 0;padding:19px;border:1px solid #57202a;border-radius:14px;background:radial-gradient(ellipse at 100% 0%,#40111b55,transparent 48%),linear-gradient(145deg,#171820,#0b0d12);box-shadow:0 14px 35px #0007}
+.nr-dashboard-heading,.nr-dashboard-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nr-dashboard-heading h2{margin:5px 0 0}
+.nr-dashboard-live{display:flex;align-items:center;gap:7px;font-size:9px;font-weight:950;letter-spacing:1px;color:#ff7b86;border:1px solid #79303a;border-radius:5px;padding:7px}
+.nr-dashboard-live i{width:7px;height:7px;border-radius:50%;background:#f0182d;box-shadow:0 0 10px #f0182d}
+.nr-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:17px 0}
+.nr-dashboard-stats>div{padding:13px 10px;border:1px solid #30333d;border-radius:9px;background:#0d1016;min-width:0}
+.nr-dashboard-stats small{display:block;color:#9da2ad;font-size:9px;font-weight:900;letter-spacing:.8px}
+.nr-dashboard-stats b{display:block;font-size:27px;line-height:1.3;color:#fff;margin-top:4px}
+.nr-dashboard-subhead{border-top:1px solid #30333d;padding-top:13px;font-size:10px;letter-spacing:1px}
+.nr-dashboard-subhead button,.nr-dash-open{width:auto;margin:0;padding:7px 9px;background:#29202a;border:1px solid #74303b;color:#ff8b94;font-size:9px}
+.nr-dash-events{display:grid;gap:7px;margin-top:10px;color:#aeb2bd;font-size:12px}
+.nr-dash-event{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #2d3039;border-radius:8px;background:#10131a}
+.nr-dash-event>div{min-width:0}
+.nr-dash-event b,.nr-dash-event small{display:block;overflow-wrap:anywhere}
+.nr-dash-event b{font-size:12px;color:#fff}
+.nr-dash-event small{font-size:10px;color:#9ca2ae;margin-top:3px}
+@media(max-width:520px){.nr-home-dashboard{padding:14px}.nr-dashboard-stats{gap:6px}.nr-dashboard-stats>div{padding:10px 7px}.nr-dashboard-stats b{font-size:23px}.nr-dashboard-stats small{font-size:8px;letter-spacing:.3px}.nr-dashboard-heading h2{font-size:21px}.nr-dashboard-live{font-size:8px;padding:6px}}
+
 </style>
 </head>
 
@@ -1044,6 +1065,19 @@ button,.nr-tile,.garage-item,.member-item{-webkit-tap-highlight-color:transparen
       <div><small>PRIČAJ SA EKIPOM</small><strong>NIGHT CHAT</strong><span class="nr-tile-link">UĐI U RAZGOVOR ↗</span></div>
     </a>
   </div>
+
+
+  <section class="nr-home-dashboard" id="nrHomeDashboard" aria-label="NIGHT RIDERS kontrolni centar">
+    <div class="nr-dashboard-heading"><div><div class="eyebrow">NIGHT RIDERS NETWORK</div><h2>EKIPA JE <span>U POKRETU.</span></h2></div><span class="nr-dashboard-live"><i></i> LIVE STATUS</span></div>
+    <div class="nr-dashboard-stats">
+      <div><small>ČLANOVA</small><b id="nrDashMembers">—</b></div>
+      <div><small>AUTOMOBILA</small><b id="nrDashCars">—</b></div>
+      <div><small>LIVE VOZAČA</small><b id="nrDashLive">—</b></div>
+      <div><small>MEET-OVA</small><b id="nrDashEvents">—</b></div>
+    </div>
+    <div class="nr-dashboard-subhead"><b>SLEDEĆI DOGAĐAJI</b><button type="button" onclick="document.querySelector('[data-tab=events]').click()">SVI DOGAĐAJI ↗</button></div>
+    <div id="nrDashEventsList" class="nr-dash-events">Učitavanje zajednice…</div>
+  </section>
 
   <div class="nr-map-panel">
     <div class="nr-panel-heading"><div><div class="eyebrow">POVEZANI NA PUTU</div><h2>SRBIJA JE <span>NAŠA STAZA.</span></h2></div><span class="nr-panel-tag"><i class="nr-live-dot"></i> LIVE NETWORK</span></div>
