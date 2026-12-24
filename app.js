@@ -25,6 +25,7 @@ let editingEventId = null;
 let notifications = [];
 let notificationsChannel = null;
 let notificationsPanelOpen = false;
+let notificationsFilter = "all";
 let blockedUserIds = new Set();
 
 const $ = id => document.getElementById(id);
@@ -4384,10 +4385,27 @@ function createNotificationInterface() {
     actions.append(markAll, close);
     header.append(heading, actions);
 
+    const filters = document.createElement("div");
+    filters.id = "nrNotificationFilters";
+    filters.style.cssText = "display:flex;gap:7px;padding:9px 12px;border-bottom:1px solid #292c35;";
+
+    [["all","SVA"],["unread","NEPROČITANA"]].forEach(([value,label]) => {
+      const filter = document.createElement("button");
+      filter.type = "button";
+      filter.dataset.filter = value;
+      filter.textContent = label;
+      filter.style.cssText = "width:auto;flex:1;margin:0;padding:8px 10px;border-radius:7px;font-size:10px;";
+      filter.addEventListener("click", () => {
+        notificationsFilter = value;
+        renderNotifications();
+      });
+      filters.appendChild(filter);
+    });
+
     const list = document.createElement("div");
     list.id = "nrNotificationList";
 
-    panel.append(header, list);
+    panel.append(header, filters, list);
     document.body.appendChild(panel);
   }
 
@@ -4424,6 +4442,13 @@ function renderNotifications() {
 
   panel.style.display = notificationsPanelOpen ? "flex" : "none";
 
+  document.querySelectorAll("#nrNotificationFilters button").forEach(button => {
+    const active = button.dataset.filter === notificationsFilter;
+    button.style.background = active ? "#f0182d" : "#252832";
+    button.style.color = "#fff";
+    button.setAttribute("aria-pressed", String(active));
+  });
+
   list.replaceChildren();
 
   if (!user) {
@@ -4442,7 +4467,19 @@ function renderNotifications() {
     return;
   }
 
-  notifications.forEach(item => {
+  const visibleNotifications = notificationsFilter === "unread"
+    ? notifications.filter(item => !item.is_read)
+    : notifications;
+
+  if (!visibleNotifications.length) {
+    const empty = document.createElement("div");
+    empty.className = "nr-notification-empty";
+    empty.textContent = "Nema nepročitanih obaveštenja.";
+    list.appendChild(empty);
+    return;
+  }
+
+  visibleNotifications.forEach(item => {
     const button = document.createElement("button");
     button.type = "button";
     button.className =
