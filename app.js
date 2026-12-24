@@ -1387,6 +1387,21 @@ async function loadGarage() {
     ])
   );
 
+  $("nrGarageSearch")?.remove();
+  const garageSearch = document.createElement("input");
+  garageSearch.id = "nrGarageSearch";
+  garageSearch.className = "field";
+  garageSearch.type = "search";
+  garageSearch.maxLength = 100;
+  garageSearch.placeholder = "Pretraži marku, model, motor ili vlasnika...";
+  garageSearch.setAttribute("aria-label", "Pretraga NIGHT GARAGE automobila");
+  const garageCount = document.createElement("p");
+  garageCount.id = "nrGarageCount";
+  garageCount.className = "notice";
+  garageCount.style.margin = "8px 0 12px";
+  list.parentElement.insertBefore(garageSearch, list);
+  list.parentElement.insertBefore(garageCount, list);
+
   for (const car of visibleCars) {
     const { data: photos } = await getGaragePhotos(car.id);
     const gallery = photos || [];
@@ -1454,6 +1469,9 @@ async function loadGarage() {
       info.appendChild(moderation);
     }
 
+    card.dataset.search = [
+      car.make_model, car.year, car.engine, car.description, names[car.user_id]
+    ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
     card.append(photo, info);
 
     card.addEventListener("click", () => openGarageProfile(car.id));
@@ -1467,6 +1485,19 @@ async function loadGarage() {
 
     list.appendChild(card);
   }
+
+  const filterGarage = () => {
+    const query = garageSearch.value.trim().toLocaleLowerCase("sr");
+    let shown = 0;
+    list.querySelectorAll(".garage-item").forEach(card => {
+      const match = card.dataset.search.includes(query);
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    garageCount.textContent = shown + " / " + visibleCars.length + " AUTOMOBILA PRIKAZANO";
+  };
+  garageSearch.addEventListener("input", filterGarage);
+  filterGarage();
 }
 
 async function addGarageCar() {
@@ -3416,6 +3447,21 @@ async function loadMeetups() {
   list.replaceChildren();
   home.replaceChildren();
 
+  $("nrMeetupSearch")?.remove();
+  const meetupSearch = document.createElement("input");
+  meetupSearch.id = "nrMeetupSearch";
+  meetupSearch.className = "field";
+  meetupSearch.type = "search";
+  meetupSearch.maxLength = 100;
+  meetupSearch.placeholder = "Pretraži okupljanja po nazivu ili gradu...";
+  meetupSearch.setAttribute("aria-label", "Pretraga okupljanja");
+  const meetupCount = document.createElement("p");
+  meetupCount.id = "nrMeetupCount";
+  meetupCount.className = "notice";
+  meetupCount.style.margin = "8px 0 12px";
+  list.parentElement.insertBefore(meetupSearch, list);
+  list.parentElement.insertBefore(meetupCount, list);
+
   if ($("eventCount")) {
     $("eventCount").textContent = visibleEvents.length;
   }
@@ -3469,6 +3515,9 @@ async function loadMeetups() {
 
     const card = document.createElement("div");
     card.className = "card";
+    card.dataset.search = [
+      event.title, event.city, event.description, event.organizer_name
+    ].filter(Boolean).join(" ").toLocaleLowerCase("sr");
 
     const title = document.createElement("b");
     title.textContent = event.title;
@@ -3602,6 +3651,30 @@ async function loadMeetups() {
 
     home.appendChild(homeCard);
   });
+
+  const filterMeetups = () => {
+    const query = meetupSearch.value.trim().toLocaleLowerCase("sr");
+    let shown = 0;
+    list.querySelectorAll(":scope > .card").forEach(card => {
+      const match = (card.dataset.search || "").includes(query);
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    meetupCount.textContent = shown + " / " + visibleEvents.length + " OKUPLJANJA PRIKAZANO";
+    if (visibleEvents.length && !shown) {
+      if (!$("nrMeetupNoResults")) {
+        const empty = document.createElement("p");
+        empty.id = "nrMeetupNoResults";
+        empty.className = "muted small";
+        empty.textContent = "Nema okupljanja koja odgovaraju pretrazi.";
+        list.appendChild(empty);
+      }
+    } else {
+      $("nrMeetupNoResults")?.remove();
+    }
+  };
+  meetupSearch.addEventListener("input", filterMeetups);
+  filterMeetups();
 }
 
 function editMeetup(event) {
