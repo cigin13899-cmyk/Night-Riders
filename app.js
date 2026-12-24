@@ -4178,56 +4178,62 @@ async function createMeetup() {
   }
 
   const button = $("createEvent");
+  if (!button) return;
+  const originalText = editingEventId ? "SAČUVAJ IZMENE" : "OBJAVI OKUPLJANJE";
   button.disabled = true;
+  button.textContent = "ČUVANJE...";
 
-  let error = null;
+  try {
+    let error = null;
 
-  if (editingEventId) {
-    const result = await db.from("events")
-      .update({
+    if (editingEventId) {
+      const result = await db.from("events")
+        .update({
+          title,
+          city,
+          description,
+          starts_at: new Date(date).toISOString()
+        })
+        .eq("id", editingEventId)
+        .eq("organizer_id", user.id);
+
+      error = result.error;
+    } else {
+      const { data: profile, error: profileError } = await db.from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      const result = await db.from("events").insert({
+        organizer_id: user.id,
+        organizer_name: profile?.display_name || "Član NIGHT RIDERS",
         title,
         city,
         description,
         starts_at: new Date(date).toISOString()
-      })
-      .eq("id", editingEventId)
-      .eq("organizer_id", user.id);
+      });
 
-    error = result.error;
+      error = result.error;
+    }
 
-  } else {
-    const { data: profile } = await db.from("profiles")
-      .select("display_name")
-      .eq("id", user.id)
-      .maybeSingle();
+    if (error) throw error;
 
-    const result = await db.from("events").insert({
-      organizer_id: user.id,
-      organizer_name: profile?.display_name || "Član NIGHT RIDERS",
-      title,
-      city,
-      description,
-      starts_at: new Date(date).toISOString()
-    });
-
-    error = result.error;
+    const wasEditing = !!editingEventId;
+    resetMeetupForm();
+    message(wasEditing
+      ? "Izmene okupljanja su sačuvane!"
+      : "Okupljanje je objavljeno!");
+    await loadMeetups();
+  } catch (error) {
+    console.error("Čuvanje okupljanja:", error);
+    message("Okupljanje nije sačuvano. Proveri internet vezu i pokušaj ponovo.");
+  } finally {
+    button.disabled = false;
+    if (!editingEventId) button.textContent = "OBJAVI OKUPLJANJE";
+    else button.textContent = originalText;
   }
-
-  button.disabled = false;
-
-  if (error) {
-    return message("Greška okupljanja: " + error.message);
-  }
-
-  const wasEditing = !!editingEventId;
-
-  resetMeetupForm();
-
-  message(wasEditing
-    ? "Izmene okupljanja su sačuvane!"
-    : "Okupljanje je objavljeno!");
-
-  await loadMeetups();
 }
 
 /* =====================================================
