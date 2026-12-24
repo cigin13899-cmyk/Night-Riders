@@ -595,6 +595,157 @@ button.secondary{background:linear-gradient(135deg,#292e39,#151820)!important}
  .nr-chat-bubble{font-size:12px;padding:9px 11px}
 }
 
+
+
+/* NIGHT RIDERS — MOTORSPORT DESIGN SYSTEM / FINAL PASS */
+:root{
+  --nr-red:#ff1735;
+  --nr-red-soft:#ff6477;
+  --nr-ink:#050609;
+  --nr-surface:#10131a;
+  --nr-surface-2:#171b24;
+  --nr-stroke:#343b49;
+  --nr-copy:#f4f5f7;
+  --nr-dim:#9ba2af;
+}
+html{scroll-padding-top:90px;scrollbar-color:#762334 #090b10}
+body{color:var(--nr-copy);-webkit-tap-highlight-color:transparent}
+::selection{background:var(--nr-red);color:#fff}
+:focus-visible{outline:2px solid #ff6477!important;outline-offset:3px}
+header{border-bottom-color:#9e1c30!important}
+header .logo{font-weight:1000;text-transform:uppercase}
+header .tag{max-width:42vw;text-align:right}
+main{isolation:isolate}
+.view{animation:nrScreenIn .28s ease both}
+@keyframes nrScreenIn{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.section>.eyebrow,.nr-intro-row .eyebrow,.nr-panel-heading .eyebrow{font-weight:1000}
+.view:not(#home)>.section>h2{font-style:italic;text-transform:uppercase}
+.view:not(#home) .card{backdrop-filter:blur(8px)}
+.view:not(#home) .card>b{letter-spacing:.9px}
+.view:not(#home) .field::placeholder{color:#69717f}
+.view:not(#home) .field:focus{border-color:var(--nr-red)!important;box-shadow:0 0 0 3px #ff17351c,0 0 18px #ff17351c!important}
+button{font-weight:950;text-transform:uppercase}
+button:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.985)}
+button.secondary{color:#e6e8ed}
+.pill{font-weight:950;text-transform:uppercase}
+.card hr{border-color:#343b49!important}
+#events #eventList>.card{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:19px!important;
+  background:linear-gradient(145deg,#191d27,#0a0d13 80%)!important;
+}
+#events #eventList>.card:after{
+  content:"MEET / NIGHT RIDERS";position:absolute;right:12px;top:13px;
+  color:#68707e;font-size:7px;font-weight:1000;letter-spacing:1.4px;
+}
+#events #eventList>.card>b{display:block;max-width:82%;font-size:17px!important;font-style:italic;letter-spacing:.2px}
+#events #eventList>.card .small{color:#ff8795;font-weight:800}
+#events #eventList>.card .notice{line-height:1.6}
+#events #eventList>.card button{margin-top:12px}
+#events .section>.card:last-child{border-top:2px solid #a92a3b!important}
+#garage .section>.eyebrow{margin-bottom:5px}
+#garage .garage-item{position:relative;isolation:isolate}
+#garage .garage-photo{position:relative;overflow:hidden}
+#garage .garage-photo img{transition:transform .5s ease,filter .35s ease}
+#garage .garage-item:hover .garage-photo img{transform:scale(1.045);filter:saturate(1.12)}
+#garage .garage-info b{font-style:italic}
+#garage .garage-info .notice{color:#ff8997}
+#garage .card:has(#garageMakeModel){border-top:2px solid #a92a3b!important}
+#profile #profileCard{border-top:2px solid #a92a3b!important}
+#profile #profileAvatar{background:linear-gradient(145deg,#292e39,#090b10)!important}
+#profile #profileCard hr{opacity:.7}
+#community>.section>.card:first-of-type{border-left:3px solid var(--nr-red)!important}
+#community #memberList{align-items:stretch}
+#community .nr-member-card{cursor:pointer}
+#community .nr-member-card:focus-visible{outline-offset:4px}
+#community .nr-member-cover{background-image:linear-gradient(110deg,#4b0e1c,#151820 62%,#282d37)!important}
+#community .nr-member-car{letter-spacing:.15px}
+#community #liveOn{box-shadow:0 7px 22px #ff17352a}
+#community #liveOff{border-color:#4b5361!important}
+#map{isolation:isolate}
+.leaflet-container{background:#0c1017!important}
+.leaflet-control-zoom a{background:#151a23!important;color:#fff!important;border-color:#414957!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border:1px solid #414957;box-shadow:0 12px 30px #000b}
+.nr-garage-window{
+  border:1px solid #873044!important;
+  border-radius:4px 18px 4px 18px!important;
+  background:linear-gradient(145deg,#191d27,#090b10 78%)!important;
+  box-shadow:0 24px 80px #000e,0 0 35px #ff17351a!important;
+}
+.nr-garage-window h2{font-style:italic;letter-spacing:-.7px}
+.nr-garage-window h3{font-size:12px;letter-spacing:1.2px;color:#ff8795}
+.nr-garage-cover{border:1px solid #414957;border-radius:4px 13px 4px 13px!important}
+.nr-garage-photo{border-color:#414957!important;border-radius:4px 10px 4px 10px!important}
+.nr-garage-photo img{transition:filter .2s}
+.nr-garage-photo img:hover{filter:brightness(1.12)}
+#nrCrewProfileOverlay{backdrop-filter:blur(12px)!important}
+#nrCrewProfileOverlay>section{
+  border-radius:4px 18px 4px 18px!important;
+  border-color:#873044!important;
+  background:linear-gradient(145deg,#1b1e28,#080a0f 82%)!important;
+  box-shadow:0 24px 80px #000e,0 0 35px #ff17351a!important;
+}
+#nrCrewProfileOverlay>section h2{font-style:italic;letter-spacing:-.8px}
+#nrCrewProfileOverlay>section button{border-radius:4px}
+#nrNotificationPanel{border:1px solid #8e2b3e!important}
+#nrNotificationHeader{border-bottom:1px solid #62303a!important}
+#nrChatMessages{scrollbar-width:thin;scrollbar-color:#743040 #090b10}
+.nr-social-post,.nr-social-compose{box-shadow:0 10px 28px #0005}
+.nr-social-post{transition:border-color .2s,transform .2s}
+.nr-social-post:hover{border-color:#63303c}
+.nr-social-avatar{box-shadow:0 0 16px #ff17351c}
+.nr-social-post-image{border:1px solid #303743}
+.nr-chat-bubble{box-shadow:0 4px 14px #0003}
+nav{
+  width:min(760px,calc(100% - 32px));
+  left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  border:1px solid #71303d!important;
+  border-radius:5px 18px 5px 18px;
+  padding:6px 8px!important;
+  background:rgba(8,10,15,.96)!important;
+  box-shadow:0 15px 45px #000d,0 0 28px #ff17351a!important;
+}
+nav button{
+  min-height:52px!important;
+  border-radius:4px!important;
+  color:#8f96a3!important;
+  font-size:10px!important;
+  letter-spacing:.6px!important;
+}
+nav button.active{
+  color:#fff!important;
+  background:linear-gradient(180deg,#ff17352b,#ff173508)!important;
+}
+nav button.active:after{
+  left:22%!important;right:22%!important;top:auto!important;bottom:2px!important;
+  width:auto!important;height:2px!important;background:var(--nr-red)!important;
+  box-shadow:0 0 13px var(--nr-red)!important;
+}
+.app-footer{padding-bottom:110px}
+.toast{max-width:min(92vw,520px);text-align:center;backdrop-filter:blur(12px)}
+@media(max-width:700px){
+  nav{
+    width:100%;left:0;right:0;bottom:0;transform:none;
+    border-left:0!important;border-right:0!important;border-bottom:0!important;
+    border-radius:0!important;padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;
+  }
+  nav button{min-height:50px!important;font-size:9px!important;letter-spacing:.15px!important}
+  .app-footer{padding-bottom:24px}
+  #nrCrewProfileOverlay{padding:9px!important}
+  #nrCrewProfileOverlay>section{max-height:94vh!important;padding:15px!important}
+  .nr-garage-overlay{padding:8px!important}
+}
+@media(min-width:701px){
+  nav button{font-size:10px!important}
+  .view:not(#home)>.section{padding-bottom:35px}
+  #events #eventList>.card:hover{border-color:#8e3041!important;transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .view,.nr-social-post,.nr-garage-photo img,#garage .garage-photo img{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 
