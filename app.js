@@ -5048,6 +5048,7 @@ async function loadNightWorldModule(key) {
       card.appendChild(updatesBox);
     }
     if(item.price!=null){const price=document.createElement("b");price.textContent=new Intl.NumberFormat("sr-RS").format(item.price)+" RSD";card.appendChild(price);}
+    if(key==="market" && item.contact){const contact=document.createElement("div");contact.className="nr-world-meta";contact.textContent="KONTAKT: "+item.contact;card.appendChild(contact);}
     if(item.status){const status=document.createElement("small");status.className="nr-world-meta";status.textContent="STATUS: "+item.status.toUpperCase();card.appendChild(status);}
     const actions=document.createElement("div");actions.className="nr-world-actions";
     if(key==="builds" && ownerId===user.id){
@@ -5063,6 +5064,10 @@ async function loadNightWorldModule(key) {
     if(key==="help" && item.status==="open"){
       const resolve=document.createElement("button");resolve.type="button";resolve.className="secondary";resolve.textContent=ownerId===user.id?"OZNAČI REŠENO":"";
       if(ownerId===user.id){resolve.addEventListener("click",async()=>{const {error}=await db.from(mod.table).update({status:"resolved"}).eq("id",item.id).eq("user_id",user.id);if(error)return message(error.message);loadNightWorldModule(key);});actions.appendChild(resolve);}
+    }
+    if(key==="market" && item.status==="active" && ownerId===user.id){
+      const sold=document.createElement("button");sold.type="button";sold.className="secondary";sold.textContent="OZNAČI KAO PRODATO";
+      sold.addEventListener("click",async()=>{if(!confirm("Označiti oglas kao prodat?"))return;const {error}=await db.from(mod.table).update({status:"sold"}).eq("id",item.id).eq("user_id",user.id);if(error)return message(error.message);message("Oglas je označen kao prodat.");loadNightWorldModule(key);});actions.appendChild(sold);
     }
     if(ownerId===user.id){
       const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="OBRIŠI";
